@@ -1,4 +1,72 @@
-# powershell
+# pipelines
+Un pipeline es una cadena de montaje: el símbolo "|" pasa la salida de un comando (objetos) al siguiente. 
+
+> **esquema habitual:** obtener → filtrar → ordenar → seleccionar → mostrar, exportar o actuar.
+
+| Comando                                                                                              | Para qué sirve                                    |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| **Get-Service** \| **Where-Object** { $_.**Status** **-eq** '_Stopped_' }                            | Filtrar por una condición                         |
+| **Get-Process** \| **Sort-Object** **CPU** **-Descending**                                           | Ordenar por tiempo de CPU acumulado (no % de uso) |
+| **Get-Process** \| **Select-Object** **-First** _5_ **Name**, **Id**                                 | Elegir objetos y propiedades                      |
+| **Get-Service** \| **Measure-Object**                                                                | Contar objetos                                    |
+| **Get-Service** \| **ForEach-Object** { $_.**Name** }                                                | Ejecutar algo por cada objeto                     |
+| **Get-Service** **-Name** _Spooler_ \| **Restart-Service** **-WhatIf**                               | Simular una acción sin ejecutarla                 |
+| **Search-ADAccount** **-LockedOut** **-UsersOnly** \| **Select-Object** **Name**, **SamAccountName** | Listar usuarios bloqueados                        |
+| **Get-ADUser** **-Filter** 'Enabled -eq $false' \| **Select-Object** **Name**, **SamAccountName**    | Listar usuarios deshabilitados                    |
+| **Get-Service** \| **Export-Csv** **-Path** _ruta_ **-NoTypeInformation**                            | Exportar a CSV                                    |
+
+- **Filtra a la izquierda:** si el primer comando permite filtrar (**-Name**, **-Filter**), úsalo antes que **Where-Object**; suele ser más eficiente.
+- **Format-Table y Format-List van al final:** devuelven objetos de formato, así que no los pongas antes de **Export-Csv**.
+- **No todo encadena:** el segundo comando debe aceptar la entrada, por valor (tipo de objeto) o por nombre de propiedad. Compruébalo con **Get-Help** _cmdlet_ **-Full**.
+- **Antes de modificar:** ejecuta primero sin la acción para ver qué objetos salen y después usa **-WhatIf**, si el cmdlet lo admite.
+
+# scripting básico
+Un script es un archivo **.ps1** con comandos que se ejecutan en orden. 
+## Variables y datos
+
+|Comando|Para qué sirve|
+|---|---|
+|**$**_nombre_ **=** _valor_|Guardar un valor o el resultado de un comando|
+|**$**_lista_ **= @(** _valor1_**,** _valor2_ **)**|Crear un array (lista)|
+|**$**_nombre_ **= Read-Host** '_mensaje_'|Pedir un dato al usuario|
+|**Write-Output** "Hola $_nombre_"|Enviar texto a la salida; las comillas dobles expanden variables y las simples no|
+## Operadores
+
+|Comando|Para qué sirve|
+|---|---|
+|**-eq** \| **-ne**|Igual \| distinto|
+|**-gt** \| **-ge** \| **-lt** \| **-le**|Mayor \| mayor o igual \| menor \| menor o igual|
+|**-like**|Comparar con comodines como *|
+|**-match**|Comparar con expresiones regulares|
+|**-and** \| **-or** \| **-not**|Y \| o \| negación|
+
+> En texto, estas comparaciones no distinguen mayúsculas de minúsculas.
+
+## Condiciones y bucles
+
+|Comando|Para qué sirve|
+|---|---|
+|**if (** _condición_ **) {** _acción_ **} elseif (** _condición_ **) {** _acción_ **} else {** _acción_ **}**|Decidir según condiciones|
+|**switch (** _valor_ **) {** _caso_ **{** _acción_ **} default {** _acción_ **} }**|Elegir entre varios casos|
+|**foreach (** _$elemento_ **in** _$lista_ **) {** _acción_ **}**|Recorrer una lista|
+|**for (** _inicio_**;** _condición_**;** _incremento_ **) {** _acción_ **}**|Repetir usando un contador|
+|**while (** _condición_ **) {** _acción_ **}**|Repetir mientras se cumpla; comprueba antes|
+|**do {** _acción_ **} while (** _condición_ **)**|Ejecutar al menos una vez y repetir mientras se cumpla|
+|**do {** _acción_ **} until (** _condición_ **)**|Ejecutar al menos una vez y repetir hasta que se cumpla|
+
+> **foreach** es una instrucción del lenguaje; **ForEach-Object** procesa objetos dentro de un pipeline.
+
+## Errores y ejecución
+
+| Comando                                                             | Para qué sirve                                                                                                     |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| **try {** _acción_ **} catch {** _respuesta_ **}**                  | Capturar errores de terminación; en cmdlets, añade **-ErrorAction Stop** para convertir sus errores no terminantes |
+| **#** _comentario_                                                  | Documentar el código                                                                                               |
+| **Get-ExecutionPolicy** **-List**                                   | Ver la política de ejecución por ámbito                                                                            |
+| **Set-ExecutionPolicy** **RemoteSigned** **-Scope** **CurrentUser** | Permitir scripts locales para tu usuario; a los descargados marcados les exige firma. Una GPO puede prevalecer     |
+> La política de ejecución no es una barrera de seguridad.
+
+# comandos
 
 ## Ayuda
 
@@ -6,6 +74,7 @@
 | ------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | **Get-Command** _patrón_              | —                | Busca comandos por nombre (por ejemplo, `*ADUser*`); **where** _programa_ en CMD solo localiza archivos, no es equivalente |
 | **Get-Help** _cmdlet_ [**-Examples**] | _comando_ **/?** | Muestra la ayuda; **-Examples** muestra ejemplos en PowerShell                                                             |
+| _comando_ \| **Get-Member**           | —                | Ver el tipo de objeto, sus propiedades y métodos                                                                           |
 ## Equipo y sistema
 
 | Cmdlet PowerShell                                                          | Ejecutable / CMD                                                 | Para qué sirve                                                                                                      |
