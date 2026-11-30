@@ -189,7 +189,7 @@ Hablitar RDP requiere lo siguiente:
 
 ### laps
 
-Generalmente, en muchas empresas es que todos los PCs tengan el mismo administrador local con la misma contraseña, lo cual es un problema grave de seguridad. LAPS se encarga de gestionar estas contraseñas y guardarlas en AD.
+Generalmente, la idea es que, en muchas empresas, todos los PCs tengan el mismo administrador local con la misma contraseña, lo cual es un problema grave de seguridad. LAPS se encarga de gestionar estas contraseñas y guardarlas en AD.
 
 1. **Extender el esquema.** En DC1, desde un PowerShell elevado con una cuenta de **Schema Admins**:  
     `Update-LapsADSchema`
@@ -206,10 +206,10 @@ Generalmente, en muchas empresas es que todos los PCs tengan el mismo administra
 
 ![678](https://imgur.com/Q0NVVeH.png)
 
-- _Enable password encryption_ → **Enabled**. Requiere nivel funcional 2016 o superior, y con tu DC 2025 lo tienes.
+- _Enable password encryption_ → **Enabled**. Requiere nivel funcional 2016 o superior.
 - _Configure authorized password decryptors_ → **Enabled** → _NOVEMBER\DL_LAPS_Decrypt_
 
-> Para el último paso, crear ung rupo DL donde pongas a los usuarios que pueden ver la contraseña (por ejemplo: G_Helpdesk y Domain Admins)
+> Para el último paso, crear ung grupo DL donde pongas a los usuarios que pueden ver la contraseña (por ejemplo: G_Helpdesk y Domain Admins)
 
 > LAPS rota la contraseña sola después de que alguien use la cuenta. Si no se configura _Post-authentication actions_, por defecto, 24 horas después de usar localadmin, **cambiar la contraseña y cerrar la sesión** de esa cuenta.
 
