@@ -813,7 +813,77 @@ En este caso, crearemos un grupo G_Helpdesk, y lo añadiremos por AGDLP al grupo
 
 ![](https://imgur.com/17qPKgz.png)
 
-# security options
+## despliegue de software
+
+### startup script
+
+En este escenario configuraremos un script de inicio de sesión que instale openssh en todas las pcs del dominio, arranque el servicio y lo configure como automático.
+
+> Previamente descargamos el .msi y lo copiamos a la ruta C:\Windows\SYSVOL\sysvol\november.lab\openssh
+
+1. Crear la GPO
+- Abrir gpmc.msc -> clic derecho sobre la OU Equipos > Crear un GPO en este dominio y vincularlo aquí -> EQ_INSTALACION_OPENSSH.
+
+2. Crear un script Install-OpenSSH.ps1
+
+```powershell
+$msi = '\\november.lab\NETLOGON\openssh\openssh-x64.msi'
+if (-not (Get-Service sshd -ErrorAction SilentlyContinue)) {
+    Start-Process msiexec.exe -ArgumentList "/i `"$msi`" /qn /norestart ADDLOCAL=Client,Server" -Wait
+}
+Set-Service sshd -StartupType Automatic
+Start-Service sshd
+```
+
+3. Añadirlo a la GPO
+	- Clic derecho en la GPO > Editar.
+	- Configuración del equipo > Directivas > Configuración de Windows > Scripts (inicio o apagado) > Inicio.
+	- Pestaña Scripts de PowerShell > Mostrar archivos…: se abre una carpeta, pega ahí el .ps1.
+	- Cierra esa carpeta, pulsa Agregar… > Examinar y elige el .ps1.
+
+![](https://imgur.com/ieUU5Go.png)
+
+4. Esperar a la red: Configuración del equipo > Plantillas administrativas > Sistema > Inicio de sesión > Esperar siempre a la red al iniciar el equipo y al iniciar sesión > Habilitada. 
+
+> Si no, el script puede arrancar antes de que haya red y fallar.
+
+![](https://imgur.com/XHeGE5v.png)
+
+5. Firewall: Configuración del equipo > Directivas > Configuración de Windows > Configuración de seguridad > Firewall de Windows con seguridad avanzada > Reglas de entrada > Nueva regla > Puerto > TCP 22 > Permitir > perfiles Dominio (y Privado si quieres).
+
+6. Probar
+- Comprobar Get-Service sshd y, desde otro equipo, Test-NetConnection *ip* -Port 22.
+
+![](https://imgur.com/okncMco.png)
+
+### softwara installation
+El segundo escenario es desplegar un msi directamente. Para este caso instalaremos 7zip
+
+1. Descargar y copiar
+	- Bajar el MSI x64 desde 7-zip.org 
+	- Copiarlo a C:\Windows\SYSVOL\sysvol\november.lab\scripts\7zip\ en dc1.
+
+2. Crear la GPO: gpmc.msc > clic derecho en una OU de prueba que contenga solo un PC > Crear un GPO en este dominio y vincularlo aquí > nómbrala 7-Zip - Instalación.
+
+3. Añadir el paquete
+	- Clic derecho en la GPO > Editar.
+	- Configuración del equipo > Directivas > Configuración de software > Instalación de software.
+	- Clic derecho > Nuevo > Paquete….
+	- En el cuadro de archivo, escribir la ruta UNC a mano: \\november.lab\NETLOGON\7zip\7zip-x64.msi -> Asignada 
+
+> Importante, la ruta debe ser UNC, no ruta local.
+
+![](https://imgur.com/2gXOeey.png)
+
+> ampliar la espera de red en el arranque (120 s) para que el equipo no procese las GPO antes de tener conexión: Computer Configuration > Administrative Templates > System > Group Policy > Specify startup policy processing wait time > Enabled > Amount of time to wait (in seconds), escribir 120.
+
+4. Probar
+- En el PC de prueba: gpupdate /force y reiniciar. La instalación ocurre durante el arranque, y la primera vez puede tardar más de lo normal.
+- Comprobar que 7-Zip aparece en Aplicaciones instaladas y en el menú contextual.
+4. Probar la desinstalación (opcional)
+- En la GPO: Instalación de software > clic derecho en el paquete > Todas las tareas > Quitar… > Desinstalar inmediatamente el software de los usuarios y equipos.
+- Reinicia el PC y comprueba que 7-Zip desaparece.
+## security options
 Se trata de los ajustes de seguridad de cada equipo: cómo se comporta la pantalla de inicio de sesión, qué protocolos antiguos se permiten, qué pasa si dejas el equipo desatendido.
 
 > Están en la misma GPO que los derechos de usuario (_Local Policies > Security Options_). 

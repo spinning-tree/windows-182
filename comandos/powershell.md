@@ -70,11 +70,11 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 ## Ayuda
 
-| Cmdlet PowerShell                     | Ejecutable / CMD | Para qué sirve                                                                                                             |
-| ------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| **Get-Command** _patrón_              | —                | Busca comandos por nombre (por ejemplo, `*ADUser*`); **where** _programa_ en CMD solo localiza archivos, no es equivalente |
-| **Get-Help** _cmdlet_ [**-Examples**] | _comando_ **/?** | Muestra la ayuda; **-Examples** muestra ejemplos en PowerShell                                                             |
-| _comando_ \| **Get-Member**           | —                | Ver el tipo de objeto, sus propiedades y métodos                                                                           |
+| Cmdlet PowerShell                                   | Ejecutable / CMD | Para qué sirve                                                 |
+| --------------------------------------------------- | ---------------- | -------------------------------------------------------------- |
+| **Get-Command** _patrón_ **[-Syntax]**              | —                | Busca comandos por nombre (por ejemplo, `*ADUser*`)            |
+| **Get-Help** _cmdlet_ [**-Examples**] [**-Online**] | _comando_ **/?** | Muestra la ayuda; **-Examples** muestra ejemplos en PowerShell |
+| _comando_ \| **Get-Member**                         | —                | Ver el tipo de objeto, sus propiedades y métodos               |
 ## Equipo y sistema
 
 | Cmdlet PowerShell                                                          | Ejecutable / CMD                                                 | Para qué sirve                                                                                                      |
@@ -144,7 +144,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Get-Content** _archivo_ [**-Tail** _n_] [**-Wait**]                                        | **type** _archivo_                            | Muestra un archivo; **-Tail** y **-Wait** permiten seguir sus últimas líneas                |
 | —                                                                                            | **edit** _archivo_                            | Edita texto en la terminal (si está disponible)                                             |
 | **Select-String -Path** _archivo_ **-Pattern** _"texto"_                                     | **findstr /i** _"texto"_ _archivo_            | Busca texto sin distinguir mayúsculas                                                       |
-## optional features
+Getl## optional features
 
 | Cmdlet PowerShell                                                          | Ejecutable / CMD                                                  | Para qué sirve                                                                              |
 | -------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
