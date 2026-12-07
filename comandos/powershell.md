@@ -48,7 +48,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 |---|---|
 |**if (** _condición_ **) {** _acción_ **} elseif (** _condición_ **) {** _acción_ **} else {** _acción_ **}**|Decidir según condiciones|
 |**switch (** _valor_ **) {** _caso_ **{** _acción_ **} default {** _acción_ **} }**|Elegir entre varios casos|
-|**foreach (** _$elemento_ **in** _$lista_ **) {** _acción_ **}**|Recorrer una lista|
+|**foreach (** _\$elemento_ **in**  _$lista_ **) {** _acción_ **}**|Recorrer una lista|
 |**for (** _inicio_**;** _condición_**;** _incremento_ **) {** _acción_ **}**|Repetir usando un contador|
 |**while (** _condición_ **) {** _acción_ **}**|Repetir mientras se cumpla; comprueba antes|
 |**do {** _acción_ **} while (** _condición_ **)**|Ejecutar al menos una vez y repetir mientras se cumpla|
