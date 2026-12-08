@@ -86,6 +86,7 @@
 
 3. Pulsar **Apply configuration** y verificar que el bridge aparece activo
 4. En la shell del nodo editamos `nano /etc/network/interfaces` y justo después de bridge-fd 0, añadimos esto (respetando la identación):
+
 ```shell
            post-up   echo 1 > /proc/sys/net/ipv4/ip_forward
            post-up   iptables -t nat -A POSTROUTING -s '10.10.10.0/24' -o vmbr0 -j MASQUERADE
