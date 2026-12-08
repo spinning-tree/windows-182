@@ -16,6 +16,13 @@ Un pipeline es una cadena de montaje: el símbolo "|" pasa la salida de un coman
 | **Search-ADAccount** **-LockedOut** **-UsersOnly** \| **Select-Object** **Name**, **SamAccountName** | Listar usuarios bloqueados                        |
 | **Get-ADUser** **-Filter** 'Enabled -eq $false' \| **Select-Object** **Name**, **SamAccountName**    | Listar usuarios deshabilitados                    |
 | **Get-Service** \| **Export-Csv** **-Path** _ruta_ **-NoTypeInformation**                            | Exportar a CSV                                    |
+| **Select-Object @{Name=**'*columna*'**; Expression={** *cálculo con $_* **}}**  | Columna calculada |
+| **[math]::Round(** *valor*, *decimales* **)** |   Redondear |
+| **Format-Table** { **-AutoSize** \| **-Wrap** } |   Ajustar columnas o mostrar el texto completo |
+| **Write-Host** *texto* [**-ForegroundColor** *color*] [**-BackgroundColor** *color*] | Mostrar en pantalla (no va al pipeline) |
+| **[pscustomobject]@{** *propiedad* **=** *valor* **}** |  Crear un objeto con columnas propias |
+| *objetos* \| **Export-Csv** *ruta* **-NoTypeInformation -Append** |  Añadir filas a un CSV existente |
+| **Import-Csv** *ruta* |   Leer un CSV como objetos |
 
 - **Filtra a la izquierda:** si el primer comando permite filtrar (**-Name**, **-Filter**), úsalo antes que **Where-Object**; suele ser más eficiente.
 - **Format-Table y Format-List van al final:** devuelven objetos de formato, así que no los pongas antes de **Export-Csv**.
@@ -78,8 +85,6 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 ## Funciones
 
-## Funciones
-
 
 | PowerShell                                                                               | Para qué sirve                                                                                                                                                                          |
 | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -100,16 +105,18 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 # comandos
 
-## Ayuda
+## ayuda
 
 
 | Cmdlet PowerShell                                   | Ejecutable / CMD | Para qué sirve                                               |
 | --------------------------------------------------- | ---------------- | ------------------------------------------------------------- |
 | **Get-Command** _patrón_ **[-Syntax]**             | —               | Busca comandos por nombre (por ejemplo,`*ADUser*`)            |
 | **Get-Help** _cmdlet_ [**-Examples**] [**-Online**] | _comando_ **/?** | Muestra la ayuda;**-Examples** muestra ejemplos en PowerShell |
+| **Get-Help** *cmdlet* **-Parameter** *nombre* |  | Ayuda de un solo parámetro |
 | _comando_ \| **Get-Member**                         | —               | Ver el tipo de objeto, sus propiedades y métodos             |
+| **Update-Help** [**-UICulture** *en-US*] |  | Descarga los archivos de ayuda |
 
-## Equipo y sistema
+## equipo y sistema
 
 
 | Cmdlet PowerShell                                                          | Ejecutable / CMD                                                 | Para qué sirve                                                                                                  |
@@ -125,8 +132,13 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Start-Process** _programa_ **-Verb RunAs**                               | —                                                               | Lanza el programa elevado; UAC pide confirmación a un admin o credenciales a un usuario estándar               |
 | **Start-Process** _programa_ **-Credential** _dominio\usuario_             | **runas /user:**_dominio\usuario_ _programa_                     | Lanza el programa como otro usuario, sin elevarlo                                                                |
 
-## servicios y procesos
+## fecha y hora
 
+| Cmdlet PowerShell                                                          | Ejecutable / CMD                                                 | Para qué sirve                                                                                                  |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| **((Get-Date)** - *fecha* **).TotalHours** |  | Horas transcurridas desde una fecha |
+
+## servicios y procesos
 
 | Cmdlet PowerShell                                                                       | Ejecutable / CMD                                                               | Para qué sirve                                                                         |
 | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
@@ -165,6 +177,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Get-Disk**                                 | **diskpart** → **list disk**                         | Muestra los discos que usa Windows: número y estado; el cmdlet indica además el estilo de partición (GPT/MBR) |
 | **Get-Volume** [**-DriveLetter** _letra_]    | **fsutil volume diskfree** _unidad_**:**              | Muestra el espacio libre de los volúmenes; el cmdlet añade letra, sistema de archivos y estado                 |
 | **Get-PnpDevice -PresentOnly -Status Error** | **pnputil /enum-devices /problem**                    | Lista dispositivos con problemas                                                                                 |
+| **(Get-CimInstance Win32_OperatingSystem).LastBootUpTime** | **systeminfo** | Fecha del último arranque |
 
 ## archivos y carpetas
 
@@ -186,7 +199,9 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Get-Content** _archivo_ [**-Tail** _n_] [**-Wait**]                                        | **type** _archivo_                            | Muestra un archivo;**-Tail** y **-Wait** permiten seguir sus últimas líneas               |
 | —                                                                                           | **edit** _archivo_                            | Edita texto en la terminal (si está disponible)                                            |
 | **Select-String -Path** _archivo_ **-Pattern** _"texto"_                                     | **findstr /i** _"texto"_ _archivo_            | Busca texto sin distinguir mayúsculas                                                      |
-| Getl## optional features                                                                     |                                               |                                                                                             |
+| **Get-ChildItem** *ruta* **-Recurse -File -Force** [**-ErrorAction SilentlyContinue**] \| **Sort-Object Length -Descending** \| **Select-Object -First** *n* |  | Archivos más grandes, ocultos incluidos y sin errores de acceso |
+
+## optional features
 
 
 | Cmdlet PowerShell                                                          | Ejecutable / CMD                                                   | Para qué sirve                                                                              |
@@ -255,8 +270,10 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Test-Connection** _destino_                       | **ping** [**-4** \| **-6**] _destino_     | Probar respuesta por ICMP; que no responda no demuestra que esté apagado                                                       |
 | **Test-NetConnection** _destino_ **-TraceRoute**    | **tracert** _destino_                     | Ver los saltos hasta el destino                                                                                                 |
 | **Test-NetConnection** _destino_ **-Port** _puerto_ | —                                        | Comprobar la conexión a un puerto TCP                                                                                          |
+| **Test-NetConnection** *destino* **-CommonTCPPort** { **SMB** \| **RDP** \| **HTTP** \| **WINRM** } |  | Probar un puerto habitual por nombre |
 | **Get-NetTCPConnection**                            | **netstat -ano**                          | Ver conexiones y puertos con su PID (**netstat** incluye también UDP)                                                          |
 | **Get-NetRoute**                                    | **route print**                           | Ver la tabla de rutas; útil, por ejemplo, para revisar las que añade una VPN                                                  |
+| **Test-Connection** *destino* **-Count** *n* **-Quiet** |  | Ping que devuelve solo True o False |
 
 ## dns
 
