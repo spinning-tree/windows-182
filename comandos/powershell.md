@@ -23,6 +23,7 @@ Un pipeline es una cadena de montaje: el símbolo "|" pasa la salida de un coman
 | **[pscustomobject]@{** *propiedad* **=** *valor* **}** |  Crear un objeto con columnas propias |
 | *objetos* \| **Export-Csv** *ruta* **-NoTypeInformation -Append** |  Añadir filas a un CSV existente |
 | **Import-Csv** *ruta* |   Leer un CSV como objetos |
+| **@( comando ).Count**	|	Contar resultados aunque haya solo uno |
 
 - **Filtra a la izquierda:** si el primer comando permite filtrar (**-Name**, **-Filter**), úsalo antes que **Where-Object**; suele ser más eficiente.
 - **Format-Table y Format-List van al final:** devuelven objetos de formato, así que no los pongas antes de **Export-Csv**.
@@ -42,6 +43,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **$**_lista_ **= @(** _valor1_**,** _valor2_ **)** | Crear un array (lista)                                                            |
 | **$**_nombre_ **= Read-Host** '_mensaje_'          | Pedir un dato al usuario                                                          |
 | **Write-Output** "Hola $_nombre_"                  | Enviar texto a la salida; las comillas dobles expanden variables y las simples no |
+| **[DateTime]::FromFileTime(** *valor* **)** | Castear a fecha un valor de tipo FileTime
 
 ## Operadores
 
@@ -53,6 +55,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **-like**                                | Comparar con comodines como *                   |
 | **-match**                               | Comparar con expresiones regulares              |
 | **-and** \| **-or** \| **-not**          | Y\| o \| negación                              |
+| **-in**          |  Busca en una colección (Ej: `-in 2,3,4`)                              |
 
 > En texto, estas comparaciones no distinguen mayúsculas de minúsculas.
 
@@ -397,7 +400,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | Cmdlet PowerShell                                                                                                                                            | Ejecutable / CMD                                                      | Para qué sirve                                                                  |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | **Get-ADComputer -Identity** _equipo_ [**-Properties** _propiedades_]                                                                                     | —                                                                    | Consulta en qué OU está el equipo, si está habilitado o su última conexión  |
-| **Get-ADUser -Identity** _usuario_ [**-Properties** _propiedades_]                                                                                           | **net user** _usuario_ **/domain**                                    | Ver un usuario de AD;**LastLogonDate** es aproximado                             |
+| **Get-ADUser -Identity** _usuario_ [**-Properties** [_propiedades_ \| * ]                                                                              | **net user** _usuario_ **/domain**                                    | Ver un usuario de AD;**LastLogonDate** es aproximado                             |
 | **Get-ADUser -Filter "Name -like '***texto****'"**                                                                                                           | —                                                                    | Buscar usuarios AD por nombre                                                    |
 | **Search-ADAccount** {**-LockedOut** \| **-AccountDisabled** \| **-PasswordExpired** \| **-AccountInactive** [**-TimeSpan** _90.00:00:00_]} [**-UsersOnly**] | —                                                                    | Buscar cuentas bloqueadas, deshabilitadas, caducadas por contraseña o inactivas |
 | **Unlock-ADAccount -Identity** _usuario_                                                                                                                     | —                                                                    | Desbloquear una cuenta AD                                                        |
@@ -410,6 +413,8 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | {**Add-ADGroupMember** \| **Remove-ADGroupMember**} **-Identity** _grupo_ **-Members** _usuario_                                                             | **net group** _grupo_ _usuario_ {**/add** \| **/delete**} **/domain** | Añadir o quitar miembros AD                                                     |
 | **Get-ADDefaultDomainPasswordPolicy**                                                                                                                        | **net accounts /domain**                                              | Ver la directiva predeterminada del dominio                                      |
 | **Get-ADUserResultantPasswordPolicy -Identity** _usuario_                                                                                                    | —                                                                    | Ver la FGPP resultante; si no devuelve nada, se aplica la directiva del dominio  |
+
+> Una cuenta de AD con accountExpires en 9223372036854775807 significa que nunca expira
 
 ## Dominio y relación de confianza
 
