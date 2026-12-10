@@ -418,8 +418,8 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Get-ADDefaultDomainPasswordPolicy**                                                                                                                        | **net accounts /domain**                                              | Ver la directiva predeterminada del dominio                                      |
 | **Get-ADUserResultantPasswordPolicy -Identity** _usuario_                                                                                                    | —                                                                    | Ver la FGPP resultante; si no devuelve nada, se aplica la directiva del dominio  |
 | **Get-ADUser -Identity** *usuario* **-Properties msDS-UserPasswordExpiryTimeComputed** | — | Computa cuándo caduca la contraseña de un usuario | 
-| **Get-ADUser -Filter** *filtro* [**-SearchBase** *ruta*] [**-SearchScope** { **Base** \| **OneLevel** \| **Subtree** }] | Busca usuarios limitando el alcance de la búsqueda (objeto | hijos | todo lo que cuelga). También se pueden emplear números (0,1,2) |
-
+| **Get-ADUser -Filter** *filtro* [**-SearchBase** *ruta*] [**-SearchScope** { **Base** \| **OneLevel** \| **Subtree** }] | — | Busca usuarios limitando el alcance de la búsqueda (objeto \| hijos \| todo lo que cuelga). También se pueden emplear números (0,1,2) |
+| **New-ADUser -SamAccountName** *usuario* **-Path** *"OU=Usuarios,OU=NOVEMBER,DC=november,DC=lab"* **-AccountPassword** (**Read-Host -AsSecureString**) **-Enabled** **$true**  | - | Crea un usuario con los parámetros mínimos necesarios |
 
 > Una cuenta de AD con accountExpires en 9223372036854775807 significa que nunca expira
 
