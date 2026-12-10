@@ -26,6 +26,7 @@ Un pipeline es una cadena de montaje: el símbolo "|" pasa la salida de un coman
 | **@( comando ).Count**	|	Contar resultados aunque haya solo uno |
 | **Where-Object { -not $_.atributo }** | Filtra por atributo vacío
 | *comando* ... **-ErrorAction [Stop\|Continue\|SilentlyContinue]** | Convierte los errores no terminantes en terminantes (puedes capturarlos con **try/catch**;muestra el error y sigue; sigue sin mostrar nada |
+| **Write-Warning** *texto* | Mostrar un aviso sin detener el script |
 
 - **Filtra a la izquierda:** si el primer comando permite filtrar (**-Name**, **-Filter**), úsalo antes que **Where-Object**; suele ser más eficiente.
 - **Format-Table y Format-List van al final:** devuelven objetos de formato, así que no los pongas antes de **Export-Csv**.
@@ -421,6 +422,10 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Get-ADUser -Identity** *usuario* **-Properties msDS-UserPasswordExpiryTimeComputed** | — | Computa cuándo caduca la contraseña de un usuario | 
 | **Get-ADUser -Filter** *filtro* [**-SearchBase** *ruta*] [**-SearchScope** { **Base** \| **OneLevel** \| **Subtree** }] | — | Busca usuarios limitando el alcance de la búsqueda (objeto \| hijos \| todo lo que cuelga). También se pueden emplear números (0,1,2) |
 | **New-ADUser -SamAccountName** *usuario* **-Path** *"OU=Usuarios,OU=NOVEMBER,DC=november,DC=lab"* **-AccountPassword** (**Read-Host -AsSecureString**) **-Enabled** **$true**  | - | Crea un usuario con los parámetros mínimos necesarios |
+| **Move-ADObject -Identity** *DN_o_GUID* **-TargetPath** *DN_de_la_OU* || Mover un objeto de AD a otra OU |
+| **Get-ADObject -Identity** *DN_o_GUID* | Leer cualquier objeto de AD; no acepta SamAccountName |
+| **Set-ADObject -Identity** *DN_o_GUID* **-Replace @{** *atributo* **=** *valor* **}** | Cambiar atributos genéricos de cualquier objeto |
+| **Get-ADOrganizationalUnit -Filter** "Name -like '\*bajas\*'" | Comprobar que una OU existe antes de mover |
 
 
 > Una cuenta de AD con accountExpires en 9223372036854775807 significa que nunca expira
