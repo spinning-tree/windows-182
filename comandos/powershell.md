@@ -43,7 +43,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **$**_lista_ **= @(** _valor1_**,** _valor2_ **)** | Crear un array (lista)                                                            |
 | **$**_nombre_ **= Read-Host** '_mensaje_'          | Pedir un dato al usuario                                                          |
 | **Write-Output** "Hola $_nombre_"                  | Enviar texto a la salida; las comillas dobles expanden variables y las simples no |
-| **[DateTime]::FromFileTime(** *valor* **)** | Castear a fecha un valor de tipo FileTime
+| **[DateTime]::FromFileTime(** *valor* **)**        | Castear a fecha un valor de tipo FileTime
 
 ## Operadores
 
@@ -413,6 +413,8 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | {**Add-ADGroupMember** \| **Remove-ADGroupMember**} **-Identity** _grupo_ **-Members** _usuario_                                                             | **net group** _grupo_ _usuario_ {**/add** \| **/delete**} **/domain** | Añadir o quitar miembros AD                                                     |
 | **Get-ADDefaultDomainPasswordPolicy**                                                                                                                        | **net accounts /domain**                                              | Ver la directiva predeterminada del dominio                                      |
 | **Get-ADUserResultantPasswordPolicy -Identity** _usuario_                                                                                                    | —                                                                    | Ver la FGPP resultante; si no devuelve nada, se aplica la directiva del dominio  |
+| **Get-ADUser -Identity** *usuario* **-Properties msDS-UserPasswordExpiryTimeComputed** | — | Computa cuándo caduca la contraseña de un usuario | 
+| **Get-ADUser -Filter \* -Properties lastLogonTimeStamp -SearchBase** *"OU=Usuarios,OU=NOVEMBER,DC=november,DC=lab"* | — | Buscar último inicio de sesión en OU (la propiedad es de tipo FileTime, hay que convertirla) |
 
 > Una cuenta de AD con accountExpires en 9223372036854775807 significa que nunca expira
 
