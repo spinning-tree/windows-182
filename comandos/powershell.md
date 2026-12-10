@@ -5,7 +5,7 @@ Un pipeline es una cadena de montaje: el símbolo "|" pasa la salida de un coman
 > **esquema habitual:** obtener → filtrar → ordenar → seleccionar → mostrar, exportar o actuar.
 
 
-| Comando                                                                                              | Para qué sirve                                   |
+| Cmdlet PowerShell                                                                                               | Para qué sirve                                   |
 | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
 | **Get-Service** \| **Where-Object** { $_.**Status** **-eq** '_Stopped_' }                            | Filtrar por una condición                        |
 | **Get-Process** \| **Sort-Object** **CPU** **-Descending**                                           | Ordenar por tiempo de CPU acumulado (no % de uso) |
@@ -24,6 +24,7 @@ Un pipeline es una cadena de montaje: el símbolo "|" pasa la salida de un coman
 | *objetos* \| **Export-Csv** *ruta* **-NoTypeInformation -Append** |  Añadir filas a un CSV existente |
 | **Import-Csv** *ruta* |   Leer un CSV como objetos |
 | **@( comando ).Count**	|	Contar resultados aunque haya solo uno |
+| **Where-Object { -not $_.atributo }** | Filtra por atributo vacío
 
 - **Filtra a la izquierda:** si el primer comando permite filtrar (**-Name**, **-Filter**), úsalo antes que **Where-Object**; suele ser más eficiente.
 - **Format-Table y Format-List van al final:** devuelven objetos de formato, así que no los pongas antes de **Export-Csv**.
@@ -37,18 +38,17 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 ## Variables y datos
 
 
-| Comando                                            | Para qué sirve                                                                   |
+| Cmdlet PowerShell                                             | Para qué sirve                                                                   |
 | -------------------------------------------------- | --------------------------------------------------------------------------------- |
 | **$**_nombre_ **=** _valor_                        | Guardar un valor o el resultado de un comando                                     |
 | **$**_lista_ **= @(** _valor1_**,** _valor2_ **)** | Crear un array (lista)                                                            |
 | **$**_nombre_ **= Read-Host** '_mensaje_'          | Pedir un dato al usuario                                                          |
 | **Write-Output** "Hola $_nombre_"                  | Enviar texto a la salida; las comillas dobles expanden variables y las simples no |
-| **[DateTime]::FromFileTime(** *valor* **)**        | Castear a fecha un valor de tipo FileTime
 
 ## Operadores
 
 
-| Comando                                  | Para qué sirve                                 |
+| Cmdlet PowerShell                                   | Para qué sirve                                 |
 | ---------------------------------------- | ----------------------------------------------- |
 | **-eq** \| **-ne**                       | Igual\| distinto                                |
 | **-gt** \| **-ge** \| **-lt** \| **-le** | Mayor\| mayor o igual \| menor \| menor o igual |
@@ -62,7 +62,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 ## Condiciones y bucles
 
 
-| Comando                                                                                                            | Para qué sirve                                         |
+| Cmdlet PowerShell                                                                                                             | Para qué sirve                                         |
 | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
 | **if (** _condición_ **) {** _acción_ **} elseif (** _condición_ **) {** _acción_ **} else {** _acción_ **}** | Decidir según condiciones                              |
 | **switch (** _valor_ **) {** _caso_ **{** _acción_ **} default {** _acción_ **} }**                              | Elegir entre varios casos                               |
@@ -77,7 +77,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 ## Errores y ejecución
 
 
-| Comando                                                             | Para qué sirve                                                                                                     |
+| Cmdlet PowerShell                                                             | Para qué sirve                                                                                                     |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | **try {** _acción_ **} catch {** _respuesta_ **}**                 | Capturar errores de terminación; en cmdlets, añade**-ErrorAction Stop** para convertir sus errores no terminantes |
 | **#** _comentario_                                                  | Documentar el código                                                                                               |
@@ -89,7 +89,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 ## Funciones
 
 
-| PowerShell                                                                               | Para qué sirve                                                                                                                                                                          |
+| Cmdlet PowerShell                                                                               | Para qué sirve                                                                                                                                                                          |
 | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **function** _Verbo-Sustantivo_ **{** _código_ **}**                                    | Crear una función con nombre estándar de PowerShell                                                                                                                                    |
 | **param (** [**\[**_tipo_**\]**] **$**_Nombre_ [**=** _valor_] **)**                     | Definir las entradas, con tipo y valor por defecto opcionales                                                                                                                            |
@@ -105,6 +105,16 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | _Verbo-Sustantivo_ _valor1_ [_valor2_]                                                   | Ejecutar pasando parámetros por posición, en el orden de**param** y sin comas                                                                                                          |
 
 > Las líneas **\[Parameter()\]** van dentro de **param ( )**, justo antes del parámetro al que afectan.
+
+## fechas
+
+| Cmdlet PowerShell                                                                               | Para qué sirve                                                                                                                                                                          |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **[DateTime]::FromFileTime(** *valor* **)**        | Castear a fecha un valor de tipo FileTime |
+| **(Get-Date).AddDays(** *n* **)**	| Calcular una fecha (en negativo calcula hacia atrás) | 
+| **((Get-Date)** - *fecha* **).TotalHours** |  | Horas transcurridas desde una fecha (también TotalDays, minutes, seconds) |
+
+
 
 # comandos
 
@@ -134,12 +144,6 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | —                                                                         | **logoff** _id_ [**/server:**_equipo_]                           | Cierra una sesión concreta (el_id_ sale de quser)                                                               |
 | **Start-Process** _programa_ **-Verb RunAs**                               | —                                                               | Lanza el programa elevado; UAC pide confirmación a un admin o credenciales a un usuario estándar               |
 | **Start-Process** _programa_ **-Credential** _dominio\usuario_             | **runas /user:**_dominio\usuario_ _programa_                     | Lanza el programa como otro usuario, sin elevarlo                                                                |
-
-## fecha y hora
-
-| Cmdlet PowerShell                                                          | Ejecutable / CMD                                                 | Para qué sirve                                                                                                  |
-| -------------------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| **((Get-Date)** - *fecha* **).TotalHours** |  | Horas transcurridas desde una fecha |
 
 ## servicios y procesos
 
@@ -414,7 +418,8 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Get-ADDefaultDomainPasswordPolicy**                                                                                                                        | **net accounts /domain**                                              | Ver la directiva predeterminada del dominio                                      |
 | **Get-ADUserResultantPasswordPolicy -Identity** _usuario_                                                                                                    | —                                                                    | Ver la FGPP resultante; si no devuelve nada, se aplica la directiva del dominio  |
 | **Get-ADUser -Identity** *usuario* **-Properties msDS-UserPasswordExpiryTimeComputed** | — | Computa cuándo caduca la contraseña de un usuario | 
-| **Get-ADUser -Filter \* -Properties lastLogonTimeStamp -SearchBase** *"OU=Usuarios,OU=NOVEMBER,DC=november,DC=lab"* | — | Buscar último inicio de sesión en OU (la propiedad es de tipo FileTime, hay que convertirla) |
+| **Get-ADUser -Filter** *filtro* [**-SearchBase** *ruta*] [**-SearchScope** { **Base** \| **OneLevel** \| **Subtree** }] | Busca usuarios limitando el alcance de la búsqueda (objeto | hijos | todo lo que cuelga). También se pueden emplear números (0,1,2) |
+
 
 > Una cuenta de AD con accountExpires en 9223372036854775807 significa que nunca expira
 
