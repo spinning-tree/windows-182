@@ -158,6 +158,11 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Get-Process -IncludeUserName**                                                        | **tasklist /v**                                                                | Muestra los procesos con su propietario; el cmdlet requiere elevación                  |
 | **Stop-Process** {**-Name** _proceso_ \| **-Id** _pid_} [**-Force**]                    | **taskkill** {**/im** _proceso_**.exe** \| **/pid** _pid_} [**/f**]            | Cierra procesos; en**taskkill**, **/f** fuerza la terminación                          |
 | **Get-Process \| Sort-Object WorkingSet64 -Descending \| Select-Object -First** _10_    | **taskmgr**                                                                    | Localiza los procesos que más memoria usan;**taskmgr** abre el Administrador de tareas |
+| **Get-CimInstance Win32_Service -Filter** "State='Running'" \| **Select-Object Name,ProcessId** | | Servicios en ejecución con su PID (Si le añades **Where-Object** { $_.**ProcessId** **-eq** $proceso.**Id** } te da el servicio de ese proceso) |
+| **Get-MpComputerStatus** | | Estado de Defender: protección y últimos análisis |
+| **Get-HotFix** \| **Sort-Object InstalledOn -Descending** | | Últimas actualizaciones instaladas |
+
+
 
 ## reparación del sistema
 
@@ -348,9 +353,9 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | —                                                                            | **msra /offerra** [_equipo_]    | Ofrecer Asistencia remota para ver o controlar la sesión del usuario, con su consentimiento (requiere configuración previa, normalmente por GPO) |
 | —                                                                            | **ssh** _usuario_**@**_equipo_  | Abrir una consola remota por SSH                                                                                                                   |
 | **Test-WSMan** _equipo_                                                       | **winrm id -r:**_equipo_        | Comprobar que responde WinRM                                                                                                                       |
-| **Enter-PSSession -ComputerName** _equipo_                                    | **winrs -r:**_equipo_ **cmd**   | Abrir una consola remota por WinRM                                                                                                                 |
+| **Enter-PSSession -ComputerName** _equipo_                                    | **winrs -r:**_equipo_ **cmd**   | Abrir una consola remota por WinRM (OJO: usar el nombre del equipo)                                                                                                                |
 | **Exit-PSSession**                                                            | **exit**                        | Salir de la sesión remota                                                                                                                         |
-| **Invoke-Command -ComputerName** _equipo_ **-ScriptBlock {** _comandos_ **}** | **winrs -r:**_equipo_ _comando_ | Ejecutar un comando en remoto; el cmdlet admite varios equipos separados por comas                                                                 |
+| **Invoke-Command -ComputerName** _equipo_ **-ScriptBlock {** _comandos_ **}** | **winrs -r:**_equipo_ _comando_ | Ejecutar un comando en remoto; el cmdlet admite varios equipos (usar nombre de equipo, no la ip) separados por comas                                                                 |
 
 ## firewall
 
