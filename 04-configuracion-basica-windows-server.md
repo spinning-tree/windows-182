@@ -1,6 +1,6 @@
 # configuración de windows server
 
-> Previamente hay que [instalar windows server](instalacion-windows-server-proxmox.md)
+> Previamente hay que [instalar windows server](03-instalacion-windows-server-proxmox.md)
 
 ## glosario básico
 
@@ -14,6 +14,7 @@
 - **RODC (Read-Only Domain Controller)**: un DC de solo lectura, pensado para sitios poco seguros como una sucursal pequeña. Tiene una copia de AD que no se puede modificar ahí; los cambios se hacen en un DC normal y le llegan replicados. Por defecto no guarda las contraseñas de los usuarios, solo las de quienes autorices. 
 - **Registros SRV**: son las entradas DNS que dicen dónde está el DC, por ejemplo “LDAP de november.lab está en dc1, puerto 389”. Los clientes los consultan para encontrar el DC al unirse al dominio o iniciar sesión. El servicio Netlogon los crea en DNS al arrancar.
 - **UNC** (_Universal Naming Convention_) es el formato Windows para escribir la ruta de un recurso de red: `\\servidor\recurso\archivo`. Aquí _servidor_ puede ser un nombre corto, un FQDN o una IP y _recurso_ es el nombre del recurso compartido, no la carpeta física del disco. Las **Hardened UNC Paths** son reglas que el cliente aplica a ciertas rutas UNC concretas, como `\\*\SYSVOL` y `\\*\NETLOGON`, exigiendo autenticación mutua para conectarse a ellas.
+
 ## primeros pasos
 
 1. Definir un nombre de host en Server Manager -> Local Server -> Computer name
@@ -97,6 +98,7 @@ w32tm /query /status
 w32tm /resync /rediscover
 w32tm /query /status
 ```
+
 ## configuración de DHCP
 
 1. **Instalar el rol:** Server Manager → Manage → Add Roles and Features → Role-based → DC1 → marcar **DHCP Server** (aceptar añadir las herramientas) → Next hasta Install.
@@ -179,6 +181,6 @@ En vez de hacer Domain Admin a todo el que tenga que resetear contraseñas, es b
 
 ![](https://imgur.com/kr5lIQS.png)
 
-> Seguir con [configuracion avanzada windows server](configuracion-avanzada-windows-server.md)
+> Seguir con [configuracion avanzada windows server](05-configuracion-avanzada-windows-server.md)
 
 

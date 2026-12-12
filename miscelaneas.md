@@ -22,6 +22,7 @@ STOP_CHARGE_THRESH_BAT1=80
 ```
 
 Para forzar la descarga sin desenchufar:
+
 ```
 echo force-discharge > /sys/class/power_supply/BAT1/charge_behaviour
 ```
@@ -80,6 +81,7 @@ Herramienta para probar el ancho de banda entre dos equipos en la misma red.
 | **iperf3 -c** _ip_servidor_ **-i** _segundos_                                              | Ajusta el intervalo de tiempo entre reportes intermedios en pantalla.                                                                             |
 | **iperf3 -c** _ip_servidor_ **-J**                                                         | Muestra el resultado completo en formato JSON, útil para guardar o automatizar.                                                                   |
 | **iperf3 -c** _ip_servidor_ [**-w**_tam_ventana_] [**-l** _tam_bloque_] [**-4** \| **-6**] | Ajusta opcionalmente el tamaño de ventana TCP, el tamaño de bloque/paquete o fuerza IPv4 o IPv6.                                                  |
+
 ## tailscale
 
 **1. En el host Proxmox (habilitar el TUN)**

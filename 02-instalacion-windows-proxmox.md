@@ -1,7 +1,5 @@
 # instalación de windows
 
-> Previamente hay que [instalar proxmox](instalacion-proxmox.md)
-
 ## virtio-win.iso
 
 1. Lo primero es instalar los drivers del hardware de proxmox (disco, red, etc.). Sin ellos Windows no reconoce el disco ni la tarjeta de red VirtIO.
