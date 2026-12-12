@@ -1,9 +1,13 @@
 # Apuntes completos
 
+Guía completa del repo
+
+Fecha última actualización: 12/12/2026 14:13
+
 
 ---
 
-## Archivo: 00-comandos-powershell.md
+# Archivo: 00-comandos-powershell.md
 
 ## pipelines
 
@@ -505,7 +509,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 ---
 
-## Archivo: 01-instalacion-proxmox.md
+# Archivo: 01-instalacion-proxmox.md
 
 ## instalación de proxmox
 
@@ -599,7 +603,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 ---
 
-## Archivo: 02-instalacion-windows-proxmox.md
+# Archivo: 02-instalacion-windows-proxmox.md
 
 ## instalación de windows
 
@@ -803,7 +807,7 @@ C:\Windows\System32\Sysprep\sysprep.exe /generalize /oobe /shutdown
 
 ---
 
-## Archivo: 03-instalacion-windows-server-proxmox.md
+# Archivo: 03-instalacion-windows-server-proxmox.md
 
 ## instalación de windows server
 
@@ -857,7 +861,7 @@ C:\Windows\System32\Sysprep\sysprep.exe /generalize /oobe /shutdown
 
 ---
 
-## Archivo: 04-configuracion-basica-windows-server.md
+# Archivo: 04-configuracion-basica-windows-server.md
 
 ## configuración de windows server
 
@@ -1049,7 +1053,7 @@ En vez de hacer Domain Admin a todo el que tenga que resetear contraseñas, es b
 
 ---
 
-## Archivo: 05-configuracion-avanzada-windows-server.md
+# Archivo: 05-configuracion-avanzada-windows-server.md
 
 ## configuración avanzada
 
@@ -1438,7 +1442,7 @@ En este ejemplo, utilizaremos el usuario `cesar` y la cuenta `adm-cesar`
 
 ---
 
-## Archivo: 06-servicios-infraestructura-windows-server.md
+# Archivo: 06-servicios-infraestructura-windows-server.md
 
 ## servicios de infraestructura de windows server
 
@@ -2367,7 +2371,7 @@ Para este caso, configuraremos el bloqueo por inactividad, un mensaje de bienven
 
 ---
 
-## Archivo: troubleshooting/99 -equipo-perfil-public-no-dc.md
+# Archivo: troubleshooting/99 -equipo-perfil-public-no-dc.md
 
 ## Equipo sin red al arrancar con el DC apagado
 
@@ -2489,7 +2493,7 @@ Hay dos causas encadenadas:
 
 ---
 
-## Archivo: troubleshooting/99-acceso-directo-escritorio.md
+# Archivo: troubleshooting/99-acceso-directo-escritorio.md
 
 ## Acceso directo de Edge que el usuario no puede borrar del escritorio
 
@@ -2658,7 +2662,7 @@ El usuario quiere que desaparezca ya, sin esperar a la próxima actualización d
 
 ---
 
-## Archivo: troubleshooting/99-ajuste-zona-horaria.md
+# Archivo: troubleshooting/99-ajuste-zona-horaria.md
 
 ## Hora y zona horaria incorrectas en el dominio
 ### Resumen
@@ -2780,7 +2784,7 @@ Romance Standard Time. Se ajustó en DC1:
 
 ---
 
-## Archivo: troubleshooting/99-bitlocker-unidad-cambiada.md
+# Archivo: troubleshooting/99-bitlocker-unidad-cambiada.md
 
 ## Disco de datos cifrado con BitLocker bloqueado tras moverlo a otro equipo
 
@@ -2880,7 +2884,7 @@ Reiniciar PC04 y comprobar que D: se abre sin pedir clave.
 
 ---
 
-## Archivo: troubleshooting/99-confianza-rota.md
+# Archivo: troubleshooting/99-confianza-rota.md
 
 ## Relación de confianza rota entre PC-01 y el dominio
 
@@ -2955,7 +2959,7 @@ Cierre de sesión e inicio con un usuario de dominio: correcto.
 
 ---
 
-## Archivo: troubleshooting/99-credenciales-en-promocion.md
+# Archivo: troubleshooting/99-credenciales-en-promocion.md
 
 ## Credenciales incorrectas al promocionar un DC adicional
 
@@ -3141,7 +3145,7 @@ Replicación de las 5 particiones sin errores, DC2 marcado como GC (IS_GC) y tom
 
 ---
 
-## Archivo: troubleshooting/99-desfase-horario-kerberos.md
+# Archivo: troubleshooting/99-desfase-horario-kerberos.md
 
 ## Desfase horario en PC-01 y comportamiento de Kerberos
 
@@ -3270,7 +3274,7 @@ En PC-01, `klist sessions` mostraba dos sesiones de localadmin (Session 2), pero
 
 ---
 
-## Archivo: troubleshooting/99-dns-roto.md
+# Archivo: troubleshooting/99-dns-roto.md
 
 ## DNS mal configurado
 
@@ -3364,7 +3368,7 @@ Salida de `nltest` con el DNS correcto (flags de DC1): `PDC GC DS LDAP KDC TIMES
 
 ---
 
-## Archivo: troubleshooting/99-dongle-usb-agota-dhcp.md
+# Archivo: troubleshooting/99-dongle-usb-agota-dhcp.md
 
 ## Pool DHCP agotado por BAD_ADDRESS: adaptador USB-C a Ethernet que responde a ARP de IPs ajenas
 
@@ -3474,7 +3478,7 @@ Los clientes del dominio no obtienen dirección IP y caen en APIPA (169.254.x.x)
 
 ---
 
-## Archivo: troubleshooting/99-rdp-inaccesible.md
+# Archivo: troubleshooting/99-rdp-inaccesible.md
 
 ## Escritorio Remoto (RDP) inaccesible por múltiples bloqueos de configuración
 
@@ -3593,7 +3597,7 @@ Se aplican los cambios en las tres capas desde una consola elevada (PowerShell c
 
 ---
 
-## Archivo: troubleshooting/99-ruta-no-persistente.md
+# Archivo: troubleshooting/99-ruta-no-persistente.md
 
 ## RDP falla desde el Mac tras reiniciar: ruta estática no persistente
 
@@ -3861,7 +3865,7 @@ cesar@cesars-Mac-mini ~ %
 
 ---
 
-## Archivo: troubleshooting/99-sincronizacion-carpetas-redirigidas.md
+# Archivo: troubleshooting/99-sincronizacion-carpetas-redirigidas.md
 
 ## Conflicto de sincronización en carpetas redirigidas (Archivos sin conexión)
 ### Resumen
@@ -3948,7 +3952,7 @@ La versión que se queda en el servidor depende del **orden de sincronización**
 
 ---
 
-## Archivo: troubleshooting/99-ssh-con-rule-merging.md
+# Archivo: troubleshooting/99-ssh-con-rule-merging.md
 
 ## Regla local ssh de firewall habilitada que no se aplica (rule merging)
 
