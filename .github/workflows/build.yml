@@ -4,7 +4,7 @@ on:
   push:
     branches: [ main ]
     paths-ignore:
-      - 'todo.md'
+      - '99-guia-completa.md'
 
 permissions:
   contents: write
@@ -16,20 +16,20 @@ jobs:
       - name: Descargar repositorio
         uses: actions/checkout@v4
 
-      - name: Juntar todos los .md en todo.md
+      - name: Juntar todos los .md en 99-guia-completa.md
         run: |
-          echo "# Apuntes completos" > todo.md
-          echo -e "\nGuía completa del repo" >> todo.md
-          echo -e "\nFecha última actualización: $(TZ="Europe/Madrid" date '+%d/%m/%Y %H:%M')" >> todo.md
-          find . -name "*.md" ! -name "todo.md" ! -name "README.md" | sort | while read -r file; do
-            echo -e "\n\n---\n\n# Archivo: ${file#./}\n" >> todo.md
-            cat "$file" >> todo.md
+          echo "# Apuntes completos" > 99-guia-completa.md
+          echo -e "\nGuía completa del repo" >> 99-guia-completa.md
+          echo -e "\nFecha última actualización: $(TZ="Europe/Madrid" date '+%d/%m/%Y %H:%M')" >> 99-guia-completa.md
+          find . -name "*.md" ! -name "99-guia-completa.md" ! -name "README.md" | sort | while read -r file; do
+            echo -e "\n\n---\n\n# Archivo: ${file#./}\n" >> 99-guia-completa.md
+            cat "$file" >> 99-guia-completa.md
           done
 
-      - name: Guardar todo.md en el repositorio
+      - name: Guardar 99-guia-completa.md en el repositorio
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add todo.md
-          git diff --staged --quiet || git commit -m "Actualizar todo.md automáticamente"
+          git add 99-guia-completa.md
+          git diff --staged --quiet || git commit -m "Actualizar 99-guia-completa.md automáticamente"
           git push
