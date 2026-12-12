@@ -4,7 +4,6 @@ Un pipeline es una cadena de montaje: el símbolo "|" pasa la salida de un coman
 
 > **esquema habitual:** obtener → filtrar → ordenar → seleccionar → mostrar, exportar o actuar.
 
-
 | Cmdlet PowerShell                                                                                               | Para qué sirve                                   |
 | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
 | **Get-Service** \| **Where-Object** { $_.**Status** **-eq** '_Stopped_' }                            | Filtrar por una condición                        |
@@ -107,15 +106,6 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | _Verbo-Sustantivo_ _valor1_ [_valor2_]                                                   | Ejecutar pasando parámetros por posición, en el orden de**param** y sin comas                                                                                                          |
 
 > Las líneas **\[Parameter()\]** van dentro de **param ( )**, justo antes del parámetro al que afectan.
-
-## fechas
-
-| Cmdlet PowerShell                                                                               | Para qué sirve                                                                                                                                                                          |
-| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **[DateTime]::FromFileTime(** *valor* **)**        | Castear a fecha un valor de tipo FileTime |
-| **(Get-Date).AddDays(** *n* **)**	| Calcular una fecha (en negativo calcula hacia atrás) | 
-| **((Get-Date)** - *fecha* **).TotalHours** | Horas transcurridas desde una fecha (también TotalDays, minutes, seconds) |  
-
 
 
 # comandos
@@ -301,7 +291,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Get-DnsClientServerAddress**                                                                                       | **ipconfig /all**                                                                       | Ver los servidores DNS configurados                                                                         |
 | **Set-DnsClientServerAddress -InterfaceAlias** _"interfaz"_ {**-ServerAddresses** _ip_ \| **-ResetServerAddresses**} | **netsh interface ipv4 set dnsservers name=**_"interfaz"_ {**static** _ip_ \| **dhcp**} | Fijar un DNS o volver al automático (elevado)                                                              |
 
-## hora
+## fecha y hora
 
 
 | Cmdlet PowerShell               | Ejecutable / CMD                                                                                                                                                        | Para qué sirve                                                                                                 |
@@ -315,6 +305,9 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Get-TimeZone**                | **tzutil /g**                                                                                                                                                           | Ver la zona horaria actual                                                                                      |
 | **Get-TimeZone -ListAvailable** | **tzutil /l**                                                                                                                                                           | Listar las zonas horarias y sus ID                                                                              |
 | **Set-TimeZone -Id** _"id"_     | **tzutil /s** _"id"_                                                                                                                                                    | Cambiar la zona horaria                                                                                         |
+| **[DateTime]::FromFileTime(** *valor* **)**    |    | Castear a fecha un valor de tipo FileTime |
+| **(Get-Date).AddDays(** *n* **)** |	| Calcular una fecha (en negativo calcula hacia atrás) | 
+| **((Get-Date)** - *fecha* **).TotalHours** | | Horas transcurridas desde una fecha (también TotalDays, minutes, seconds) | 
 
 ## visor de eventos
 
@@ -334,7 +327,6 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 > Ejemplos de _registro_: `Security`, `System`, `Microsoft-Windows-SMBServer/Security` y `DFS Replication`.
 
 ## auditorías
-
 
 | Cmdlet PowerShell | Ejecutable / CMD                                                                                                                                                             | Para qué sirve                                                                        |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -411,7 +403,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | **Get-ADComputer -Identity** _equipo_ [**-Properties** _propiedades_]                                                                                     | —                                                                    | Consulta en qué OU está el equipo, si está habilitado o su última conexión  |
 | **Get-ADUser -Identity** _usuario_ [**-Properties** [_propiedades_ \| * ]                                                                              | **net user** _usuario_ **/domain**                                    | Ver un usuario de AD;**LastLogonDate** es aproximado                             |
-| **Get-ADUser -Filter "Name -like '***texto****'"**                                                                                                    —                                                                    | Buscar usuarios AD por nombre                                                    |
+| **Get-ADUser -Filter "Name -like '***texto****'"**      |                                                                                              —                                                                    | Buscar usuarios AD por nombre                                                    |
 | **Get-ADUser -Filter** { *LastLogonDate* **-lt** *$fecha* } |  | Filtrar en AD con un bloque de script, sin problemas de comillas ni fechas |
 | **Search-ADAccount** {**-LockedOut** \| **-AccountDisabled** \| **-PasswordExpired** \| **-AccountInactive** [**-TimeSpan** _90.00:00:00_]} [**-UsersOnly**] | —                                                                    | Buscar cuentas bloqueadas, deshabilitadas, caducadas por contraseña o inactivas |
 | **Unlock-ADAccount -Identity** _usuario_                                                                                                                     | —                                                                    | Desbloquear una cuenta AD                                                        |
@@ -431,7 +423,6 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Get-ADObject -Identity** *DN_o_GUID* | Leer cualquier objeto de AD; no acepta SamAccountName |
 | **Set-ADObject -Identity** *DN_o_GUID* **-Replace @{** *atributo* **=** *valor* **}** | Cambiar atributos genéricos de cualquier objeto |
 | **Get-ADOrganizationalUnit -Filter** "Name -like '\*bajas\*'" | Comprobar que una OU existe antes de mover |
-
 
 > Una cuenta de AD con accountExpires en 9223372036854775807 significa que nunca expira
 
@@ -483,7 +474,6 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 ## Salud del DC
 
-
 | Comando                                                           | Para qué sirve                                                        |
 | ----------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | **dcdiag /v**                                                     | Diagnóstico completo del DC, con detalle                              |
@@ -491,7 +481,6 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **dcdiag /test:**{**dns** \| **replications** \| **sysvolcheck**} | Diagnosticar una parte concreta del DC (**dns** = prueba DNS completa) |
 
 ## Replicación de AD
-
 
 | Comando                                                         | Para qué sirve                                       |
 | --------------------------------------------------------------- | ----------------------------------------------------- |

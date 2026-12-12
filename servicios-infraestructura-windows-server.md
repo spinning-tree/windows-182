@@ -13,6 +13,7 @@
 - **Servidor de Impresión**: es un Windows Server que tiene instaladas las impresoras, sus drivers y sus colas. Los clientes no hablan con la impresora: mandan el trabajo al servidor (`\\servidor\impresora`), el servidor lo encola y se lo pasa a la impresora por red.
 - **TPM**: (*Trusted Platform Module*) es un módulo de seguridad del equipo, que puede ser un chip físico o emulado. Guarda y cifra claves, como la de bitlocker.
 - **Bitlocker**: Es una herramienta de cifrado de disco en Windows: windows genera la clave que cifra/descifra el disco -> se la entrega a TPM que la sella y la guarda en disco -> el equipo inicia sin problemas -> el gestor de arranque toma esta clave y se la entrega al TPM -> TPM la descifra y se la entrega a Windows que carga la clave en RAM durante el uptime para cifrar/descifrar.
+
 # herramientas de diagnóstico y soporte
 
 ## event Viewer
