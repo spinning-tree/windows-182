@@ -30,3 +30,59 @@
 - Ahora, desde ssh en el pc de gestión ejecutas `sudo apt update && sudo apto full-upgrade -y`
 
 > IMPORTANTE: Proxmox crea dos almacenamientos al instalarse, sobre el mismo disco: **local**: una carpeta normal (`/var/lib/vz`) del sistema de ficheros del host donde se guardan los ISOs, plantillas de contenedores, backups y snippets de cloud-init. Y **local-lvm**: un pool **LVM-thin**. Guarda **discos de VMs y contenedores**.
+
+# comandos proxmox
+
+## nodo
+
+|Comando|Qué hace|
+|---|---|
+|**pveversion -v**|Versión de Proxmox y paquetes|
+|**pvesh get /nodes**|Lista nodos y estado: RAM, CPU, online|
+|**apt update && apt full-upgrade -y**|Actualizar el sistema (nunca apt upgrade a secas)|
+|**systemctl status pveproxy**|Estado de la interfaz web|
+|**systemctl status pvedaemon**|Estado del daemon|
+|**systemctl restart pveproxy**|Reiniciar la web (puerto 8006) si no carga|
+|**journalctl -xe**|Logs recientes del sistema|
+|**pvereport**|Informe completo del nodo (diagnóstico)|
+|**pvesm status**|Almacenamientos y espacio libre|
+|**pvesm list local**|Contenido de un almacenamiento|
+
+## máquinas virtuales
+
+|Comando|Qué hace|
+|---|---|
+|**qm list**|Lista VMs con estado|
+|**qm status** _vmid_|Estado de una VM|
+|**qm config** _vmid_|Ver configuración (CPU, RAM, discos, red)|
+|**cat** _/etc/pve/qemu-server/vmid.conf_|Archivo de configuración de la VM|
+|**qm start** _vmid_|Arrancar|
+|**qm shutdown** _vmid_|Apagado ordenado (ACPI)|
+|**qm stop** _vmid_|Apagado forzado (como quitar corriente)|
+|**qm reboot** _vmid_|Reiniciar|
+|**qm set** _vmid_ **--name** _nombre_|Cambiar nombre|
+|**qm set** _vmid_ **--memory** _MB_|Cambiar RAM (MB)|
+|**qm set** _vmid_ **--cores** _n_|Cambiar núcleos|
+|**qm set** _vmid_ **--onboot 1**|Arranque automático con el nodo|
+|**qm clone** _vmid_ _nuevo_id_ **--name** _nombre_|Clonar VM|
+|**qm template** _vmid_|Convertir en plantilla|
+|**qm destroy** _vmid_ **--purge**|Borrar VM y sus discos|
+|**qm unlock** _vmid_|Quitar bloqueo (tras backup/snapshot fallido)|
+|**qm terminal** _vmid_|Consola serie (si está configurada)|
+
+## snapshots
+
+|Comando|Qué hace|
+|---|---|
+|**qm snapshot** _vmid_ _snapshot_name_|Crear snapshot|
+|**qm listsnapshot** _vmid_|Listar snapshots|
+|**qm rollback** _vmid_ _snapshot_name_|Volver a un snapshot|
+|**qm delsnapshot** _vmid_ _snapshot_name_|Borrar snapshot|
+
+## backups y restauración
+
+|Comando|Qué hace|
+|---|---|
+|**vzdump** _vmid_ **--storage local --mode snapshot --compress zstd**|Backup en caliente|
+|**vzdump --all --storage local**|Backup de todo|
+|**qmrestore** _archivo.vma.zst_ _vmid_|Restaurar VM|

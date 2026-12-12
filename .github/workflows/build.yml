@@ -19,7 +19,7 @@ jobs:
       - name: Juntar todos los .md en todo.md
         run: |
           echo "# Apuntes completos" > todo.md
-          find . -name "*.md" ! -name "todo.md" | sort | while read -r file; do
+          find . -name "*.md" ! -name "todo.md" ! -name "README.md" | sort | while read -r file; do
             echo -e "\n\n---\n\n## Archivo: ${file#./}\n" >> todo.md
             cat "$file" >> todo.md
           done
