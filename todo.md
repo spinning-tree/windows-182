@@ -5,7 +5,7 @@
 
 ## Archivo: 00-comandos-powershell.md
 
-# pipelines
+## pipelines
 
 Un pipeline es una cadena de montaje: el símbolo "|" pasa la salida de un comando (objetos) al siguiente.
 
@@ -39,11 +39,11 @@ Un pipeline es una cadena de montaje: el símbolo "|" pasa la salida de un coman
 - **No todo encadena:** el segundo comando debe aceptar la entrada, por valor (tipo de objeto) o por nombre de propiedad. Compruébalo con **Get-Help** _cmdlet_ **-Full**.
 - **Antes de modificar:** ejecuta primero sin la acción para ver qué objetos salen y después usa **-WhatIf**, si el cmdlet lo admite.
 
-# scripting básico
+## scripting básico
 
 Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
-## Variables y datos
+### Variables y datos
 
 
 | Cmdlet PowerShell                                             | Para qué sirve                                                                   |
@@ -53,7 +53,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **$**_nombre_ **= Read-Host** '_mensaje_'          | Pedir un dato al usuario                                                          |
 | **Write-Output** "Hola $_nombre_"                  | Enviar texto a la salida; las comillas dobles expanden variables y las simples no |
 
-## Operadores
+### Operadores
 
 
 | Cmdlet PowerShell                                   | Para qué sirve                                 |
@@ -67,7 +67,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 > En texto, estas comparaciones no distinguen mayúsculas de minúsculas.
 
-## Condiciones y bucles
+### Condiciones y bucles
 
 
 | Cmdlet PowerShell                                                                                                             | Para qué sirve                                         |
@@ -82,7 +82,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 > **foreach** es una instrucción del lenguaje; **ForEach-Object** procesa objetos dentro de un pipeline.
 
-## Errores y ejecución
+### Errores y ejecución
 
 
 | Cmdlet PowerShell                                                             | Para qué sirve                                                                                                     |
@@ -94,7 +94,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 > La política de ejecución no es una barrera de seguridad.
 
-## Funciones
+### Funciones
 
 
 | Cmdlet PowerShell                                                                               | Para qué sirve                                                                                                                                                                          |
@@ -115,9 +115,9 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 > Las líneas **\[Parameter()\]** van dentro de **param ( )**, justo antes del parámetro al que afectan.
 
 
-# comandos
+## comandos
 
-## ayuda
+### ayuda
 
 
 | Cmdlet PowerShell                                   | Ejecutable / CMD | Para qué sirve                                               |
@@ -128,7 +128,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | _comando_ \| **Get-Member**                         | —               | Ver el tipo de objeto, sus propiedades y métodos             |
 | **Update-Help** [**-UICulture** *en-US*] |  | Descarga los archivos de ayuda |
 
-## equipo y sistema
+### equipo y sistema
 
 
 | Cmdlet PowerShell                                                          | Ejecutable / CMD                                                 | Para qué sirve                                                                                                  |
@@ -144,7 +144,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Start-Process** _programa_ **-Verb RunAs**                               | —                                                               | Lanza el programa elevado; UAC pide confirmación a un admin o credenciales a un usuario estándar               |
 | **Start-Process** _programa_ **-Credential** _dominio\usuario_             | **runas /user:**_dominio\usuario_ _programa_                     | Lanza el programa como otro usuario, sin elevarlo                                                                |
 
-## servicios y procesos
+### servicios y procesos
 
 | Cmdlet PowerShell                                                                       | Ejecutable / CMD                                                               | Para qué sirve                                                                         |
 | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
@@ -161,7 +161,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 
 
-## reparación del sistema
+### reparación del sistema
 
 
 | Cmdlet PowerShell                                                            | Ejecutable / CMD                                              | Para qué sirve                                                                                      |
@@ -172,7 +172,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Export-WindowsDriver -Online -Destination** _ruta_                         | **DISM /Online /Export-Driver /Destination:**_ruta_           | Exporta los controladores de terceros                                                                |
 | —                                                                           | **pnputil /add-driver** _ruta_\\\\*.inf **/subdirs /install** | Añade e instala los controladores exportados que correspondan al equipo                             |
 
-## diagnóstico y hardware
+### diagnóstico y hardware
 
 
 | Cmdlet PowerShell                            | Ejecutable / CMD                                      | Para qué sirve                                                                                                  |
@@ -190,7 +190,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Get-PnpDevice -PresentOnly -Status Error** | **pnputil /enum-devices /problem**                    | Lista dispositivos con problemas                                                                                 |
 | **(Get-CimInstance Win32_OperatingSystem).LastBootUpTime** | **systeminfo** | Fecha del último arranque |
 
-## archivos y carpetas
+### archivos y carpetas
 
 
 | Cmdlet PowerShell                                                                            | Ejecutable / CMD                              | Para qué sirve                                                                             |
@@ -212,7 +212,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Select-String -Path** _archivo_ **-Pattern** _"texto"_                                     | **findstr /i** _"texto"_ _archivo_            | Busca texto sin distinguir mayúsculas                                                      |
 | **Get-ChildItem** *ruta* **-Recurse -File -Force** [**-ErrorAction SilentlyContinue**] \| **Sort-Object Length -Descending** \| **Select-Object -First** *n* |  | Archivos más grandes, ocultos incluidos y sin errores de acceso |
 
-## optional features
+### optional features
 
 
 | Cmdlet PowerShell                                                          | Ejecutable / CMD                                                   | Para qué sirve                                                                              |
@@ -224,7 +224,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Disable-WindowsOptionalFeature -Online -FeatureName** _nombre_           | **DISM /Online /Disable-Feature /FeatureName:**_nombre_            | Desactiva una característica                                                                |
 | —                                                                         | **OptionalFeatures**                                               | Abre la ventana «Activar o desactivar las características de Windows» (cliente)           |
 
-## cuentas y grupos
+### cuentas y grupos
 
 
 | Cmdlet PowerShell                                                                                  | Ejecutable / CMD                                               | Para qué sirve                                                  |
@@ -237,7 +237,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | {**Add-LocalGroupMember** \| **Remove-LocalGroupMember**} **-Group** _grupo_ **-Member** _usuario_ | **net localgroup** _grupo_ _usuario_ {**/add** \| **/delete**} | Añadir o quitar miembros locales (de dominio:_DOMINIO\usuario_) |
 | —                                                                                                 | **net accounts**                                               | Ver la directiva local de contraseñas y bloqueo                 |
 
-## recursos compartidos
+### recursos compartidos
 
 
 | Cmdlet PowerShell                                                                                            | Ejecutable / CMD                                                                                                 | Para qué sirve                                                                                 |
@@ -252,7 +252,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Get-SmbSession**                                                                                           | **net session**                                                                                                  | Ver, elevado y en el servidor, quién está conectado                                           |
 | **Get-SmbOpenFile**                                                                                          | **net file**                                                                                                     | Ver, elevado y en el servidor, los archivos abiertos por SMB                                    |
 
-## permisos ntfs
+### permisos ntfs
 
 
 | Cmdlet PowerShell                     | Ejecutable / CMD                                                               | Para qué sirve                                                                                                            |
@@ -268,7 +268,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 > **Permisos:** `F` control total, `M` modificar, `RX` lectura y ejecución, `R` lectura, `W` escritura; **Herencia:** `(OI)` se aplica a archivos y `(CI)` a subcarpetas; para un archivo, omite ambos. **No propagar: `(NP)`** limita la herencia a los hijos directos; no afecta solo a archivos.
 
-## red
+### red
 
 | Cmdlet PowerShell                                   | Ejecutable / CMD                          | Para qué sirve                                                                                                                 |
 | --------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -285,7 +285,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Get-NetRoute**                                    | **route print**                           | Ver la tabla de rutas; útil, por ejemplo, para revisar las que añade una VPN                                                  |
 | **Test-Connection** *destino* **-Count** *n* **-Quiet** |  | Ping que devuelve solo True o False |
 
-## dns
+### dns
 
 
 | Cmdlet PowerShell                                                                                                    | Ejecutable / CMD                                                                        | Para qué sirve                                                                                             |
@@ -298,7 +298,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Get-DnsClientServerAddress**                                                                                       | **ipconfig /all**                                                                       | Ver los servidores DNS configurados                                                                         |
 | **Set-DnsClientServerAddress -InterfaceAlias** _"interfaz"_ {**-ServerAddresses** _ip_ \| **-ResetServerAddresses**} | **netsh interface ipv4 set dnsservers name=**_"interfaz"_ {**static** _ip_ \| **dhcp**} | Fijar un DNS o volver al automático (elevado)                                                              |
 
-## fecha y hora
+### fecha y hora
 
 
 | Cmdlet PowerShell               | Ejecutable / CMD                                                                                                                                                        | Para qué sirve                                                                                                 |
@@ -316,7 +316,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **(Get-Date).AddDays(** *n* **)** |	| Calcular una fecha (en negativo calcula hacia atrás) | 
 | **((Get-Date)** - *fecha* **).TotalHours** | | Horas transcurridas desde una fecha (también TotalDays, minutes, seconds) | 
 
-## visor de eventos
+### visor de eventos
 
 
 | Cmdlet PowerShell                                                                                                               | Ejecutable / CMD                                                                       | Para qué sirve                                             |
@@ -333,7 +333,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 > Ejemplos de _registro_: `Security`, `System`, `Microsoft-Windows-SMBServer/Security` y `DFS Replication`.
 
-## auditorías
+### auditorías
 
 | Cmdlet PowerShell | Ejecutable / CMD                                                                                                                                                             | Para qué sirve                                                                        |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -342,7 +342,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | —                | **auditpol /list /subcategory:***                                                                                                                                            | Listar categorías y subcategorías                                                    |
 | —                | **auditpol /set** {**/category:**_"categoría"_ \| **/subcategory:**_"subcategoría"_} [**/success:**{**enable** \| **disable**}] [**/failure:**{**enable** \| **disable**}] | Activar o desactivar la auditoría de éxitos o fallos; indica al menos una de las dos |
 
-## soporte remoto
+### soporte remoto
 
 
 | Cmdlet PowerShell                                                             | Ejecutable / CMD                | Para qué sirve                                                                                                                                    |
@@ -355,7 +355,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Exit-PSSession**                                                            | **exit**                        | Salir de la sesión remota                                                                                                                         |
 | **Invoke-Command -ComputerName** _equipo_ **-ScriptBlock {** _comandos_ **}** | **winrs -r:**_equipo_ _comando_ | Ejecutar un comando en remoto; el cmdlet admite varios equipos (usar nombre de equipo, no la ip) separados por comas                                                                 |
 
-## firewall
+### firewall
 
 
 | Cmdlet PowerShell                                                                                                                                                                                                 | Ejecutable / CMD                                                                                                                                                                                         | Para qué sirve                                                                    |
@@ -375,7 +375,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | {**Enable-NetFirewallRule** \| **Disable-NetFirewallRule**} **-DisplayGroup** _"grupo"_                                                                                                                           | **netsh advfirewall firewall set rule group=**_"grupo"_ **new enable=**{**yes** \| **no**}                                                                                                               | Habilitar o deshabilitar un grupo de reglas                                        |
 | **Remove-NetFirewallRule -DisplayName** _"nombre"_                                                                                                                                                                | **netsh advfirewall firewall delete rule name=**_"nombre"_                                                                                                                                               | Borrar las reglas con ese nombre (compruébalas antes; puede haber varias)         |
 
-## bitlocker
+### bitlocker
 
 
 | Cmdlet PowerShell                                                                                                    | Ejecutable / CMD                                                             | Para qué sirve                                                                                            |
@@ -394,7 +394,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Enable-BitLockerAutoUnlock -MountPoint** _unidad_                                                                  | **manage-bde -autounlock -enable** _unidad_                                  | Activar el desbloqueo automático de una unidad de datos                                                   |
 | —                                                                                                                   | **manage-bde -forcerecovery** _unidad_                                       | **Con precaución:** elimina los protectores TPM y fuerza la recuperación en el siguiente arranque        |
 
-# windows server
+## windows server
 
 
 | **Cmdlet PowerShell**                                                                    | **Ejecutable / CMD** | **Para qué sirve**                                                        |
@@ -403,7 +403,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **klist get** _spn_                                                                     | —                   | Pide un ticket para un servicio concreto (p. ej.,`cifs/`_dc1.dominio.lab_) |
 | **repadmin /replicate** _destino_ _origen__DC=dominio,DC=lab_                          | —                   | Fuerza la replicación de una partición entre dos DC                      |
 
-## active directory
+### active directory
 
 
 | Cmdlet PowerShell                                                                                                                                            | Ejecutable / CMD                                                      | Para qué sirve                                                                  |
@@ -433,7 +433,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 > Una cuenta de AD con accountExpires en 9223372036854775807 significa que nunca expira
 
-## Dominio y relación de confianza
+### Dominio y relación de confianza
 
 
 | Comando                                                           | Para qué sirve                                                                                           |
@@ -444,7 +444,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **nltest /dsregdns**                                              | En el DC, vuelve a registrar sus SRV en el DNS                                                            |
 | **Restart-Service netlogon**                                      | En el DC, vuelve a registrar sus SRV en el DNS (alternativa a nltest /dsregdns)                           |
 
-## Kerberos
+### Kerberos
 
 
 | Comando             | Para qué sirve                                                                                                          |
@@ -455,7 +455,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **klist purge**     | Borra los tickets de la sesión y obliga a pedir otros nuevos, por ejemplo tras añadir al usuario a un grupo            |
 | **klist sessions**  | Lista las sesiones de inicio abiertas en el equipo, con su LogonId                                                       |
 
-## GPO
+### GPO
 
 
 | Comando                                                                                       | Para qué sirve                                                                                                                                |
@@ -466,7 +466,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **gpresult /v**                                                                               | Detalle verbose en la consola (ajustes que ganaron)                                                                                            |
 | **gpresult /z**                                                                               | Detalle super-verbose en la consola (ajustes que ganaron y los que perdieron)                                                                  |
 
-## LAPS
+### LAPS
 
 
 | Comando                                                                                       | Para qué sirve                                                                                        |
@@ -479,7 +479,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Reset-LapsPassword**                                                                        | Rota la contraseña al momento, haya caducado o no. Se ejecuta en el cliente, como administrador local |
 | **Set-LapsADPasswordExpirationTime -Identity** _equipo_                                       | Marca la contraseña como caducada en AD, igual que_Expire now_                                        |
 
-## Salud del DC
+### Salud del DC
 
 | Comando                                                           | Para qué sirve                                                        |
 | ----------------------------------------------------------------- | ---------------------------------------------------------------------- |
@@ -487,7 +487,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **dcdiag /q**                                                     | Diagnóstico del DC mostrando solo errores                             |
 | **dcdiag /test:**{**dns** \| **replications** \| **sysvolcheck**} | Diagnosticar una parte concreta del DC (**dns** = prueba DNS completa) |
 
-## Replicación de AD
+### Replicación de AD
 
 | Comando                                                         | Para qué sirve                                       |
 | --------------------------------------------------------------- | ----------------------------------------------------- |
@@ -507,7 +507,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 ## Archivo: 01-instalacion-proxmox.md
 
-# instalación de proxmox
+## instalación de proxmox
 
 - Descarga la ISO más reciente de Proxmox VE desde [https://www.proxmox.com/en/downloads] (https://www.proxmox.com/en/downloads)
 
@@ -540,9 +540,9 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 > IMPORTANTE: Proxmox crea dos almacenamientos al instalarse, sobre el mismo disco: **local**: una carpeta normal (`/var/lib/vz`) del sistema de ficheros del host donde se guardan los ISOs, plantillas de contenedores, backups y snippets de cloud-init. Y **local-lvm**: un pool **LVM-thin**. Guarda **discos de VMs y contenedores**.
 
-# comandos proxmox
+## comandos proxmox
 
-## nodo
+### nodo
 
 |Comando|Qué hace|
 |---|---|
@@ -557,7 +557,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 |**pvesm status**|Almacenamientos y espacio libre|
 |**pvesm list local**|Contenido de un almacenamiento|
 
-## máquinas virtuales
+### máquinas virtuales
 
 |Comando|Qué hace|
 |---|---|
@@ -579,7 +579,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 |**qm unlock** _vmid_|Quitar bloqueo (tras backup/snapshot fallido)|
 |**qm terminal** _vmid_|Consola serie (si está configurada)|
 
-## snapshots
+### snapshots
 
 |Comando|Qué hace|
 |---|---|
@@ -588,7 +588,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 |**qm rollback** _vmid_ _snapshot_name_|Volver a un snapshot|
 |**qm delsnapshot** _vmid_ _snapshot_name_|Borrar snapshot|
 
-## backups y restauración
+### backups y restauración
 
 |Comando|Qué hace|
 |---|---|
@@ -601,9 +601,9 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 ## Archivo: 02-instalacion-windows-proxmox.md
 
-# instalación de windows
+## instalación de windows
 
-## virtio-win.iso
+### virtio-win.iso
 
 1. Lo primero es instalar los drivers del hardware de proxmox (disco, red, etc.). Sin ellos Windows no reconoce el disco ni la tarjeta de red VirtIO.
 2. En local -> ISO Images -> Download from URL, pegamos esto:
@@ -611,7 +611,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 3. Esperamos a que salga `TASK OK`
 
 ![](https://i.imgur.com/SBypM6I.png)
-## crear la vm de windows
+### crear la vm de windows
 
 1. En la web de windows (https://www.microsoft.com/es-es/evalcenter) descargar la .iso de windows 11 enterprise
 2. Una vez descargadas, cargarlas en proxmox: Local -> ISO Images -> Upload
@@ -672,7 +672,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 > Como la intención es crear una LAN privada virtual (con un DC con DHCP y varios clientes), lo mejor es configurarlo más adelante.
 
 
-## antes de levantar la vm... crear el bridge
+### antes de levantar la vm... crear el bridge
 
 1. Antes de proceder a levantar la VM, necesitamos crear un switch virtual aislado (las VMS que conectemos a él se verán entre sí y verán a proxmox que tendrá una ip en esa subred, y es la ip que precisamente hará de gateway)
 2. Vamos al nodo -> Network -> Create -> Linux Bridge y configuramos el bridge así:
@@ -699,21 +699,21 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 5. Guardamos (`ctrl + X`), cargamos la config y verificamos
 
 ```shell
-root@november:~# cat /proc/sys/net/ipv4/ip_forward
+root@november:~## cat /proc/sys/net/ipv4/ip_forward
 
 0
 
-root@november:~# iptables -t nat -S POSTROUTING
+root@november:~## iptables -t nat -S POSTROUTING
 
 -P POSTROUTING ACCEPT
 
-root@november:~# ifreload -a
+root@november:~## ifreload -a
 
-root@november:~# cat /proc/sys/net/ipv4/ip_forward
+root@november:~## cat /proc/sys/net/ipv4/ip_forward
 
 1
 
-root@november:~# iptables -t nat -S POSTROUTING
+root@november:~## iptables -t nat -S POSTROUTING
 
 -P POSTROUTING ACCEPT
 
@@ -730,7 +730,7 @@ root@november:~#
 
 ![](https://i.imgur.com/R5YdNcB.png[/img)
 
-## instalación de windows 11
+### instalación de windows 11
 
 1. Arrancar la vm. Siguiente -> Siguiente
 
@@ -761,7 +761,7 @@ root@november:~#
 
 7. Como paso final, configurar una ip estática y probar conexión con el gateway e internet.
 
-# convertir una vm en plantilla
+## convertir una vm en plantilla
 
 1. Es buena idea tomar una vm y convertirla en plantilla de otras vms (esto evita tener que repetir todos los pasos anteriores)
 2. Opcional:
@@ -805,9 +805,9 @@ C:\Windows\System32\Sysprep\sysprep.exe /generalize /oobe /shutdown
 
 ## Archivo: 03-instalacion-windows-server-proxmox.md
 
-# instalación de windows server
-
 ## instalación de windows server
+
+### instalación de windows server
 
 1. La instalación de windows server sigue los mismos pasos que para [instalar windows](02-instalacion-windows-proxmox.md) 
 
@@ -859,11 +859,11 @@ C:\Windows\System32\Sysprep\sysprep.exe /generalize /oobe /shutdown
 
 ## Archivo: 04-configuracion-basica-windows-server.md
 
-# configuración de windows server
+## configuración de windows server
 
 > Previamente hay que [instalar windows server](03-instalacion-windows-server-proxmox.md)
 
-## glosario básico
+### glosario básico
 
 - **SYSVOL**: carpeta compartida de cada DC donde se guardan las GPO y los scripts. Se replica entre DCs para que todos tengan lo mismo.
 - **NETLOGON**: es un recurso compartido dentro de SYSVOL donde van los scripts de inicio de sesión, y también el servicio que autentica a usuarios y equipos y registra en DNS los registros del DC.
@@ -876,7 +876,7 @@ C:\Windows\System32\Sysprep\sysprep.exe /generalize /oobe /shutdown
 - **Registros SRV**: son las entradas DNS que dicen dónde está el DC, por ejemplo “LDAP de november.lab está en dc1, puerto 389”. Los clientes los consultan para encontrar el DC al unirse al dominio o iniciar sesión. El servicio Netlogon los crea en DNS al arrancar.
 - **UNC** (_Universal Naming Convention_) es el formato Windows para escribir la ruta de un recurso de red: `\\servidor\recurso\archivo`. Aquí _servidor_ puede ser un nombre corto, un FQDN o una IP y _recurso_ es el nombre del recurso compartido, no la carpeta física del disco. Las **Hardened UNC Paths** son reglas que el cliente aplica a ciertas rutas UNC concretas, como `\\*\SYSVOL` y `\\*\NETLOGON`, exigiendo autenticación mutua para conectarse a ellas.
 
-## primeros pasos
+### primeros pasos
 
 1. Definir un nombre de host en Server Manager -> Local Server -> Computer name
 
@@ -955,12 +955,12 @@ w32tm /config /manualpeerlist:"hora.roa.es pool.ntp.org" /syncfromflags:manual /
 Restart-Service w32time
 w32tm /query /status
 
-# si falla forzar la sincronización
+## si falla forzar la sincronización
 w32tm /resync /rediscover
 w32tm /query /status
 ```
 
-## configuración de DHCP
+### configuración de DHCP
 
 1. **Instalar el rol:** Server Manager → Manage → Add Roles and Features → Role-based → DC1 → marcar **DHCP Server** (aceptar añadir las herramientas) → Next hasta Install.
 
@@ -988,7 +988,7 @@ w32tm /query /status
 
 > Verificar en la consola DHCP, IPv4 debe tener el icono verde (autorizado y activo). Si sale una flecha roja, clic derecho en dc1 → **Authorize** y luego refrescar.
 
-## configuración OUs
+### configuración OUs
 En Server Manager -> Tools -> Active Directory Users and Computers:
 1. Clic derecho en **november.lab** → New → Organizational Unit → **LAB** → OK.
 2. Clic derecho en **LAB** → New → Organizational Unit, y repetir para cada una: **Equipos**, **Servidores**, **Usuarios**, **Grupos**.
@@ -1005,7 +1005,7 @@ PS C:\WINDOWS\system32>
 
 ![](https://imgur.com/WyhwApt.png)
 
-### Delegación de control
+#### Delegación de control
 En vez de hacer Domain Admin a todo el que tenga que resetear contraseñas, es buena práctica crear un grupo con  permisos (resetear contraseñas, desbloquear cuentas), y solo sobre una OU concreta. 
 
 > El asistente de delegación añade automáticamente entradas a la ACL de esa OU.
@@ -1031,7 +1031,7 @@ En vez de hacer Domain Admin a todo el que tenga que resetear contraseñas, es b
 > Para comprobar, en ADUC -> **Ver > Características avanzadas**. En LAB/Usuarios -> Propiedades -> **Seguridad** -> **Opciones avanzadas**. Aparecerán las entradas de G_Helpdesk.
 
 
-## Unir equipo al dominio
+### Unir equipo al dominio
 
 > Antes de unir un equipo al dominio, conviene crear una cuenta de usuario en AD. 
 
@@ -1051,11 +1051,11 @@ En vez de hacer Domain Admin a todo el que tenga que resetear contraseñas, es b
 
 ## Archivo: 05-configuracion-avanzada-windows-server.md
 
-# configuración avanzada
+## configuración avanzada
 
 > Previamente es necesario [configurar windows server](configuracion-basica-windows-server.md)
 
-## glosario básico
+### glosario básico
 
 - **AGDLP** es la convención de Microsoft para dar acceso a recursos: los usuarios (Accounts) se meten en grupos **globales** que representan quiénes son (G_Economía), esos grupos se meten en grupos **locales de dominio**, uno por recurso y nivel de acceso (DL_Economía_Modificar, DL_Economía_Lectura), y los **permisos** se dan solo a los DL. Así, tras configurar los permisos una vez, las altas, bajas y cambios se gestionan moviendo usuarios entre grupos, sin volver a tocar las ACLs.
 - **SMB (permisos de recurso compartido)**: solo se aplican al acceder por la red (\servidor\carpeta). Hay tres niveles: Lectura, Cambiar y Control total. Se configuran en Propiedades → Compartir → Uso compartido avanzado → Permisos. La práctica habitual es dejarlos abiertos (Usuarios autenticados → Control total) y controlar el acceso en NTFS.
@@ -1080,7 +1080,7 @@ En vez de hacer Domain Admin a todo el que tenga que resetear contraseñas, es b
 - **mDNS**: al igual que **LLMNR** son servicios de DNS por multicast (misma red local) a la `224.0.0.252`. NetBIOS hace lo mismo por broadcast. mDNS añade el sufijo `.local`. Es un riesgo de seguridad.
 - **SRV**: es un tipo de registro DNS que indica **qué servidor ofrece un servicio concreto en un dominio, y por qué puerto**. Ejemplo: `_ldap._tcp.dc._msdcs.november.lab` es un SRV que anuncia un servicio en dc por tcp para ldap en el dominio november.lab.
 
-## gpos
+### gpos
 
 Las GPO's son paquetes de configuraciones que se definen en el DC y se almacenan en la carpeta SYSVOL que los clientes descargan. Se linkean a una OU (afecta a todos los equipos/usuarios de esa OU)
 
@@ -1091,7 +1091,7 @@ Otra cosa:
 > En las GPOS, te encontrarás dos secciones:
 > - **Directivas**: se imponen. El usuario ve la opción en gris y no puede cambiarla, y si quitas la GPO, el ajuste desaparece.
 >- **Preferencias**: escriben el ajuste como si lo hubiera configurado el usuario, así que puede cambiarlo. Por defecto se vuelven a aplicar en cada actualización de directivas, salvo que marques “Aplicar una vez”. Si quitas la GPO, el ajuste se queda, salvo que marques “Quitar este elemento cuando ya no se aplique”.
-### gpos de usuarios
+#### gpos de usuarios
 
 1. Abrir **gpmc.msc** en DC -> OU del dominio -> click derecho en Usuarios -> _Create a GPO in this domain, and Link it here_ → nombrarla
 
@@ -1130,7 +1130,7 @@ Otra cosa:
 
 
 > **Delegation** contiene todos los permisos de una GPO, **Security Filtering** saca de esos permisos quién tiene *Read* and *Apply* (es decir quién puede leer la GPO y se le aplica al mimo tiempo). **Es obligatorio que los Authenticated Users tengan permiso de lectura.**
-### gpos de grupos
+#### gpos de grupos
 
 1. **Creamos el grupo.** En dsa.msc, clic derecho en la OU **Grupos** → _New → Group_ → *nombre del grupo*, ámbito **Global**, tipo **Security**.
 
@@ -1147,9 +1147,9 @@ Otra cosa:
 
 3. **Comprobar.** Cerrar la sesión los usuarios y volver a entrar (el token tiene que recoger el grupo nuevo).
 
-### gpos de equipos
+#### gpos de equipos
 
-#### mensaje de bienvenida
+##### mensaje de bienvenida
 
 1. **Crear la GPO:** En gpmc.msc, clic derecho en **Equipos** → _Create a GPO in this domain, and Link it here_ → nombre -> *mensaje*
 
@@ -1169,7 +1169,7 @@ Otra cosa:
 
 ![](https://imgur.com/0Gt3AVg.png)
 
-#### habilitar conexiones remotas desde dc
+##### habilitar conexiones remotas desde dc
 
 1. **Crear y vincular la GPO.** En la GPMC, clic derecho en la OU de equipos, _Crear un GPO en este dominio y vincularlo aquí_, con el nombre `EQ - Firewall - Admin remota`.
 2. **Abrir el nodo del firewall.** Editar la GPO y luego: _Configuración del equipo → Directivas → Configuración de Windows → Configuración de seguridad → Firewall de Windows Defender con seguridad avanzada → Reglas de entrada_.
@@ -1192,7 +1192,7 @@ Otra cosa:
     - `ping PC-01`
     - `\\PC-01\c$` en el Explorador, con una cuenta que sea admin local del equipo.
 
-#### Group Policy Update
+##### Group Policy Update
 En este caso, habilitaremos una GPO para actualizar las propias GPOS que creemos en el DC, desde el propio `gpmc.msc`(esto es para evitar tener que realizar `gpupdate /force` máquina por máquina)
 
 - Creas la GPO en Equipos, y editar: _Computer Configuration > Policies > Windows Settings > Security Settings > Windows Defender Firewall with Advanced Security > Inbound Rules_.
@@ -1215,24 +1215,24 @@ En este caso, habilitaremos una GPO para actualizar las propias GPOS que creemos
 5. **OK**, `gpupdate /force` en un cliente y comprobar con `net localgroup "Remote Desktop Users"` que aparece el grupo.
 
 > Un detalle importante: usa **Update** y no **Replace**. Replace borra todos los miembros actuales del grupo local y deja solo los que pongas en la GPO. Con _Administrators_, ese error te puede dejar sin acceso.
-### configuración avanzada gpos
+#### configuración avanzada gpos
 
-#### Herencia
+##### Herencia
 Si creas una sub-OU dentro de Equipos y modificas la misma GPO, el equipo hereda la de Equipos pero gana la que está más cerca del equipo, la de la sub-OU.
 
 ![](https://imgur.com/6Sbfs1U.png)
 
-#### Block Inheritance
+##### Block Inheritance
 Se pone en una OU y corta todas las GPOs que vienen de arriba, menos las que están en _Enforced_. En este ejemplo, la sub-OU portátiles, no heredará las GPOs de la OU Equipos que la contiene.
 
 ![](https://imgur.com/WobfoyP.png)
 
-#### Enforced
+##### Enforced
 Se pone en el vínculo de una GPO (no en la OU), y gana a lo que digan las GPOs de las sub-OUs que haya debajo. Aunque la sub-OU tenga block inheritance, esta sí se impone.
 
 ![](https://imgur.com/TcY3E6Q.png)
 
-#### Loopback processing
+##### Loopback processing
 Generalmente, las GPOs de usuario dependen de la OU del usuario. Con loopback que dependan solamente del equipo en el que inicia sesión, o del equipo más el usuario. 
 
 > Tiene dos modos: **Merge**, el usuario recibe sus GPOS y las del equipo (si hay contradicción, gana el equipo). **Replace**, el usuario recibe las OUs del equipo e ignora las suyas.
@@ -1245,7 +1245,7 @@ Generalmente, las GPOs de usuario dependen de la OU del usuario. Con loopback qu
 
 ![](https://imgur.com/bH6iVqz.png)
 
-#### DDP/FGPP
+##### DDP/FGPP
 En la Default Domain Policy (Una GPO que afecta a todo el dominio) se definen generalmente las políticas de contraseña y bloqueo, etc. 
 
 1. En GPMC, clic derecho en **Default Domain Policy** > **Editar**
@@ -1290,7 +1290,7 @@ Para **FGPP** (*Fine-Grained Password Policies*), definimos una política más r
 
 7. Verificar:
     - En ADAC, clic derecho en un usuario Domain Admin > **Ver configuración de contraseña resultante**.
-# SMB + NTFS
+## SMB + NTFS
 
 Microsoft utiliza una convención para dar acceso a recursos llamada AGDLP ((Accounts → Global → Domain Local → Permissions). Básicamente defines Grupos Globales (agupan usuarios por departamento, ej. Economía) y Grupos locales de dominio (DL) por cada recurso y nivel de acceso (quién puede hacer qué sobre qué), ejemplo: DL_Economía_Modificar, DL_Economía_Lectura, DL_Impresora_Imprimir, etc.
 
@@ -1336,7 +1336,7 @@ LAB
 
 ![](https://imgur.com/fA2k7Rc.png)
 
-## abe
+### abe
 Access-Based Enumeration (ABE) permite que los usuarios solo vean la carpeta y archivos a los que tienen acceso. Se activa en el recurso compartido, no en NTFS:
 
 1. **Server Manager** → **File and Storage Services** → **Shares**.
@@ -1347,7 +1347,7 @@ Access-Based Enumeration (ABE) permite que los usuarios solo vean la carpeta y a
 
 ![](https://imgur.com/QXV8al5.png)
 
-## gpp
+### gpp
 
 El siguiente escenario es crear una gpp para que cada usuario tenga una unidad de red mapeada a la carpeta de su departamento, además de una segunda unidad de red **recursos** donde todos pueden acceder, pero solo rh puede modificar. Para este ejemplo, hemos creado la siguiente estructura:
 
@@ -1384,7 +1384,7 @@ C:\RECURSOS → \\DC1\RECURSOS (ABE)
 
 5. Repetir los pasos 3 y 4 para `\\DC1\RH` (S:, G_RH) y `\\DC1\OPS` (S:, G_Operaciones).
 6. Una última unidad para `\\DC1\RECURSOS`, letra **R:**, **sin** item-level targeting.
-## redirección de carpetas
+### redirección de carpetas
 
 Consiste en que Documentos y Escritorio de cada usuario no se guarden en el disco del PC, sino en una carpeta suya del servidor, aunque el usuario las siga viendo en el sitio de siempre. 
 
@@ -1415,7 +1415,7 @@ Consiste en que Documentos y Escritorio de cada usuario no se guarden en el disc
 
 ![](https://imgur.com/Q40U9zo.png)
 
-# RSAT 
+## RSAT 
 Es importante tener en cuenta que la contraseña Administrator no debe usarse para el día. Lo ideal es crear una cuenta separada para cada admin (trazabilidad) y que el DC pueda gestionarse desde una estación a través de RSAT.
 
 En este ejemplo, utilizaremos el usuario `cesar` y la cuenta `adm-cesar`
@@ -1440,13 +1440,13 @@ En este ejemplo, utilizaremos el usuario `cesar` y la cuenta `adm-cesar`
 
 ## Archivo: 06-servicios-infraestructura-windows-server.md
 
-# servicios de infraestructura de windows server
+## servicios de infraestructura de windows server
 
 > Para este módulo consultar las secciones 
 > - [configuracion basica de windows server](04-configuracion-basica-windows-server) 
 > - [configuracion avanzada de windows server](05-configuracion-avanzada-windows-server)
 
-# glosario básico
+## glosario básico
 
 - **rsop.msc**: es la versión gráfica y antigua de gpresult. Abre una consola con el aspecto del editor de GPO, pero solo de lectura, y muestra la configuración final que tiene aplicada ese equipo y ese usuario, junto con la GPO que ganó cada ajuste.
 - **eventvwr.msc**: Es el libro de registro del sistema. Cada componente de Windows (el kernel, los servicios, AD, DNS, las GPO) apunta lo que hace en su propio libro, y el visor te deja leerlos, filtrarlos y buscar en ellos
@@ -1457,9 +1457,9 @@ En este ejemplo, utilizaremos el usuario `cesar` y la cuenta `adm-cesar`
 - **Bitlocker**: Es una herramienta de cifrado de disco en Windows: windows genera la clave que cifra/descifra el disco -> se la entrega a TPM que la sella y la guarda en disco -> el equipo inicia sin problemas -> el gestor de arranque toma esta clave y se la entrega al TPM -> TPM la descifra y se la entrega a Windows que carga la clave en RAM durante el uptime para cifrar/descifrar.
 
 
-# herramientas de diagnóstico y soporte
+## herramientas de diagnóstico y soporte
 
-## event Viewer
+### event Viewer
 
 Para este ejemplo, simularemos dos escenarios: el usuario inserta mal la contraseña, y finalmente, el usuario bloquea su cuenta tras superar el límite de intentos configurado en la DDP.
 
@@ -1491,7 +1491,7 @@ Solo registraba los eventos con éxito del 4776. Se activaron las auditorías pa
 ![400](https://imgur.com/U0LaStY.png)
 
 > Conclusión: Para seguir el rastro: **4740** (cuenta bloqueada) → **4776** en el DC (_Source Workstation_) → **4625** en el equipo destino (_Source Network Address_ = .100).
-### activar auditoria en la DDCP
+#### activar auditoria en la DDCP
 1. Abrir GPMC y edita **Default Domain Controllers Policy**.
 2. Ir a **Computer Configuration > Policies > Windows Settings > Security Settings > Advanced Audit Policy Configuration > Audit Policies**.
 3. Configurar las subcategorías de la tabla.
@@ -1514,9 +1514,9 @@ Solo registraba los eventos con éxito del 4776. Se activaron las auditorías pa
 |_Opcional:_ Logon/Logoff > Special Logon|Success|
 
 > En cuanto defines la auditoría avanzada por GPO, todas las subcategorías que no configures se quedan en _No Auditing_, hay que configurarlas todas.
-### principales event ids
+#### principales event ids
 
-#### security
+##### security
 
 | Código                   | Significado                                                                    |
 | ------------------------ | ------------------------------------------------------------------------------ |
@@ -1579,7 +1579,7 @@ Solo registraba los eventos con éxito del 4776. Se activaron las auditorías pa
 |10|Escritorio remoto (sesión creada)|
 |11|Credenciales en caché|
 
-#### system
+##### system
 
 |Código|Significado|
 |---|---|
@@ -1590,9 +1590,9 @@ Solo registraba los eventos con éxito del 4776. Se activaron las auditorías pa
 |5719 (Netlogon)|No puede establecer el canal seguro con un DC|
 |3210 (Netlogon)|No puede autenticarse con el DC (relación de confianza rota)|
 
-## soporte remoto
+### soporte remoto
 
-### rdp
+#### rdp
 
 Hablitar RDP requiere lo siguiente:
 - **Crear grupo Helpdesk** (G_Helpdesk) con las cuentas de soporte 
@@ -1632,7 +1632,7 @@ Hablitar RDP requiere lo siguiente:
     - Desde tu PC, `Test-NetConnection pc-02 -Port 3389`.
     - Conéctate con `mstsc /v:pc-02.november.lab` usando la cuenta de soporte.
 
-### laps
+#### laps
 
 Generalmente, la idea es que, en muchas empresas, todos los PCs tengan el mismo administrador local con la misma contraseña, lo cual es un problema grave de seguridad. LAPS se encarga de gestionar estas contraseñas y guardarlas en AD.
 
@@ -1675,7 +1675,7 @@ Generalmente, la idea es que, en muchas empresas, todos los PCs tengan el mismo 
 
 ![400](https://imgur.com/w6vBToj.png)
 
-### winrm
+#### winrm
 
 Para habilitar la inyecciones de comandos remotos por PowerShell en clientes.
 
@@ -1708,9 +1708,9 @@ Para habilitar la inyecciones de comandos remotos por PowerShell en clientes.
 
 ![596](https://imgur.com/fu9NxLM.png)
 
-# servidor de impresión
+## servidor de impresión
 
-## paso previo
+### paso previo
 
 1. Para simular el comportamiento de una impresora real, creamos un contenedor LXC de Debian (Para esta sección ver [instalacion-CT-proxmox](instalacion-ct-proxmox))
 
@@ -1763,7 +1763,7 @@ WantedBy=multi-user.target
 |**systemctl status** _impresora_|Muestra si está activo, su PID y las últimas líneas de su registro. Debe aparecer `active (running)`.|
 > Los servicios que instalan los paquetes (CUPS, sshd...) viven en `/lib/systemd/system/`. No se editan ahí, porque una actualización los pisa; usar `systemctl edit nombre`, que crea un override en `/etc`.
 
-## instalar impresora
+### instalar impresora
 
 1. **Instalar el rol en DC1**: En el servidor, en PowerShell elevado:
 
@@ -1818,7 +1818,7 @@ Install-WindowsFeature Print-Services -IncludeManagementTools
 
 ![](https://imgur.com/YeuLzG8.png)
 
-## compartir la impresora
+### compartir la impresora
 
 Por defecto, **Everyone** tiene permiso **Print**. Se sustituye por un grupo local de dominio que contenga:
 
@@ -1872,7 +1872,7 @@ Por defecto, **Everyone** tiene permiso **Print**. Se sustituye por un grupo loc
 	- Iniciar sesión con un usuario del departamento y ejecutar `Get-Printer`: debe aparecer `\\DC1\IMP-ECO-01` con **Type: Connection** y **DriverName: Microsoft enhanced Point and Print Compatibility Driver**.
 	- Imprimir una página y comprobar que la cola del servidor queda vacía.
 
-# replicación dc
+## replicación dc
 
 Para garantizar una alta disponibilidad, se implementa replicación del controlador de dominio. La idea aquí es que dos DC actúen como dos copias: escribes en cualquiera y el otro se pone al día solo. 
 
@@ -1886,12 +1886,12 @@ Para garantizar una alta disponibilidad, se implementa replicación del controla
 
 - Delegación DNS desmarcada. Instalar desde medios (IFM) desmarcado. Replicar desde: en producción se elige uno concreto (DC cercano o con poca carga). Para este ejemplo, vale cualquier opción.
 
-## próximos pasos
+### próximos pasos
 
 - Comprobar con `net share` que SYSVOL y NETLOGON aparecen, verificar el DNS preferido de DC2 (que sea DC1), y comprobar que las zonas DNS se replicaron correctamente.
 - **DHCP:** en la consola DHCP de DC1 → ámbito → **Opciones de ámbito** → **006 Servidores DNS**. Añadir 10.0.0.11 debajo de 10.0.0.10 y, en un cliente, ejecutar **ipconfig /renew** y luego **ipconfig /all** para que reciba ambos dcs como servidores dns
 
-## dhcp failover
+### dhcp failover
 
 Por defecto, el rol DHCP se queda en dc1. Si queremos que dc2 también actúe como servidor DHCP, configuramos el failover (**TCP 647**).
 
@@ -1909,8 +1909,8 @@ Por defecto, el rol DHCP se queda en dc1. Si queremos que dc2 también actúe co
 	- **ADDS**: Crear, modificar o restablecer contraseñas
 	- Al encender DC1, consultar con `repadmin /replsummary` 
 
-# proteccion de datos
-## shadow copies (instantáneas)
+## proteccion de datos
+### shadow copies (instantáneas)
 
 Las **shadow copies** hace fotos programadas de un volumen del servidor. La primera foto marca el estado de partida, y a partir de ahí solo se guardan los bloques que cambian. El usuario recupera él mismo versiones antiguas o archivos borrados desde Previous Versions. 
 
@@ -1933,7 +1933,7 @@ Las **shadow copies** hace fotos programadas de un volumen del servidor. La prim
 
 > Cuidado con **Restore** sobre una carpeta entera, porque sobrescribe todo su contenido actual. Lo más seguro es **Open** y copiar solo lo que haga falta.
 
-## file server
+### file server
 
 > Antes de arrancar la VM, añadir en Proxmox un segundo disco (Hardware > Add > Hard Disk, por ejemplo de 20 GB)
 
@@ -1956,7 +1956,7 @@ Las **shadow copies** hace fotos programadas de un volumen del servidor. La prim
 10. Activar ABE para el recurso compartido en Server Manager.
 11. Probar en cliente
 
-## windows server backup
+### windows server backup
 
 Es la herramienta de copias de seguridad que trae Windows Server, y se instala como característica. Puede copiar archivos sueltos, volúmenes enteros, el **System State** (incluye la base de datos de AD y SYSVOL) o  **Bare Metal Recovery** para reconstruir el servidor desde cero. 
 
@@ -1991,7 +1991,7 @@ Para este caso, configuraremos las copias de seguridad en un servidor de archivo
 
 - Comprobarlo con riri y con chachi: la carpeta vuelve, riri entra y modifica, y chachi no la ve.
 
-## papelera ad
+### papelera ad
 
 Con la Papelera activada, un objeto borrado se guarda entero (grupos, atributos e incluso la contraseña) durante 180 días en el contenedor **Deleted Objects**. Se activa una vez para todo el bosque, no se puede desactivar y solo protege lo que se borre a partir de ese momento.
 
@@ -2009,7 +2009,7 @@ A modo de ejemplo, simularemos la eliminación/restauración de un usuario en AD
 - Comprobar que el usuario vuelve a la OU Usuarios, con la descripción, como miembro del GG de Economía.
 
 > Si alguien borra una OU entera, se restaura primero la OU y luego su contenido: un usuario no puede volver a una OU que no existe.
-## backup gpo
+### backup gpo
 
 GPMC tiene su propio sistema de copias para las GPO. Guarda en una carpeta las dos partes de cada GPO (la configuración en AD y los archivos de SYSVOL), junto con su security filtering y su delegation. 
 
@@ -2032,7 +2032,7 @@ GPMC tiene su propio sistema de copias para las GPO. Guarda en una carpeta las d
 - Volver a vincularla: clic derecho en la OU > **Link an Existing GPO...** > elegir la GPO restaurada.
 - En el cliente, `gpupdate /force` y volver a iniciar sesión. La unidad vuelve.
 
-# wsus (anillos de parches)
+## wsus (anillos de parches)
 
 WSUS (*Windows Server Update Services*) es un servicio que descarga los parches de Microsoft una sola vez y los reparte a los equipos del dominio. Funciona como un almacén central: WSUS se sincroniza con Microsoft Update y mediante GPO, los clientes se apuntan al servidor local en lugar de ir a Internet.
 
@@ -2040,7 +2040,7 @@ WSUS (*Windows Server Update Services*) es un servicio que descarga los parches 
 
 > OJO: wsus es legacy a partir de 2025. Lo sustituye Windows Update for Business con Intune o Autopatch.
 
-## cómo funciona
+### cómo funciona
 
 | Paso            | Quién                            | Qué pasa                                                                                                                                                                                                                 |
 | --------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -2095,7 +2095,7 @@ WSUS (*Windows Server Update Services*) es un servicio que descarga los parches 
 
 > Realizar mantenimiento mensual: **Options > Server Cleanup Wizard**. Rechaza las actualizaciones reemplazadas (superseded) y borra archivos sin usar.
 
-# bitlocker
+## bitlocker
 
 Para este caso, vamos a activar Bitlocker en clientes y activar una GPO vinculada a la OU de Equipos que almacene estas claves de recuperación en el DC.
 
@@ -2133,9 +2133,9 @@ Para este caso, vamos a activar Bitlocker en clientes y activar una GPO vinculad
 
 ![](https://imgur.com/M2UM1Fy.png)
 
-# gpos avanzadas
+## gpos avanzadas
 
-## bloquear SMB saliente
+### bloquear SMB saliente
 
 Para este caso, la idea es impedir que los equipos de la empresa se conecten a servidores SMB que estén en Internet (puerto 445 TCP saliente).
 
@@ -2165,7 +2165,7 @@ Get-NetFirewallRule -PolicyStore ActiveStore -DisplayName "Bloquear SMB saliente
 
 11. **Comprobar que el SMB interno sigue funcionando:** abrir `\\dc1\sysvol` desde pc01.
 
-## rule merging
+### rule merging
 
 El firewall de cada equipo aplica dos listas de reglas (*ActiveStore*): las **locales** (*PersistentStore*) y las de **GPO** (*RSOP*). El ajuste _Apply local firewall rules_ decide si se aplican las dos o solo las de GPO. 
 
@@ -2183,7 +2183,7 @@ El firewall de cada equipo aplica dos listas de reglas (*ActiveStore*): las **lo
 - Aplicar la directiva con `gpupdate /force`.
 - Comprobar: Crear una regla local (por ejemplo, que permita ping desde cualquier origen) y verifica que existe pero no se aplica.
 
-## firewall log
+### firewall log
 
 Es un documento que registra paquetes descartados. Se almacena generalmente en `C:\System32\LogFiles\Firewall\pfirewall.log`
 
@@ -2215,7 +2215,7 @@ Para este caso emplearemos la regla [SMB saliente](servicios-infraestructura-win
 
 ![](https://imgur.com/twisJNQ.png)
 
-## user rights assignment
+### user rights assignment
 
 Definen qué puede hacer una cuenta en un equipo: iniciar sesión en local, por RDP, apagarlo, etc. Cada derecho es una lista de usuarios y grupos, locales o de dominio, que se guarda en el propio equipo. 
 
@@ -2241,7 +2241,7 @@ En este caso, limitaremos el acceso por RDP a los administradores del dominio so
 ![](https://imgur.com/y9AL6wF.png)
 
 
-## administradores locales
+### administradores locales
 
 Es una buena práctica meter en el grupo de administradores locales a los técnicos administradores del dominio. De esta manera los técnicos son administradores en todos los PCs sin tener que tocarlos uno a uno ni conocer la contraseña de LAPS. 
 
@@ -2270,9 +2270,9 @@ En este caso, crearemos un grupo G_Helpdesk, y lo añadiremos por AGDLP al grupo
 
 ![](https://imgur.com/17qPKgz.png)
 
-## despliegue de software
+### despliegue de software
 
-### startup script
+#### startup script
 
 En este escenario configuraremos un script de inicio de sesión que instale openssh en todas las pcs del dominio, arranque el servicio y lo configure como automático.
 
@@ -2313,7 +2313,7 @@ Start-Service sshd
 
 ![](https://imgur.com/okncMco.png)
 
-### softwara installation
+#### software installation
 
 El segundo escenario es desplegar un msi directamente. Para este caso instalaremos 7zip
 
@@ -2342,7 +2342,7 @@ El segundo escenario es desplegar un msi directamente. Para este caso instalarem
 - En la GPO: Instalación de software > clic derecho en el paquete > Todas las tareas > Quitar… > Desinstalar inmediatamente el software de los usuarios y equipos.
 - Reinicia el PC y comprueba que 7-Zip desaparece.
 
-## security options
+### security options
 
 Se trata de los ajustes de seguridad de cada equipo: cómo se comporta la pantalla de inicio de sesión, qué protocolos antiguos se permiten, qué pasa si dejas el equipo desatendido.
 
@@ -2369,9 +2369,9 @@ Para este caso, configuraremos el bloqueo por inactividad, un mensaje de bienven
 
 ## Archivo: troubleshooting/99 -equipo-perfil-public-no-dc.md
 
-# Equipo sin red al arrancar con el DC apagado
+## Equipo sin red al arrancar con el DC apagado
 
-## Resumen
+### Resumen
 
 | Campo              | Valor                            |
 | ------------------ | -------------------------------- |
@@ -2385,7 +2385,7 @@ Para este caso, configuraremos el bloqueo por inactividad, un mensaje de bienven
 
 El usuario enciende su equipo mientras DC1, el único DC disponible, está apagado. Como DC1 también es el servidor DHCP, el equipo arranca con una dirección APIPA y se queda sin red. Al restablecer la conectividad, el equipo queda en el perfil de firewall Public y no vuelve a Domain aunque DC1 esté de nuevo en línea, hasta que se fuerza una nueva detección de la red.
 
-## Entorno
+### Entorno
 
 | Elemento                 | Detalle                                                                                                                                                                                           |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -2399,18 +2399,18 @@ El usuario enciende su equipo mientras DC1, el único DC disponible, está apaga
 | Cuentas usadas           | Administrador del dominio (elevación en pc01)                                                                                                                                                     |
 | Requisito previo         | El usuario de dominio ha iniciado sesión antes en pc01, por lo que tiene credenciales en caché                                                                                                    |
 
-## Síntoma
+### Síntoma
 
 > "He encendido el ordenador y no tengo Internet."
 
 El usuario inicia sesión con credenciales en caché, pero el equipo no tiene red.
 
-## Contexto previo
+### Contexto previo
 
 - DC1 amaneció apagado. La causa no se ha determinado; una posibilidad es un reinicio por actualizaciones. DC2 también estaba apagado.
 - Antes de la incidencia, pc01 tenía una concesión DHCP vigente (10.0.0.100), el perfil `DomainAuthenticated` y la administración remota desde DC1 funcionando (ping, RDP, `Enter-PSSession` y `\\pc01\c$`).
 
-## Diagnóstico paso a paso
+### Diagnóstico paso a paso
 
 1. **Comprobar la configuración IP del cliente:**
 
@@ -2451,7 +2451,7 @@ El usuario inicia sesión con credenciales en caché, pero el equipo no tiene re
 
 ![](https://imgur.com/x5o5mot.png)
 
-## Causa raíz
+### Causa raíz
 
 Hay dos causas encadenadas:
 
@@ -2461,7 +2461,7 @@ Hay dos causas encadenadas:
 
 2. **NLA no vuelve a evaluar la red cuando el DC regresa.** NLA determina el perfil cuando detecta un cambio en la red, y para asignar el perfil Domain necesita autenticarse contra un DC. Sin DC disponible, la red quedó como Public. Cuando DC1 volvió, para el cliente no había cambiado nada en la red, así que NLA no repitió la detección y el equipo siguió en Public, con las reglas de la GPO sin aplicarse.
 
-## Solución
+### Solución
 
 1. Encender DC1 y comprobar que los servicios DHCP y DNS están en ejecución.
 2. Forzar una nueva detección de red en el cliente. De menor a mayor impacto:
@@ -2471,14 +2471,14 @@ Hay dos causas encadenadas:
 
 > En el lab solo se comprobó la desconexión y reconexión del adaptador. El reinicio del servicio NLA no se probó.
 
-## Verificación
+### Verificación
 
 - `Get-NetConnectionProfile` devuelve `DomainAuthenticated`, `Ldap` y `november.lab`.
 - Con el adaptador de nuevo en DHCP, el equipo obtiene una concesión de DC1 (10.0.0.104).
 
 ![](https://imgur.com/sz8sLAL.png)
 
-## Prevención y lecciones aprendidas
+### Prevención y lecciones aprendidas
 
 - **No apagar nunca todos los DC a la vez.** El parcheo de los DC se hace de forma escalonada (anillos de parches).
 - **Concentrar DHCP, DNS y AD en un único servidor es un punto único de fallo.** El DHCP failover solo protege si el servidor socio está encendido.
@@ -2491,7 +2491,7 @@ Hay dos causas encadenadas:
 
 ## Archivo: troubleshooting/99-acceso-directo-escritorio.md
 
-# Acceso directo de Edge que el usuario no puede borrar del escritorio
+## Acceso directo de Edge que el usuario no puede borrar del escritorio
 
 | Campo              | Valor                                                         |
 | ------------------ | ------------------------------------------------------------- |
@@ -2503,13 +2503,13 @@ Hay dos causas encadenadas:
 | Estado             | Resuelto                                                      |
 | Abierto / Resuelto | 2026-11-11 11:16 / 2026-11-11 12:15                           |
 
-## Resumen
+### Resumen
 
 El usuario quiere quitar el acceso directo de Microsoft Edge de su escritorio. Al enviarlo a la papelera, Windows le pide credenciales de administrador. El acceso directo no está en su escritorio, sino en el **escritorio público** (`C:\Users\Public\Desktop`), donde los usuarios estándar solo tienen lectura. Además, si no se hace nada más, Edge puede volver a crearlo al reinstalarse o actualizarse.
 
 La solución combina dos cosas. Primero, una GPO con las plantillas administrativas de Edge Update, que impide que el acceso directo se cree o vuelva a aparecer. Segundo, el borrado manual en remoto del `.lnk` para que desaparezca, sin esperar a la próxima actualización.
 
-## Entorno
+### Entorno
 
 | Elemento         | Detalle                                                                                         |
 | ---------------- | ----------------------------------------------------------------------------------------------- |
@@ -2518,18 +2518,18 @@ La solución combina dos cosas. Primero, una GPO con las plantillas administrati
 | Cliente afectado | PC-02 — 10.10.10.101 — Windows 11, equipo de usuario                                            |
 | Usuario          | `NOVEMBER\chachi`, con redirección de Documentos y Escritorio a `\\DC1\Redireccion$\%USERNAME%` |
 | Cuentas usadas   | `NOVEMBER\adm-cesar` (admin de dominio)                                                         |
-## Síntoma
+### Síntoma
 
 - El usuario arrastra el acceso directo de Edge a la papelera y aparece el aviso "Necesitas permiso de administrador para eliminar este archivo".
 - El usuario no sabe que, aunque se borre, Edge puede volver a crearlo al reinstalarse o actualizarse.
 
-## Contexto previo
+### Contexto previo
 
 - El usuario no quiere desinstalar Edge, solo quitar el acceso directo.
 - Ese equipo solo lo usa el usuario.
 - En el dominio todavía no existía un almacén central de plantillas administrativas (`PolicyDefinitions` en SYSVOL).
 
-## Diagnóstico paso a paso
+### Diagnóstico paso a paso
 
 1. **Dónde vive el `.lnk`.** Clic derecho sobre el acceso directo → _Propiedades → General → Ubicación_. Devuelve `C:\Users\Public\Desktop`.
 
@@ -2545,13 +2545,13 @@ La solución combina dos cosas. Primero, una GPO con las plantillas administrati
 
 > Conclusión: borrarlo a mano no basta; hay que controlarlo por GPO.
 
-## Causa raíz
+### Causa raíz
 
 El acceso directo de Edge se instala en el **escritorio público** (`C:\Users\Public\Desktop`), que es común a todos los usuarios del equipo y en el que un usuario estándar no puede escribir. Además, Edge puede volver a crearlo al reinstalarse o actualizarse si ninguna directiva lo impide.
 
-## Solución
+### Solución
 
-### Descargar las plantillas de directiva de Edge
+#### Descargar las plantillas de directiva de Edge
 
 1. En la página de **Microsoft Edge para empresas**, se descargaron los archivos de directiva (_policy files_). Se descargó un `.cab`.
 
@@ -2569,7 +2569,7 @@ El acceso directo de Edge se instala en el **escritorio público** (`C:\Users\Pu
 > 
 > **No todas las aplicaciones tienen plantillas**: solo las publican los fabricantes de software orientado a empresas (Edge, Chrome, Firefox, Office, Adobe Reader, Zoom…). Si una aplicación no las tiene, se configura con GPP de registro o con scripts.
 
-### Crear el almacén central en SYSVOL
+#### Crear el almacén central en SYSVOL
 
 Sin almacén central, el editor de GPO usa las plantillas locales del equipo desde el que se edita (`C:\Windows\PolicyDefinitions`). Así, cada administrador ve directivas distintas según su máquina. El almacén central es una única carpeta en SYSVOL que usan todos.
 
@@ -2578,7 +2578,7 @@ Sin almacén central, el editor de GPO usa las plantillas locales del equipo des
 > Si el cliente desde el que se administra tiene una versión de Windows más reciente que el DC, es mejor copiarla desde el cliente, porque sus plantillas son más nuevas.
 
 2. Se comprobó que existe `\\november.lab\SYSVOL\november.lab\Policies\PolicyDefinitions`.
-### Añadir las plantillas de Edge al almacén central
+#### Añadir las plantillas de Edge al almacén central
 
 1. Se copió `msedgeupdate.admx` a `...\Policies\PolicyDefinitions\`.
 2. Se copió `msedgeupdate.adml` a `...\Policies\PolicyDefinitions\en-US\`. 
@@ -2587,14 +2587,14 @@ Sin almacén central, el editor de GPO usa las plantillas locales del equipo des
 
 ![](https://imgur.com/2ni5ekA.png)
 
-### Crear el grupo de equipos
+#### Crear el grupo de equipos
 
 1. En ADUC, en `LAB/Grupos`, se creó `G_EQ_Edge_SinAccesoDirecto`, con ámbito **Global** y tipo **Seguridad**.
 2. En _Miembros → Agregar → Tipos de objeto_, se marcó **Equipos** y se añadió `PC-02`.
 
 ![400](https://imgur.com/UNJ6BAm.png)
 
-### Crear la GPO
+#### Crear la GPO
 
 1. En la GPMC, se creó `C_Edge_SinAccesoDirecto` y se vinculó a `LAB/Equipos`.
 
@@ -2624,11 +2624,11 @@ Sin almacén central, el editor de GPO usa las plantillas locales del equipo des
 ![](https://imgur.com/GPrUQvd.png)
 
 > Se filtra por **equipo**, no por el usuario, porque son directivas de _Configuración del equipo_: las procesa el equipo al arrancar, antes de que nadie inicie sesión.
-### Aplicar la directiva
+#### Aplicar la directiva
 
 1. Se reinició PC-02 para que su cuenta de equipo recoja la pertenencia a `G_EQ_Edge_SinAccesoDirecto`.
 2. En PC-02, se ejecutó `gpupdate /force`.
-### Borrar el acceso directo en remoto
+#### Borrar el acceso directo en remoto
 
 El usuario quiere que desaparezca ya, sin esperar a la próxima actualización de Edge. Por lo tanto, en DC se ejecutó lo siguiente:
 
@@ -2636,7 +2636,7 @@ El usuario quiere que desaparezca ya, sin esperar a la próxima actualización d
 
 > `Public\Desktop` es el escritorio común a **todos los usuarios** del equipo. Borrar de ahí quita el acceso directo a todo el que inicie sesión en PC-02. En este caso es correcto, porque el equipo solo lo usa el usuario. Si fuera un equipo compartido, habría que confirmarlo antes.
 
-## Verificación
+### Verificación
 
 1. En PC-02, `gpresult /r /scope computer`: `C_Edge_SinAccesoDirecto` aparece en las GPO aplicadas y `G_EQ_Edge_SinAccesoDirecto` en los grupos del equipo.
 2. `gpresult /h informe.html` (elevado): en la sección _Microsoft Edge Update_ aparecen las dos directivas con su valor.
@@ -2644,7 +2644,7 @@ El usuario quiere que desaparezca ya, sin esperar a la próxima actualización d
 4. `C:\Users\Public\Desktop` ya no contiene `Microsoft Edge.lnk`, y el usuario no lo ve en su escritorio.
 5. Edge sigue instalado y funciona.
 
-## Prevención y lecciones aprendidas
+### Prevención y lecciones aprendidas
 
 - El escritorio que ve un usuario es la suma de su escritorio y de `C:\Users\Public\Desktop`. Si no puede borrar un icono, lo primero es mirar dónde vive el `.lnk` (_Propiedades → General → Ubicación_), no a qué apunta.
 - `Public\Desktop` es de todos los usuarios del equipo: lo que se borra ahí desaparece para todos.
@@ -2660,8 +2660,8 @@ El usuario quiere que desaparezca ya, sin esperar a la próxima actualización d
 
 ## Archivo: troubleshooting/99-ajuste-zona-horaria.md
 
-# Hora y zona horaria incorrectas en el dominio
-## Resumen
+## Hora y zona horaria incorrectas en el dominio
+### Resumen
 
 |Campo|Valor|
 |---|---|
@@ -2680,7 +2680,7 @@ Las horas de modificación de los archivos y de la sincronización aparecen 9 ho
 
 Se corrigió la fuente de hora del PDC con NTP público y la zona horaria de los clientes mediante GPO.
 
-## Entorno
+### Entorno
 
 - Dominio: `november.lab`
 - DC1 (10.10.10.10): emulador de PDC, AD DS, DNS, DHCP y servidor de archivos. VM 102 en Proxmox VE.
@@ -2688,18 +2688,18 @@ Se corrigió la fuente de hora del PDC con NTP público y la zona horaria de los
 - Salida a Internet del lab: NAT de Proxmox (vmbr1 → vmbr0).
 - Todas las VMs se crearon a partir de plantillas.
 
-## Síntoma
+### Síntoma
 
 - El Centro de sincronización muestra las horas de modificación de los archivos 9 horas por detrás de la hora real.
 - `w32tm /query /status` en el cliente muestra _Last Successful Sync Time: 3:19 AM_ cuando en Madrid son las 12:19.
 - El reloj de la barra de tareas también está mal. No se notó antes porque las VMs se usan por consola.
 
-## Contexto previo
+### Contexto previo
 
 - Las plantillas se instalaron con la zona horaria por defecto (Pacific Standard Time), y todas las VMs creadas a partir de ellas la heredaron.
 - Desde que se promovió, DC1 nunca se ha configurado con una fuente NTP externa.
 
-## Diagnóstico paso a paso
+### Diagnóstico paso a paso
 
 1. **¿Es la hora o la zona horaria?** La diferencia es de exactamente 9 horas, que es la que hay entre UTC-8 (Pacífico) y UTC+1 (Madrid). Eso apunta a la zona horaria, no a un reloj desfasado.
 2. **Fuente de hora del cliente:**
@@ -2715,14 +2715,14 @@ Se corrigió la fuente de hora del PDC con NTP público y la zona horaria de los
     - En PC-01, como administrador: `w32tm /resync` y después `w32tm /query /status`.
     - Resultado: **Stratum 2**. El 4 era un valor de una sincronización anterior.
 
-## Causa raíz
+### Causa raíz
 
 - **Zona horaria:** es una configuración local de cada equipo y no se sincroniza por el dominio. Las plantillas tenían Pacific Standard Time y todas las VMs la heredaron.
 - **Fuente de hora:** el emulador de PDC es la raíz de la jerarquía de hora del dominio. Sin una fuente externa configurada, todo el dominio depende del reloj de una sola máquina, que en este caso es una VM.
 
 > NTP y Kerberos trabajan en UTC, así que una zona horaria mal configurada no rompe la autenticación. Sí la rompe un desfase de hora real superior a 5 minutos entre cliente y DC.
 
-## Solución
+### Solución
 
 **1. NTP externo en el PDC (DC1)**
 
@@ -2769,7 +2769,7 @@ Romance Standard Time. Se ajustó en DC1:
 
 ![](https://imgur.com/I31GycC.png)
 
-## Prevención y lecciones aprendidas
+### Prevención y lecciones aprendidas
 
 - **La hora se sincroniza; la zona horaria no.** NTP iguala la UTC de todos los equipos, pero cada uno muestra esa hora según su zona horaria local.
 - Configurar la zona horaria **en la plantilla**, antes de clonar, y mantenerla además por GPO para corregir cambios manuales.
@@ -2782,7 +2782,7 @@ Romance Standard Time. Se ajustó en DC1:
 
 ## Archivo: troubleshooting/99-bitlocker-unidad-cambiada.md
 
-# Disco de datos cifrado con BitLocker bloqueado tras moverlo a otro equipo
+## Disco de datos cifrado con BitLocker bloqueado tras moverlo a otro equipo
 
 | Campo                  | Valor                                 |
 | ---------------------- | ------------------------------------- |
@@ -2794,11 +2794,11 @@ Romance Standard Time. Se ajustó en DC1:
 | **Estado**             | Resuelto                              |
 | **Abierto / Resuelto** | 2026-11-20 / 2026-11-20               |
 
-## Resumen
+### Resumen
 
 El equipo de un usuario (PC03) queda fuera de servicio y su disco de datos D: se instala en un equipo provisional (PC04). En PC04, D: aparece bloqueado por BitLocker. Se desbloquea con la clave de recuperación guardada en AD, buscándola por su ID, y se configura el desbloqueo automático en el equipo nuevo.
 
-## Entorno
+### Entorno
 
 |Elemento|Detalle|
 |---|---|
@@ -2810,10 +2810,10 @@ El equipo de un usuario (PC03) queda fuera de servicio y su disco de datos D: se
 |Cuentas usadas|Administrator del dominio|
 |Requisito previo|GPO de BitLocker con guardado de claves en AD DS para _Operating System Drives_ y _Fixed Data Drives_|
 
-## Síntoma
+### Síntoma
 
 Tras instalar en PC04 el disco D: procedente de PC03, la unidad aparece en el Explorador con un candado. Al abrirla, BitLocker pide una contraseña para desbloquearla.
-## Contexto previo
+### Contexto previo
 
 - GPO vinculada a la OU de equipos, en **Computer Configuration → Policies → Administrative Templates → Windows Components → BitLocker Drive Encryption**:
     - **Operating System Drives → Choose how BitLocker-protected operating system drives can be recovered**: guardar en AD DS y no activar BitLocker hasta que la clave esté en AD DS.
@@ -2828,7 +2828,7 @@ Tras instalar en PC04 el disco D: procedente de PC03, la unidad aparece en el Ex
 ![](https://imgur.com/fYhj3eV.png)
 
 - Simulación del traslado: con las dos VM apagadas, en Proxmox **PC03 → Hardware → disco → Disk Action → Reassign Owner → PC04**.
-## Diagnóstico paso a paso
+### Diagnóstico paso a paso
 
 1. **Comprobar el estado de la unidad en PC04:** en el Explorador, doble clic en D: → **More options → Enter recovery key**. La ventana muestra el **Key ID**.
 
@@ -2839,12 +2839,12 @@ Tras instalar en PC04 el disco D: procedente de PC03, la unidad aparece en el Ex
 ![](https://imgur.com/iRIoGE0.png)
 
 > Es buena práctica buscar por ID desde el dominio que revisar equipo por equipo.
-## Causa raíz
+### Causa raíz
 
 El desbloqueo automático de D depende de una **External Key** que Windows guarda en el registro de **C de PC03**, protegida por el cifrado de ese C. En PC04 esa llave no existe. El único protector de D que se puede usar en otro equipo es la **Numerical Password** (clave de recuperación de 48 dígitos).
 
 **Esto no es un fallo**: es el comportamiento esperado de BitLocker. Un disco de datos que sale de su equipo queda protegido hasta que alguien presente una llave válida.
-## Solución
+### Solución
 
 1. Desbloquear D: con la clave de recuperación obtenida de AD:
     - GUI: Explorador → D: → **More options → Enter recovery key** → introducir los 48 dígitos → **Unlock**.
@@ -2859,7 +2859,7 @@ El desbloqueo automático de D depende de una **External Key** que Windows guard
 
 ![](https://imgur.com/3RKAEEm.png)
 
-## Verificación
+### Verificación
 
 ![](https://imgur.com/YKlxOn5.png)
 
@@ -2870,7 +2870,7 @@ El desbloqueo automático de D depende de una **External Key** que Windows guard
 
 Reiniciar PC04 y comprobar que D: se abre sin pedir clave.
 
-## Prevención y lecciones aprendidas
+### Prevención y lecciones aprendidas
 
 - **Configurar _Fixed Data Drives_ en la GPO antes de cifrar discos de datos.** Con solo _Operating System Drives_, la clave de D: no sube a AD y el disco queda irrecuperable fuera de su equipo.
 - **No borrar ni recrear el objeto de equipo de origen** hasta haber recuperado los datos. Las claves de BitLocker son objetos hijos del equipo y se van con él (salvo Papelera de reciclaje de AD).
@@ -2882,7 +2882,7 @@ Reiniciar PC04 y comprobar que D: se abre sin pedir clave.
 
 ## Archivo: troubleshooting/99-confianza-rota.md
 
-# Relación de confianza rota entre PC-01 y el dominio
+## Relación de confianza rota entre PC-01 y el dominio
 
 | Campo     | Valor                                                  |
 | --------- | ------------------------------------------------------ |
@@ -2893,10 +2893,10 @@ Reiniciar PC04 y comprobar que D: se abre sin pedir clave.
 | Estado    | Resuelto                                               |
 | Fecha     | 2026-11-10                                             |
 
-## Resumen
+### Resumen
 
 Un usuario de dominio no puede iniciar sesión en PC-01: Windows muestra _"The trust relationship between this workstation and the primary domain failed"_. La contraseña de la cuenta de equipo (PC-01$) no coincide con la guardada en AD. Se restablece el canal seguro desde el propio equipo, sin sacarlo del dominio.
-## Entorno
+### Entorno
 
 |Elemento|Detalle|
 |---|---|
@@ -2906,16 +2906,16 @@ Un usuario de dominio no puede iniciar sesión en PC-01: Windows muestra _"The t
 |Hipervisor|Proxmox VE (ThinkPad T480)|
 |Cuentas usadas|`localadmin` (admin local de PC-01), `NOVEMBER\adm-cesar` (admin de dominio)|
 
-## Síntoma
+### Síntoma
 
 - En la pantalla de inicio de sesión, con un usuario de dominio: _"The trust relationship between this workstation and the primary domain failed."_
 - Hora del fallo: 10:37.
 
 ![](https://imgur.com/6be4uG4.png)
-## Contexto previo
+### Contexto previo
 
 Al restaurar un snapshot o una imagen antigua del equipo, el PC volvió con una contraseña de equipo que AD ya había sustituido.
-## Diagnóstico paso a paso
+### Diagnóstico paso a paso
 
 1. **Se entró al equipo.** Las cuentas de dominio fallan, así que se inicia sesión con la cuenta local `localadmin`.
 2. **Se descartó DNS y red** antes de culpar a la confianza y luego se procedió a verificar el canal seguro
@@ -2926,10 +2926,10 @@ Al restaurar un snapshot o una imagen antigua del equipo, el PC volvió con una 
 
 ![](https://imgur.com/iaNW3j8.png)
 
-## Causa raíz
+### Causa raíz
 
 La contraseña de la cuenta de equipo PC-01$ guardada en PC-01 no coincide con la de AD (restablecida desde ADUC). Sin esa contraseña el equipo no puede abrir el canal seguro con el DC, y sin canal seguro el DC rechaza los inicios de sesión de dominio en ese equipo.
-## Solución
+### Solución
 
 1. En PC-01, con `localadmin`, se abrió PowerShell **elevado** y se restableció el canal seguro con credenciales de dominio:
 
@@ -2937,17 +2937,17 @@ La contraseña de la cuenta de equipo PC-01$ guardada en PC-01 no coincide con l
 
 > Otra solución consistía en sacar el equipo a un grupo de trabajo, reiniciar, volver a unirlo al dominio y reiniciar. Sin embargo, habría que reiniciar dos veces y puede dar problemas con el perfil.
 
-## Verificación
+### Verificación
 
 powershell
 
 ```powershell
-Test-ComputerSecureChannel   # True
+Test-ComputerSecureChannel   ## True
 ```
 
 Cierre de sesión e inicio con un usuario de dominio: correcto.
 
-## Prevención y lecciones aprendidas
+### Prevención y lecciones aprendidas
 
 - **Orden de diagnóstico:** primero DNS y red, después el canal seguro. `Test-ComputerSecureChannel` también devuelve `False` si el equipo no llega al DC.
 - **Snapshots:** no restaurar snapshots antiguos de equipos del dominio sin contar con que la confianza puede romperse.
@@ -2957,7 +2957,7 @@ Cierre de sesión e inicio con un usuario de dominio: correcto.
 
 ## Archivo: troubleshooting/99-credenciales-en-promocion.md
 
-# Credenciales incorrectas al promocionar un DC adicional
+## Credenciales incorrectas al promocionar un DC adicional
 
 | Campo              | Valor                               |
 | ------------------ | ----------------------------------- |
@@ -2968,7 +2968,7 @@ Cierre de sesión e inicio con un usuario de dominio: correcto.
 | Prioridad          | Media                               |
 | Estado             | Resuelto                            |
 | Abierto / Resuelto | 16/11/2026 22:28 / 16/11/2026 23:34 |
-## Resumen
+### Resumen
 
 Al promocionar DC2 como controlador de dominio adicional de _november.lab_, el asistente de AD DS rechazaba las credenciales de _NOVEMBER\Administrator_ con el mensaje de usuario o contraseña incorrectos, aunque la contraseña era correcta.
 
@@ -2976,7 +2976,7 @@ Al promocionar DC2 como controlador de dominio adicional de _november.lab_, el a
 
 **Solución:** usar el formato UPN, _administrator@november.lab_.
 
-## Entorno
+### Entorno
 
 |Elemento|Detalle|
 |---|---|
@@ -2985,16 +2985,16 @@ Al promocionar DC2 como controlador de dominio adicional de _november.lab_, el a
 |DC1|10.0.0.10, AD DS + DNS + DHCP, todos los roles FSMO|
 |DC2|10.0.0.11, clonado de una plantilla de Windows Server generalizada con sysprep, en grupo de trabajo, DNS apuntando a DC1|
 |Operación|Add a domain controller to an existing domain|
-## Síntoma
+### Síntoma
 
 - El asistente de promoción rechaza las credenciales _NOVEMBER\Administrator_ con el aviso de que son incorrectas.
 - La contraseña se comprobó escribiéndola en el Bloc de notas de ambos DC, e incluso se cambió por la misma. El fallo persistía.
 - Desde DC2, el acceso a \dc1\sysvol también fallaba.
-## Diagnóstico
+### Diagnóstico
 
 El método fue descartar capas de abajo arriba: red, DNS, hora, identidad del equipo, credenciales, autenticación y autorización.
 
-### Red y DNS: descartados
+#### Red y DNS: descartados
 
 ```
 PS C:\> nslookup november.lab
@@ -3007,7 +3007,7 @@ Address:  10.0.0.10
 
 DC2 resuelve el dominio a través de DC1 y tiene conectividad con él y con Internet.
 
-### Hora: descartada
+#### Hora: descartada
 
 Al principio **Get-Date** mostraba 9 horas de diferencia entre DC1 y DC2:
 
@@ -3029,7 +3029,7 @@ PS C:\> w32tm /stripchart /computer:dc1.november.lab /samples:3 /dataonly
 
 > Medio segundo, muy por debajo del límite de 5 minutos de Kerberos.
 
-### SID duplicado: descartado
+#### SID duplicado: descartado
 
 Un clon sin sysprep tendría el mismo SID de máquina que DC1, y por tanto el mismo SID que el dominio, lo que rompe la autenticación.
 
@@ -3040,13 +3040,13 @@ DC2 - SID local (whoami /user) : S-1-5-21-1952344775-1730565551-2401558512-500
 
 Son distintos: el sysprep de la plantilla funcionó.
 
-### Puertos: descartados
+#### Puertos: descartados
 
 **Test-NetConnection** desde DC2 hacia DC1: los puertos 88 (Kerberos), 389 (LDAP) y 445 (SMB) responden con **TcpTestSucceeded: True**.
 
 > _dc1_ se resolvía a una IPv6 de enlace local (fe80::). Como DC2 estaba en un grupo de trabajo, no tenía sufijo DNS; el nombre corto no lo resolvía el DNS sino **LLMNR**, y Windows prefiere IPv6. No era la causa, pero era una pista de que los nombres cortos no pasaban por el DNS.
 
-### Credenciales: válidas
+#### Credenciales: válidas
 
 La directiva de auditoría de DC1 solo registraba los **éxitos** en _Credential Validation_ y _Kerberos Authentication Service_, así que los fallos no dejaban rastro. Se activó la auditoría de fallos:
 
@@ -3066,7 +3066,7 @@ Error Code:          0x0
 
 **Error Code 0x0 = validación correcta.** La contraseña estaba bien y DC1 la aceptaba.
 
-### Autenticación: correcta, pero con NTLM
+#### Autenticación: correcta, pero con NTLM
 
 ```
 PS C:\> net use \\dc1.november.lab\sysvol /user:november\Administrator
@@ -3091,7 +3091,7 @@ Package Name:            NTLM V2
 
 La sesión se crea, pero **con NTLM, no con Kerberos**. Además, **klist** en DC2 mostraba 0 tickets.
 
-### Autorización: el fallo solo afecta a SYSVOL y NETLOGON
+#### Autorización: el fallo solo afecta a SYSVOL y NETLOGON
 
 |Recurso|Resultado|
 |---|---|
@@ -3100,13 +3100,13 @@ La sesión se crea, pero **con NTLM, no con Kerberos**. Además, **klist** en DC
 |\dc1.november.lab\sysvol|Acceso denegado|
 
 Las GPO del dominio quedaron descartadas: estaban vinculadas a la OU _Equipos_, no a _Domain Controllers_, y DC2 aún no estaba en el dominio.
-## Causa raíz
+### Causa raíz
 
 - **Hardened UNC Paths.** Desde Windows 10 y Server 2016, el cliente exige por defecto **autenticación mutua e integridad** para \*\SYSVOL y \*\NETLOGON. Con NTLM el servidor no demuestra su identidad, así que el cliente rechaza la conexión aunque la sesión sea válida. Por eso C$ funcionaba y SYSVOL no.
 - **¿Por qué NTLM?** El reino de Kerberos es el nombre DNS del dominio (NOVEMBER.LAB), y el KDC se localiza por DNS con el registro SRV **_kerberos._tcp.november.lab**. Un equipo unido al dominio sabe que NOVEMBER equivale a november.lab. Un equipo en grupo de trabajo no. Con NOVEMBER\Administrator, DC2 no encontraba el KDC y recurría a NTLM.
 - **El asistente de AD DS** necesita acceder a SYSVOL y chocaba con lo mismo, pero lo mostraba como "credenciales incorrectas".
 
-## Solución
+### Solución
 
 Usar el formato **UPN**:
 
@@ -3116,7 +3116,7 @@ net use \\dc1.november.lab\sysvol /user:administrator@november.lab *
 
 El acceso a SYSVOL funcionó y **klist** ya mostraba tickets de Kerberos. En el asistente se pulsó **Change...**, se usaron las credenciales _administrator@november.lab_ y la promoción terminó sin errores.
 
-## Verificación posterior
+### Verificación posterior
 
 ```
 PS C:\> repadmin /replsummary
@@ -3130,7 +3130,7 @@ dc1.november.lab
 
 Replicación de las 5 particiones sin errores, DC2 marcado como GC (IS_GC) y tomando la hora de DC1.
 
-## Lecciones aprendidas
+### Lecciones aprendidas
 
 - **Desde un equipo que no está en el dominio, usar UPN** (_usuario@dominio.fqdn_) **o FQDN**, nunca el nombre NetBIOS.
 - **"Credenciales incorrectas" no siempre significa contraseña incorrecta.** Distinguir el mensaje real: _password is invalid_ frente a _access denied_ (error 5).
@@ -3143,7 +3143,7 @@ Replicación de las 5 particiones sin errores, DC2 marcado como GC (IS_GC) y tom
 
 ## Archivo: troubleshooting/99-desfase-horario-kerberos.md
 
-# Desfase horario en PC-01 y comportamiento de Kerberos
+## Desfase horario en PC-01 y comportamiento de Kerberos
 
 | Campo     | Valor                                      |
 | --------- | ------------------------------------------ |
@@ -3154,11 +3154,11 @@ Replicación de las 5 particiones sin errores, DC2 marcado como GC (IS_GC) y tom
 | Estado    | Cerrado: el fallo esperado no se reprodujo |
 | Fecha     | 2026-11-10                                 |
 
-## Resumen
+### Resumen
 
 Se desfasa el reloj de PC-01 unos 30 minutos respecto a DC1 para provocar el fallo de Kerberos por desfase horario (límite teórico: 5 min). **El fallo no se reprodujo**: el cliente siguió obteniendo TGT y tickets de servicio, y el DC no registró ningún rechazo (sin evento 4771). Durante la prueba se analizaron los tickets con `klist`, lo que deja varias lecciones sobre Kerberos y sobre sesiones SMB.
 
-## Entorno
+### Entorno
 
 |Elemento|Detalle|
 |---|---|
@@ -3167,13 +3167,13 @@ Se desfasa el reloj de PC-01 unos 30 minutos respecto a DC1 para provocar el fal
 |Cliente|PC-01 — Windows 11, unido al dominio, acceso por RDP|
 |Cuentas usadas|`NOVEMBER\cesar` (usuario estándar), `NOVEMBER\adm-cesar` (admin de dominio, ventanas elevadas)|
 
-## Síntoma
+### Síntoma
 
 Ninguno: con 30 minutos de desfase, el acceso a `\\november.lab\SYSVOL` y `\\DC1\RECURSOS` siguió funcionando.
 
-## Contexto previo
+### Contexto previo
 
-### Jerarquía de hora (línea base)
+#### Jerarquía de hora (línea base)
 
 En DC1:
 
@@ -3184,7 +3184,7 @@ En PC1:
 ![](https://imgur.com/x5Dkoeq.png)
 
 > Cadena: pool NTP externo → DC1 (PDC) → PC-01.
-### Cómo se provocó el desfase
+#### Cómo se provocó el desfase
 
 En DC1:
 
@@ -3196,7 +3196,7 @@ En PC1:
 
 > Resultado: PC-01 a las 12:56, DC1 a las 13:25.
 
-## Diagnóstico paso a paso
+### Diagnóstico paso a paso
 
 1. **Sesión nueva tras el desfase**
 
@@ -3219,7 +3219,7 @@ En PC1:
 
 ![](https://imgur.com/ieCb0N8.png)
 
-## Causa raíz
+### Causa raíz
 
 No hubo fallo. Hechos comprobados:
 
@@ -3229,7 +3229,7 @@ No hubo fallo. Hechos comprobados:
 
 > **Mecanismo no confirmado:** El cliente Kerberos de Windows compensa por su cuenta el desfase con el KDC. No verificado.
 
-## Solución
+### Solución
 
 Restaurar la hora:
 
@@ -3237,22 +3237,22 @@ Restaurar la hora:
 
 > Verificación: la hora de PC-01 coincide con la de DC1.
 
-## Hallazgos adicionales durante la prueba
+### Hallazgos adicionales durante la prueba
 
-### 1. `klist purge` y `net use /delete` no cortan una sesión SMB ya autenticada
+#### 1. `klist purge` y `net use /delete` no cortan una sesión SMB ya autenticada
 
 ```powershell
-net use * /delete         # desaparece R: \\DC1\RECURSOS
+net use * /delete         ## desaparece R: \\DC1\RECURSOS
 klist purge
-dir \\DC1\Recursos        # funciona
-klist                     # Cached Tickets: (0) — ni siquiera TGT
+dir \\DC1\Recursos        ## funciona
+klist                     ## Cached Tickets: (0) — ni siquiera TGT
 ```
 
 En DC1 no hubo un **4624** nuevo de cesar a esa hora: no hubo autenticación nueva, y el acceso reutilizó la sesión SMB que seguía viva por debajo. Más tarde, los tickets volvieron a aparecer.
 
 **Consecuencia práctica:** para que un usuario estrene permisos (por ejemplo, tras añadirlo a un grupo), lo fiable es **cerrar sesión en Windows** (o reiniciar).
 
-### 2. `klist sessions` frente a `quser`
+#### 2. `klist sessions` frente a `quser`
 
 |Comando|Qué muestra|
 |---|---|
@@ -3260,7 +3260,7 @@ En DC1 no hubo un **4624** nuevo de cesar a esa hora: no hubo autenticación nue
 |`klist sessions`|Sesiones de **inicio** de la LSA: servicios, red, ventanas elevadas y restos aún no liberados|
 
 En PC-01, `klist sessions` mostraba dos sesiones de localadmin (Session 2), pero `quser` solo mostraba a cesar: eran sesiones de inicio no liberadas, no un escritorio abierto.
-## Prevención y lecciones aprendidas
+### Prevención y lecciones aprendidas
 
 - **Comprobar siempre la hora** en problemas de autenticación, pero que funcione no demuestra que la hora esté bien.
 - **No dar por buena una hipótesis sin evidencia:** buscar el evento que la confirme (4771 / 0x25) y verificar antes que la auditoría está activa (`auditpol`).
@@ -3272,7 +3272,7 @@ En PC-01, `klist sessions` mostraba dos sesiones de localadmin (Session 2), pero
 
 ## Archivo: troubleshooting/99-dns-roto.md
 
-# DNS mal configurado
+## DNS mal configurado
 
 | Campo     | Valor                        |
 | --------- | ---------------------------- |
@@ -3283,11 +3283,11 @@ En PC-01, `klist sessions` mostraba dos sesiones de localadmin (Session 2), pero
 | Estado    | Resuelto                     |
 | Fecha     | 2026-11-10                   |
 
-## Resumen
+### Resumen
 
 Se cambia el DNS de PC-01 de DC1 (10.10.10.10) a un DNS público (8.8.8.8). El equipo deja de localizar el DC del dominio: fallan `gpupdate` y `\\november.lab\SYSVOL`, mientras que el acceso por nombre corto (`\\DC1`) y por IP sigue funcionando. Esto da la falsa impresión de que "la red va". La causa es que el DNS público no conoce los registros SRV de november.lab. Se resuelve volviendo a apuntar el DNS del cliente a DC1.
 
-## Entorno
+### Entorno
 
 |Elemento|Detalle|
 |---|---|
@@ -3296,7 +3296,7 @@ Se cambia el DNS de PC-01 de DC1 (10.10.10.10) a un DNS público (8.8.8.8). El e
 |Cliente|PC-01 — Windows 11, unido al dominio, acceso por RDP (por IP)|
 |Cuentas usadas|`NOVEMBER\adm-cesar` (ventana elevada)|
 
-## Síntoma
+### Síntoma
 
 |Prueba|Resultado|
 |---|---|
@@ -3305,7 +3305,7 @@ Se cambia el DNS de PC-01 de DC1 (10.10.10.10) a un DNS público (8.8.8.8). El e
 |`dir \\DC1\RECURSOS`|Funciona|
 |`dir \\10.10.10.10\Recursos`|Funciona|
 ![](https://imgur.com/suVlTBD.png)
-## Contexto previo
+### Contexto previo
 
 Configuración original antes de provocar el fallo:
 
@@ -3316,7 +3316,7 @@ Fallo provocado: Se configura un nuevo servidor DNS, y se purga la caché dns y 
 ![](https://imgur.com/xcrwCR3.png)
 
 ![](https://imgur.com/n7bsRXv.png)
-## Diagnóstico paso a paso
+### Diagnóstico paso a paso
 
 1. **¿Por qué `\\DC1` funciona sin un DNS válido?** Se compara una consulta que solo pregunta al DNS con la resolución completa de Windows:
 
@@ -3331,17 +3331,17 @@ Fallo provocado: Se configura un nuevo servidor DNS, y se purga la caché dns y 
 > DC1 tiene los registros correctos; el DNS configurado en el cliente no.
 
 > `nltest` no es capaz de encontrar el DC del dominio. OJO: utilizar `/force` par evitar datos cacheados de Netlogon
-## Causa raíz
+### Causa raíz
 
 PC-01 usaba como DNS un servidor público que no conoce la zona november.lab. Sin los registros **SRV** (`_ldap._tcp.dc._msdcs.november.lab`), el DC Locator no encuentra ningún DC, y fallan todas las funciones que lo necesitan: GPO, rutas de dominio (`\\november.lab`), localización del KDC para Kerberos e inicios de sesión nuevos (sin caché).
 
-## Solución
+### Solución
 
 Vover a configurar el servidor DNS en cliente
 
 ![](https://imgur.com/iew8I1K.png)
 
-## Verificación
+### Verificación
 Salida de `nltest` con el DNS correcto (flags de DC1): `PDC GC DS LDAP KDC TIMESERV GTIMESERV WRITABLE DNS_DC DNS_DOMAIN DNS_FOREST CLOSE_SITE …`
 
 | Flag                 | Significado                                               |
@@ -3352,7 +3352,7 @@ Salida de `nltest` con el DNS correcto (flags de DC1): `PDC GC DS LDAP KDC TIMES
 | GC                   | Catálogo global                                           |
 | WRITABLE             | DC de escritura (no RODC)                                 |
 | CLOSE_SITE           | Está en el mismo sitio de AD que el cliente               |
-## Prevención y lecciones aprendidas
+### Prevención y lecciones aprendidas
 
 - **En un equipo del dominio, el DNS siempre debe apuntar a los DC**, nunca al router ni a un DNS público. La salida a internet se configura en el DC con reenviadores DNS.
 - **Que funcione por nombre corto o por IP no demuestra que el DNS esté bien.** Para probar el DNS: `nslookup` o `Resolve-DnsName`, nunca `ping`.
@@ -3366,7 +3366,7 @@ Salida de `nltest` con el DNS correcto (flags de DC1): `PDC GC DS LDAP KDC TIMES
 
 ## Archivo: troubleshooting/99-dongle-usb-agota-dhcp.md
 
-# Pool DHCP agotado por BAD_ADDRESS: adaptador USB-C a Ethernet que responde a ARP de IPs ajenas
+## Pool DHCP agotado por BAD_ADDRESS: adaptador USB-C a Ethernet que responde a ARP de IPs ajenas
 
 | Campo              | Valor                                                            |
 | ------------------ | ---------------------------------------------------------------- |
@@ -3378,11 +3378,11 @@ Salida de `nltest` con el DNS correcto (flags de DC1): `PDC GC DS LDAP KDC TIMES
 | Estado             | Resuelto (solución definitiva pendiente: sustituir el adaptador) |
 | Abierto / Resuelto | 24/11/2026 ~11:30 / 24/11/2026 13:24                             |
 
-## Resumen
+### Resumen
 
 Los clientes del dominio no obtienen dirección IP y caen en APIPA (169.254.x.x). El ámbito DHCP se llena de entradas **BAD_ADDRESS** ("This address is already in use"). La causa es el adaptador USB-C a Ethernet de una Surface recién unida al dominio: responde a peticiones ARP de direcciones que no son suyas, así que cada cliente rechaza la IP recibida (DHCPDECLINE) y el servidor la marca como BAD_ADDRESS. Se desconecta el adaptador y se amplía el rango del ámbito para recuperar el servicio. Queda sin explicar un efecto secundario en el servidor DHCP (ver Causa raíz).
 
-## Entorno
+### Entorno
 
 |Elemento|Detalle|
 |---|---|
@@ -3395,14 +3395,14 @@ Los clientes del dominio no obtienen dirección IP y caen en APIPA (169.254.x.x)
 |PC-03, PC-04|Windows 11, VMs en Proxmox (ThinkPad T480)|
 |Surface|Surface Go 2 física, unida al dominio esa mañana. Adaptador USB-C a Ethernet "SZNX LAN 100M" (Naxiang, VID 35B5 / PID 3500), MAC ec-9a-0c-15-79-58|
 
-## Síntoma
+### Síntoma
 
 - PC-03 cambia de IP a cada arranque y no es accesible por RDP. Cae en APIPA, obtiene otra IP y vuelve a caer, una y otra vez.
 - En la consola DHCP aparecen decenas de entradas BAD_ADDRESS consecutivas (desde la .102), una cada 13–14 segundos.
 - PC-04, PC-01 y la Surface acaban también en APIPA. `ipconfig /renew` termina por timeout.
 - Eventos en DC1 (registro System, origen DHCP-Server): **1342** (el rango del ámbito LAB se ha quedado sin direcciones) y **1063** (no hay direcciones disponibles para el ámbito LAB).
 
-## Contexto previo
+### Contexto previo
 
 - Esa mañana se unió al dominio la Surface, conectada al router OpenWrt con un adaptador USB-C a Ethernet. Durante un rato funcionó con normalidad (concesión .108).
 
@@ -3410,7 +3410,7 @@ Los clientes del dominio no obtienen dirección IP y caen en APIPA (169.254.x.x)
 
 - Se crearon dos GPO de equipo (`EQ_Admins_Locales` y `EQ_Seguridad_Base`). No afectan al servidor DHCP.
 
-## Diagnóstico paso a paso
+### Diagnóstico paso a paso
 
 1. **Reiniciar PC-03.** No aporta nada: pide otra IP y quema una más del pool. Lo correcto habría sido recoger antes la evidencia (`ipconfig /all`, eventos, consola DHCP).
 2. **Encender PC-04 (Proxmox).** También cae en APIPA, así que el problema no es solo de PC-03.
@@ -3445,25 +3445,25 @@ Los clientes del dominio no obtienen dirección IP y caen en APIPA (169.254.x.x)
 
 11. **Ampliar el rango del ámbito a .250.** PC-01 obtiene la .201 al instante. Esto confirma que el servidor trataba la .152–.200 como no disponible.
 
-## Causa raíz
+### Causa raíz
 
 - **Confirmada:** el adaptador USB-C a Ethernet de la Surface (Naxiang "SZNX LAN 100M", chip propio, sin web oficial con drivers) responde a ARP de direcciones IP ajenas. Cada cliente rechaza la IP ofrecida con un DHCPDECLINE y el servidor va marcando el pool entero como BAD_ADDRESS.
 - **Sin confirmar:** por qué el adaptador responde. La hipótesis es un fallo del firmware o del driver en las funciones de descarga del adaptador (respuesta a ARP en reposo). No se comprobó en qué estado de la Surface ocurre.
 - **Efecto secundario sin explicar:** el servidor DHCP no repartía la .152–.200 aunque sus estadísticas las daban por libres, y no permitía borrar las BAD_ADDRESS.
 
-## Solución
+### Solución
 
 1. Desconectar el adaptador USB-C a Ethernet de la Surface (solución temporal).
 2. Ampliar el rango del ámbito LAB de .200 a .250 (antes se comprobó que no hay IPs fijas en .201–.250).
 3. **Pendiente:** sustituir el adaptador por uno con chip conocido (ASIX o Realtek, compatible con los drivers integrados de Windows) antes de volver a conectar la Surface por cable.
 
-## Verificación
+### Verificación
 
 - PC-01 obtiene 10.0.0.201 por DHCP y aparece en _Address Leases_ como `pc01.november.lab`.
 - No aparecen BAD_ADDRESS nuevas tras los `ipconfig /renew`.
 - Pendiente: confirmar PC-03 y PC-04, y comprobar el 02/12/2026 si caducan las BAD_ADDRESS (.102–.151) y si el servidor vuelve a repartir la .152–.200.
 
-## Prevención y lecciones aprendidas
+### Prevención y lecciones aprendidas
 
 - El cliente DHCP comprueba con ARP la IP recibida antes de usarla, y si alguien responde, la rechaza (DHCPDECLINE). Una cascada de BAD_ADDRESS indica que **algo responde a ARP por esas IPs**, no que el servidor falle.
 - La consola DHCP solo muestra lo que ese servidor ha repartido: que una IP no aparezca en _Leases_ no significa que nadie la use.
@@ -3476,7 +3476,7 @@ Los clientes del dominio no obtienen dirección IP y caen en APIPA (169.254.x.x)
 
 ## Archivo: troubleshooting/99-rdp-inaccesible.md
 
-# Escritorio Remoto (RDP) inaccesible por múltiples bloqueos de configuración
+## Escritorio Remoto (RDP) inaccesible por múltiples bloqueos de configuración
 
 | Campo     | Valor                                |
 | --------- | ------------------------------------ |
@@ -3487,11 +3487,11 @@ Los clientes del dominio no obtienen dirección IP y caen en APIPA (169.254.x.x)
 | Estado    | Resuelto                             |
 | Fecha     | 2026-11-28                           |
 
-## Resumen
+### Resumen
 
 Al intentar conectar por Escritorio Remoto (RDP) desde macOS (`192.168.1.100`) con Windows App hacia un equipo Windows 10 Enterprise LTSC (`192.168.1.141`), la conexión falla por *timeout* en el puerto 3389. La conectividad de red básica y el acceso remoto administrativo por SSH (puerto 22) funcionan con normalidad. El bloqueo responde a tres capas deshabilitadas de forma independiente en el destino: las reglas de entrada del Firewall de Windows, los servicios del sistema detenidos y el interruptor lógico `fDenyTSConnections` bloqueado en el Registro de Windows. Se resuelve habilitando las reglas TCP/UDP en el perfil Privado, levantando los servicios asociados y estableciendo `fDenyTSConnections` a `0`.
 
-## Entorno
+### Entorno
 
 | Elemento      | Detalle                                                    |
 | ------------- | ---------------------------------------------------------- |
@@ -3500,7 +3500,7 @@ Al intentar conectar por Escritorio Remoto (RDP) desde macOS (`192.168.1.100`) c
 | Cliente       | Mac mini (`192.168.1.100`) — macOS con cliente Windows App |
 | Acceso aux.   | OpenSSH Server activo en puerto `22/TCP` (sesión elevada)  |
 
-## Síntoma
+### Síntoma
 
 | Prueba                                      | Resultado                                                                                   |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------- |
@@ -3508,13 +3508,13 @@ Al intentar conectar por Escritorio Remoto (RDP) desde macOS (`192.168.1.100`) c
 | `nc -vz 192.168.1.141 3389` (desde macOS)   | Falla: _`nc: connectx to 192.168.1.141 port 3389 (tcp) failed: Operation timed out`_        |
 | `nc -vz 192.168.1.141 22` (desde macOS)     | Funciona: _`Connection to 192.168.1.141 port 22 [tcp/ssh] succeeded!`_                      |
 
-## Contexto previo
+### Contexto previo
 
 El equipo remoto con Windows Enterprise LTSC dispone de soporte nativo para servidor RDP, pero viene con la característica de Escritorio Remoto completamente desactivada por defecto (servicios detenidos, firewall cerrado y clave del registro en estado de denegación). 
 
 Antes de diagnosticar por consola, se intentan habilitar manualmente las reglas en el Firewall de Windows (`TCP-In` y `UDP-In` en perfil Privado) y arrancar los servicios desde `services.msc`, pero el cliente sigue sin poder conectar.
 
-## Diagnóstico paso a paso
+### Diagnóstico paso a paso
 
 1. **Comprobación de conectividad en capa 4 y estado de escucha del puerto:**
    Desde el cliente macOS se lanza un escaneo de puertos con `netcat` para descartar un corte total de red y confirmar que el host responde en otros servicios:
@@ -3541,7 +3541,7 @@ Antes de diagnosticar por consola, se intentan habilitar manualmente las reglas 
 
 > El valor `fDenyTSConnections` está en `1` (conexiones denegadas). Por diseño, `TermService` puede estar en ejecución (`Running`), pero no abrirá el puerto `3389` mientras esta clave valga `1`.
 
-## Causa raíz
+### Causa raíz
 
 El acceso por Escritorio Remoto estaba bloqueado en tres niveles distintos que deben estar operativos de forma simultánea:
 
@@ -3551,7 +3551,7 @@ El acceso por Escritorio Remoto estaba bloqueado en tres niveles distintos que d
     
 3. **Firewall de Windows:** Las reglas de entrada para el puerto `3389` (`Escritorio remoto - Modo de usuario (TCP-In)` y `(UDP-In)`) estaban deshabilitadas para el perfil de red Privado.
 
-## Solución
+### Solución
 
 Se aplican los cambios en las tres capas desde una consola elevada (PowerShell como Administrador vía SSH):
 
@@ -3569,7 +3569,7 @@ Se aplican los cambios en las tres capas desde una consola elevada (PowerShell c
 
 > En la consola gráfica: habilitar únicamente `TCP-In` y `UDP-In` en el perfil Privado; descartar `TCP-WS-In`, `WSS-In` y `Shadow`
 
-## Verificación
+### Verificación
 
 1. **Comprobación del puerto en escucha en Windows:** Al ejecutar `netstat -ano | findstr :3389`, el sistema ya muestra el proceso escuchando tanto en TCP como en UDP
 
@@ -3583,7 +3583,7 @@ Se aplican los cambios en las tres capas desde una consola elevada (PowerShell c
 
 ![](https://imgur.com/fdTcGqD.png)
 
-## Prevención y lecciones aprendidas
+### Prevención y lecciones aprendidas
 
 - **Activar RDP desde la interfaz gráfica (`sysdm.cpl`) ahorra pasos:** al marcar la casilla en la GUI, Windows modifica automáticamente `fDenyTSConnections = 0`, arranca los servicios y abre el grupo de reglas en el firewall. Si se configura por script o consola, hay que tocar las tres cosas.
 - **Un servicio en estado `Running` no garantiza que haya un puerto abierto:** `TermService` lee el registro antes de enlazar el socket; comprobar siempre con `netstat -ano | findstr :3389` o `Get-NetTCPConnection -LocalPort 3389`.
@@ -3595,7 +3595,7 @@ Se aplican los cambios en las tres capas desde una consola elevada (PowerShell c
 
 ## Archivo: troubleshooting/99-ruta-no-persistente.md
 
-# RDP falla desde el Mac tras reiniciar: ruta estática no persistente
+## RDP falla desde el Mac tras reiniciar: ruta estática no persistente
 
 | Campo              | Valor                             |
 | ------------------ | --------------------------------- |
@@ -3607,11 +3607,11 @@ Se aplican los cambios en las tres capas desde una consola elevada (PowerShell c
 | Estado             | Cerrado                           |
 | Abierto / Resuelto | 2016-10-7 10:10 / 2016-10-7 10:43 |
 
-## Resumen
+### Resumen
 
 Tras reiniciar el mac, falla la conexión RDP con la VM de proxmox. La ruta estática configurada se borró durante el reinicio. Se solucionó instalando una ruta persistente.
 
-## Entorno
+### Entorno
 
 En proxmox la interfaz vmbr0 es la predeterminada, y la que conecta con la LAN doméstica. Sin embargo, existe una segunda interfaz (bridge) vmbr1 dentro de proxmox para las vms. En proxmox se configuró una regla NAT para darle salida a las vms a través de vmbr0
 
@@ -3632,14 +3632,14 @@ Las interfaces quedan detalladas a continuación:
 En el t480:
 
 ```
-root@november:~# ip a | grep vmbr1
+root@november:~## ip a | grep vmbr1
 5: vmbr1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
     inet 10.10.10.1/24 scope global vmbr1
 28: fwpr102p0@fwln102i0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue master vmbr1 state UP group default qlen 1000
 ```
 
 ```
-root@november:~# ip a | grep vmbr0
+root@november:~## ip a | grep vmbr0
 2: nic0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel master vmbr0 state UP group default qlen 1000
 4: vmbr0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
     inet 192.168.1.99/24 scope global vmbr0
@@ -3660,7 +3660,7 @@ media: autoselect
 status: active
 cesar@cesars-Mac-mini ~ %
 ```
-## Síntoma
+### Síntoma
 
 1. Se conecta el cable ethernet al t480
 
@@ -3669,7 +3669,7 @@ cesar@cesars-Mac-mini ~ %
 2. Se inicia la vm y se comprueba su operatividad
 
 ```bash
-root@november:~# qm list
+root@november:~## qm list
       VMID NAME                 STATUS     MEM(MB)    BOOTDISK(GB) PID       
        100 win11-template       stopped    4096              64.00 0         
        101 deb13-01             stopped    1024              22.00 0         
@@ -3677,9 +3677,9 @@ root@november:~# qm list
       9000 debian13-template    stopped    1024              22.00 0         
      10000 win-server-template  stopped    4096              64.00 0         
 root@november:~#
-root@november:~# qm start 102
+root@november:~## qm start 102
 swtpm_setup: Not overwriting existing state file.
-root@november:~# qm status 102
+root@november:~## qm status 102
 status: running
 root@november:~#
 ```
@@ -3688,7 +3688,7 @@ root@november:~#
 
 ![](https://imgur.com/2Yus0Ch.png)
 
-## Contexto previo
+### Contexto previo
 
 Durante la implementación de la red, se estableció una ruta no persistente en el mac mediante el siguiente comando:
 
@@ -3702,7 +3702,7 @@ El día anterior la conexión se realizaba sin problemas. La última acción rea
 
 Adicionalmente, tras un comportamiento errático del mac-mini (no respondía la barra de búsqueda Spotlight Search), se decidió reiniciar el mac-mini.
 
-## Diagnóstico paso a paso
+### Diagnóstico paso a paso
 
 1. El primer paso consiste en comprobar la conectividad desde el mac mini hacia el puerto 3389 de RDP
 
@@ -3766,11 +3766,11 @@ cesar@cesars-Mac-mini ~ %
 
 7. Efectivamente, el mac-mini ha perdido la ruta no persistente que tenía para llegar a la red 10.10.10.0/24 tras el reinicio.
 
-## Causa raíz
+### Causa raíz
 
 El mac-mini perdió la ruta no persistente hacia la red interna de proxmox (vmbr1) a causa de un reinicio del sistema.
 
-## Solución
+### Solución
 
 1. El primer paso para aplicar una ruta persistente es determinar el nombre exacto de las interfaces
 
@@ -3790,7 +3790,7 @@ cesar@cesars-Mac-mini ~ % sudo networksetup -setadditionalroutes "Wi-Fi" 10.10.1
 ```
 
 > `-setadditionalroutes` sobrescribe las rutas existentes para el servicio Wi-Fi. Es buena práctica consultar (`-getadditionalroutes`) las rutas que ya existían y añadirlas también con el comando `-setadditionalroutes`
-## Verificación
+### Verificación
 
 1. Reiniciamos el mac mini y verificamos que la ruta, efectivamente, ha quedado instalada de forma persistente y que la ruta está activa en la tabla de rutas.
 
@@ -3841,7 +3841,7 @@ cesar@cesars-Mac-mini ~ %
 
 ![](https://imgur.com/0wGpcYZ.png)
 
-## Prevención y lecciones aprendidas
+### Prevención y lecciones aprendidas
 
 1. Instalar rutas persistentes que sobrevivan a un reinicio para garantizar la operatividad del servicio
 2. Comenzar el diagnóstico desde el equipo que falla. Diagnosticar de abajo arriba cada capa del modelo OSI. En el punto 2 del **diagnóstico paso a paso** comencé revisando Remote Desktop (capa 7), cuando debí comenzar por capa 3.
@@ -3863,8 +3863,8 @@ cesar@cesars-Mac-mini ~ %
 
 ## Archivo: troubleshooting/99-sincronizacion-carpetas-redirigidas.md
 
-# Conflicto de sincronización en carpetas redirigidas (Archivos sin conexión)
-## Resumen
+## Conflicto de sincronización en carpetas redirigidas (Archivos sin conexión)
+### Resumen
 
 | Campo              | Valor                                 |
 | ------------------ | ------------------------------------- |
@@ -3876,14 +3876,14 @@ cesar@cesars-Mac-mini ~ %
 | Estado             | Cerrado                               |
 | Abierto / Resuelto | 2026-11-09 12:17 / 2026-11-09 12:23   |
 Un archivo del Escritorio redirigido (`incidencias.txt`) muestra contenido distinto en PC-01 y PC-02. Las dos copias se editaron mientras el servidor de archivos no estaba disponible. Al volver el servidor, Archivos sin conexión detectó un conflicto que solo se ve en el Centro de sincronización del equipo que sincronizó en segundo lugar.
-## Entorno
+### Entorno
 - Dominio: `november.lab`
 - DC1 (10.10.10.10): AD DS, DNS, DHCP, servidor de archivos. Recurso compartido oculto `\\DC1\Redireccion$` (ABE).
 - Clientes: PC-01 (10.10.10.100) y PC-02 (10.10.10.101), Windows 11, unidos al dominio.
 - GPO `U_Redireccion_Carpetas`, vinculada a `LAB/Usuarios`: Folder Redirection Basic de Documents y Desktop → `\\DC1\Redireccion$\%USERNAME%`.
 - Archivos sin conexión: activado por defecto en los clientes. Las carpetas redirigidas quedan disponibles sin conexión automáticamente.
 - Usuario afectado: `grisel`.
-## Síntoma
+### Síntoma
 - El usuario ve un contenido distinto en `incidencias.txt` según la PC desde la que inicia sesión.
 - Desde el punto de vista del usuario: "he perdido cambios" o "en cada PC tengo un archivo diferente".
 - Otros cambios hechos en el mismo periodo (una carpeta y un archivo nuevo dentro de ella) sí aparecen en las dos PCs.
@@ -3895,14 +3895,14 @@ Un archivo del Escritorio redirigido (`incidencias.txt`) muestra contenido disti
 > En PC-02
 
 ![](https://imgur.com/3gR6hnU.png)
-## Contexto previo
+### Contexto previo
 
 1. DC1 se apagó (`qm stop 102`) con `grisel` con la sesión iniciada en PC-01 y PC-02.
 2. Con el servidor no disponible, en las dos PCs:
     - se editó `incidencias.txt` con un texto distinto en cada una;
     - en una de ellas se creó una carpeta con un archivo dentro.
 3. Se volvió a encender DC1 (`qm start 102`) y las dos PCs pasaron a estar en línea.
-## Diagnóstico paso a paso
+### Diagnóstico paso a paso
 1. **¿El cambio afecta a todo o solo a un archivo?** La carpeta nueva y su contenido aparecen en las dos PCs, así que la sincronización funciona en general. El problema está limitado a `incidencias.txt`.
 2. **¿Qué tiene de distinto ese archivo?** La carpeta nueva solo existía en un lado, así que no hay nada que comparar. El txt ya existía y se modificó en dos sitios a la vez desde la última sincronización.
 3. **Centro de sincronización en la primera PC:** _Panel de control → Centro de sincronización → Ver conflictos de sincronización_. No hay conflictos.
@@ -3912,23 +3912,23 @@ Un archivo del Escritorio redirigido (`incidencias.txt`) muestra contenido disti
 5. **Interpretación:** solo ve el conflicto la PC que sincronizó en segundo lugar. Cuando la primera conectó, el servidor aún tenía el archivo original, así que subió su versión sin problema. Cuando conectó la segunda, el archivo había cambiado tanto en el servidor como en su caché local.
 
 ![](https://imgur.com/XfJkTDc.png)
-## Causa raíz
+### Causa raíz
 Archivos sin conexión compara **archivos completos**, no líneas, y no combina contenidos. Si el mismo archivo se modifica en dos cachés locales mientras el servidor no está disponible:
 
 - la **primera** PC que vuelve a conectar sube su versión al servidor sin conflicto;
 - la **segunda** encuentra cambios en los dos lados y genera un conflicto que el usuario tiene que resolver.
 
 La versión que se queda en el servidor depende del **orden de sincronización**, no de cuál es más reciente.
-## Solución
+### Solución
 1. En la PC con el conflicto, se abrió _Centro de sincronización → Ver conflictos de sincronización_.
 2. Se seleccionó el archivo y se pulsó **Resolver**.
 3. Se eligió **Keep both versions**. La versión local se renombró a `incidencias (grisel v1).txt` y se conservaron ambas.
 4. El usuario revisó las dos versiones, combinó a mano lo que necesitó y borró la que sobraba.
-## Verificación
+### Verificación
 - El Centro de sincronización de las dos PCs no muestra conflictos.
 - En `\\DC1\Redireccion$\grisel\Desktop` están los archivos que espera el usuario.
 - Después de pulsar F5 en el Explorador, las dos PCs muestran el mismo contenido.
-## Prevención y lecciones aprendidas
+### Prevención y lecciones aprendidas
 - Evitar editar el mismo archivo desde varias PCs mientras el servidor no está disponible.
 - Ante un "he perdido cambios" en carpetas redirigidas, revisar el Centro de sincronización **en todas las PCs** del usuario: el conflicto solo aparece en la que sincronizó en segundo lugar.
 - Las horas de los archivos aparecían en horario del Pacífico (3:10 frente a las 12:10 de Madrid): las VMs tienen mal la zona horaria. Se corrigió (`tzutil /s "Romance Standard Time"`) para que las horas de los archivos y de los eventos puedan leerse correctamente.
@@ -3950,9 +3950,9 @@ La versión que se queda en el servidor depende del **orden de sincronización**
 
 ## Archivo: troubleshooting/99-ssh-con-rule-merging.md
 
-# Regla local ssh de firewall habilitada que no se aplica (rule merging)
+## Regla local ssh de firewall habilitada que no se aplica (rule merging)
 
-## Resumen
+### Resumen
 
 |Campo|Valor|
 |---|---|
@@ -3966,7 +3966,7 @@ La versión que se queda en el servidor depende del **orden de sincronización**
 
 Un usuario con permisos de administrador local instala el servidor OpenSSH en su equipo. El instalador crea una regla local de entrada para el TCP 22, pero no es posible conectarse desde otro equipo. Hay dos causas encadenadas: la regla se crea por defecto para el perfil Private solamente, y la GPO del dominio impide aplicar reglas locales (_rule merging_ desactivado). La solución es crear la regla en una GPO, limitada al equipo y al origen autorizados.
 
-## Entorno
+### Entorno
 
 | Elemento             | Detalle                                                                                                                                                                        |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -3978,17 +3978,17 @@ Un usuario con permisos de administrador local instala el servidor OpenSSH en su
 | Cuentas usadas       | Administrador (elevación en pc01), usuario de dominio en pc02                                                                                                                  |
 | Requisito previo     | El usuario tiene permisos de administrador local en pc01                                                                                                                       |
 
-## Síntoma
+### Síntoma
 
 "Soy desarrollador, tengo permisos de administrador en mi equipo. He activado el servidor SSH para conectarme desde otro equipo y no funciona."
 
-## Contexto previo
+### Contexto previo
 
 - El usuario instala la característica OpenSSH Server en pc01 desde una consola elevada.
 - El instalador crea la regla local de entrada `OpenSSH SSH Server (sshd)` (TCP 22, _Allow_), pero solo para el perfil **Private**.
 - pc01 está en el perfil **Domain**.
 
-## Diagnóstico paso a paso
+### Diagnóstico paso a paso
 
 1. **Primer intento de solución (técnico).** Como pc01 está en Domain, se añade el perfil Domain a la regla local. La regla queda con `Profile: Domain, Private`. Sigue sin funcionar.
 
@@ -4035,7 +4035,7 @@ Un usuario con permisos de administrador local instala el servidor OpenSSH en su
 
 
 > Resultado: `AllowLocalFirewallRules: False` en Domain, Private y Public. La GPO tiene el _rule merging_ desactivado en los tres perfiles.
-## Causa raíz
+### Causa raíz
 
 Dos causas encadenadas:
 
@@ -4044,7 +4044,7 @@ Dos causas encadenadas:
 
 > Sin ninguna regla de permiso aplicada, el tráfico entrante al TCP 22 cae en la acción por defecto del perfil: bloquear.
 
-## Solución
+### Solución
 
 Crear una GPO limitada al equipo de destino y al origen autorizado.
 
@@ -4077,7 +4077,7 @@ Crear una GPO limitada al equipo de destino y al origen autorizado.
 
 5. **Actualizar la directiva y la pertenencia al grupo en pc01:** `gpupdate /force` y reinicio del equipo. El reinicio renueva el ticket Kerberos de la cuenta del equipo, que pasa a incluir el nuevo grupo. Sin reiniciar, se consigue lo mismo con `klist purge -li 0x3e7` antes del `gpupdate /force`.
 
-## Verificación
+### Verificación
 
 - En pc01, la regla de la GPO aparece en la directiva efectiva y se aplica:
 
@@ -4092,7 +4092,7 @@ Crear una GPO limitada al equipo de destino y al origen autorizado.
 - Inicio de sesión por SSH desde pc02 a pc01 correcto.
 
 ![](https://imgur.com/S4ETRUw.png)
-## Prevención y lecciones aprendidas
+### Prevención y lecciones aprendidas
 
 - **`Enabled: True` no significa que la regla funcione.** Lo que importa es `PrimaryStatus` y `EnforcementStatus` en el ActiveStore. `EnforcementStatus` indica la causa exacta (`LocalFirewallRulesNotAllowed`, `ProfileInactive`).
 - **PersistentStore y ActiveStore no son lo mismo.** El primero contiene solo las reglas locales guardadas en el equipo. El segundo es la directiva efectiva: GPO, reglas locales y temporales.
