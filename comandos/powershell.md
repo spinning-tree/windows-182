@@ -114,7 +114,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **[DateTime]::FromFileTime(** *valor* **)**        | Castear a fecha un valor de tipo FileTime |
 | **(Get-Date).AddDays(** *n* **)**	| Calcular una fecha (en negativo calcula hacia atrás) | 
-| **((Get-Date)** - *fecha* **).TotalHours** |  | Horas transcurridas desde una fecha (también TotalDays, minutes, seconds) |
+| **((Get-Date)** - *fecha* **).TotalHours** | Horas transcurridas desde una fecha (también TotalDays, minutes, seconds) |  
 
 
 
@@ -272,7 +272,6 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 > **Permisos:** `F` control total, `M` modificar, `RX` lectura y ejecución, `R` lectura, `W` escritura; **Herencia:** `(OI)` se aplica a archivos y `(CI)` a subcarpetas; para un archivo, omite ambos. **No propagar: `(NP)`** limita la herencia a los hijos directos; no afecta solo a archivos.
 
 ## red
-
 
 | Cmdlet PowerShell                                   | Ejecutable / CMD                          | Para qué sirve                                                                                                                 |
 | --------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |

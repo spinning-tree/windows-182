@@ -6,14 +6,18 @@
 
 # descargar plantilla e instanciar
 
-1. En **local (november)** -> CT Templates -> Templates -> **debian-13-standard**
+**Paso 1. Subir plantilla**
+
+En **local (november)** -> CT Templates -> Templates -> **debian-13-standard**
 	- **Upload:** subir una plantilla desde el ordenador.
 	- **Download from URL:** descargar una plantilla desde un enlace.
 	- **Templates:** mostrar el catálogo oficial de Proxmox, con plantillas listas para descargar. 
 
 ![](https://imgur.com/jGQoRtO.png)
 
-2. **Crear el contenedor: pestaña General** -> Pulsar **Create CT** (arriba a la derecha) y rellenar:
+**Paso 2. Crear el contenedor: pestaña General** 
+
+Pulsar **Create CT** (arriba a la derecha) y rellenar:
 	- **Node:** Es el host físico donde se ejecutará el contenedor.
 	- **CT ID:** el id que tendrá el CT.
 	- **Hostname:** nombre del sistema dentro del contenedor.
@@ -24,10 +28,12 @@
 	- **SSH public key:** para iniciar sesión por SSH con una clave pública en lugar de con contraseña. 
 
 **Paso 3. Pestaña Template**
+
 - **Storage:** local. Es el almacenamiento de tipo directorio del host, donde Proxmox guarda las plantillas de contenedor, las ISOs y las copias de seguridad.
 - **Template:** Cargar la plantilla descargada: `debian-13-standard_…_amd64.tar.zst`. 
 
 **Paso 4. Pestaña Disks**
+
 - **rootfs:** es el disco raíz del contenedor (`/`), donde quedará todo su sistema de archivos: `/etc`, `/var`, `/home`, etc. 
 > Se pueden añadir más discos con **Add**, pero no hace falta para este caso.
 - **Storage:** local-lvm. Es el almacenamiento LVM-thin del host, donde se guardan los discos de VMs y CTs. 
@@ -44,6 +50,7 @@
 - **Swap (MiB):** 512. Es memoria de reserva en disco que se usa si se llena la RAM. Evita que el sistema mate procesos por falta de memoria, a cambio de ir más lento.
 
 **Paso 7. Pestaña Network**
+
 - **Name:** eth0. Es el nombre de la interfaz de red dentro del contenedor.
 - **MAC address:** auto. Proxmox genera una dirección MAC única para la interfaz virtual.
 - **Bridge:** Es el switch virtual al que se conecta la interfaz.
@@ -57,7 +64,6 @@
 - **DNS servers:** Es el servidor que resuelve los nombres. 
 
 > Si queda vacío, Proxmox usa el del host.
-
 
 ![](https://imgur.com/7ZDMCBM.png)
 

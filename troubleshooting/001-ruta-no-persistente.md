@@ -9,9 +9,13 @@
 | Prioridad          | Media                             |
 | Estado             | Cerrado                           |
 | Abierto / Resuelto | 2016-10-7 10:10 / 2016-10-7 10:43 |
+
 ## Resumen
+
 Tras reiniciar el mac, falla la conexión RDP con la VM de proxmox. La ruta estática configurada se borró durante el reinicio. Se solucionó instalando una ruta persistente.
+
 ## Entorno
+
 En proxmox la interfaz vmbr0 es la predeterminada, y la que conecta con la LAN doméstica. Sin embargo, existe una segunda interfaz (bridge) vmbr1 dentro de proxmox para las vms. En proxmox se configuró una regla NAT para darle salida a las vms a través de vmbr0
 
 | Equipo          | ip            | subred         |
@@ -88,6 +92,7 @@ root@november:~#
 ![](https://imgur.com/2Yus0Ch.png)
 
 ## Contexto previo
+
 Durante la implementación de la red, se estableció una ruta no persistente en el mac mediante el siguiente comando:
 
 ```
@@ -165,6 +170,7 @@ cesar@cesars-Mac-mini ~ %
 7. Efectivamente, el mac-mini ha perdido la ruta no persistente que tenía para llegar a la red 10.10.10.0/24 tras el reinicio.
 
 ## Causa raíz
+
 El mac-mini perdió la ruta no persistente hacia la red interna de proxmox (vmbr1) a causa de un reinicio del sistema.
 
 ## Solución
@@ -237,8 +243,6 @@ cesar@cesars-Mac-mini ~ %
 4. Finalmente, conectamos con VM 102 desde Windows App
 
 ![](https://imgur.com/0wGpcYZ.png)
-
-
 
 ## Prevención y lecciones aprendidas
 
