@@ -3,6 +3,508 @@
 
 ---
 
+## Archivo: 00-comandos-powershell.md
+
+# pipelines
+
+Un pipeline es una cadena de montaje: el símbolo "|" pasa la salida de un comando (objetos) al siguiente.
+
+> **esquema habitual:** obtener → filtrar → ordenar → seleccionar → mostrar, exportar o actuar.
+
+| Cmdlet PowerShell                                                                                               | Para qué sirve                                   |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| **Get-Service** \| **Where-Object** { $_.**Status** **-eq** '_Stopped_' }                            | Filtrar por una condición                        |
+| **Get-Process** \| **Sort-Object** **CPU** **-Descending**                                           | Ordenar por tiempo de CPU acumulado (no % de uso) |
+| **Get-Process** \| **Select-Object** **-First** _5_ **Name**, **Id**                                 | Elegir objetos y propiedades                      |
+| **Get-Service** \| **Measure-Object**                                                                | Contar objetos                                    |
+| **Get-Service** \| **ForEach-Object** { $_.**Name** }                                                | Ejecutar algo por cada objeto                     |
+| **Get-Service** **-Name** _Spooler_ \| **Restart-Service** **-WhatIf**                               | Simular una acción sin ejecutarla                |
+| **Search-ADAccount** **-LockedOut** **-UsersOnly** \| **Select-Object** **Name**, **SamAccountName** | Listar usuarios bloqueados                        |
+| **Get-ADUser** **-Filter** 'Enabled -eq $false' \| **Select-Object** **Name**, **SamAccountName**    | Listar usuarios deshabilitados                    |
+| **Get-Service** \| **Export-Csv** **-Path** _ruta_ **-NoTypeInformation**                            | Exportar a CSV                                    |
+| **Select-Object @{Name=**'*columna*'**; Expression={** *cálculo con $_* **}}**  | Columna calculada |
+| **[math]::Round(** *valor*, *decimales* **)** |   Redondear |
+| **Format-Table** { **-AutoSize** \| **-Wrap** } |   Ajustar columnas o mostrar el texto completo |
+| **Write-Host** *texto* [**-ForegroundColor** *color*] [**-BackgroundColor** *color*] | Mostrar en pantalla (no va al pipeline) |
+| **[pscustomobject]@{** *propiedad* **=** *valor* **}** |  Crear un objeto con columnas propias |
+| *objetos* \| **Export-Csv** *ruta* **-NoTypeInformation -Append** |  Añadir filas a un CSV existente |
+| **Import-Csv** *ruta* |   Leer un CSV como objetos |
+| **@( comando ).Count**	|	Contar resultados aunque haya solo uno |
+| **Where-Object { -not $_.atributo }** | Filtra por atributo vacío
+| *comando* ... **-ErrorAction [Stop\|Continue\|SilentlyContinue]** | Convierte los errores no terminantes en terminantes (puedes capturarlos con **try/catch**);muestra el error y sigue; sigue sin mostrar nada |
+| **Write-Warning** *texto* | Mostrar un aviso sin detener el script |
+
+- **Filtra a la izquierda:** si el primer comando permite filtrar (**-Name**, **-Filter**), úsalo antes que **Where-Object**; suele ser más eficiente.
+- **Format-Table y Format-List van al final:** devuelven objetos de formato, así que no los pongas antes de **Export-Csv**.
+- **No todo encadena:** el segundo comando debe aceptar la entrada, por valor (tipo de objeto) o por nombre de propiedad. Compruébalo con **Get-Help** _cmdlet_ **-Full**.
+- **Antes de modificar:** ejecuta primero sin la acción para ver qué objetos salen y después usa **-WhatIf**, si el cmdlet lo admite.
+
+# scripting básico
+
+Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
+
+## Variables y datos
+
+
+| Cmdlet PowerShell                                             | Para qué sirve                                                                   |
+| -------------------------------------------------- | --------------------------------------------------------------------------------- |
+| **$**_nombre_ **=** _valor_                        | Guardar un valor o el resultado de un comando                                     |
+| **$**_lista_ **= @(** _valor1_**,** _valor2_ **)** | Crear un array (lista)                                                            |
+| **$**_nombre_ **= Read-Host** '_mensaje_'          | Pedir un dato al usuario                                                          |
+| **Write-Output** "Hola $_nombre_"                  | Enviar texto a la salida; las comillas dobles expanden variables y las simples no |
+
+## Operadores
+
+
+| Cmdlet PowerShell                                   | Para qué sirve                                 |
+| ---------------------------------------- | ----------------------------------------------- |
+| **-eq** \| **-ne**                       | Igual\| distinto                                |
+| **-gt** \| **-ge** \| **-lt** \| **-le** | Mayor\| mayor o igual \| menor \| menor o igual |
+| **-like**                                | Comparar con comodines como *                   |
+| **-match**                               | Comparar con expresiones regulares              |
+| **-and** \| **-or** \| **-not**          | Y\| o \| negación                              |
+| **-in**          |  Busca en una colección (Ej: `-in 2,3,4`)                              |
+
+> En texto, estas comparaciones no distinguen mayúsculas de minúsculas.
+
+## Condiciones y bucles
+
+
+| Cmdlet PowerShell                                                                                                             | Para qué sirve                                         |
+| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| **if (** _condición_ **) {** _acción_ **} elseif (** _condición_ **) {** _acción_ **} else {** _acción_ **}** | Decidir según condiciones                              |
+| **switch (** _valor_ **) {** _caso_ **{** _acción_ **} default {** _acción_ **} }**                              | Elegir entre varios casos                               |
+| **foreach (** _\$elemento_ **in**  _$lista_ **) {** _acción_ **}**                                                | Recorrer una lista                                      |
+| **for (** _inicio_**;** _condición_**;** _incremento_ **) {** _acción_ **}**                                     | Repetir usando un contador                              |
+| **while (** _condición_ **) {** _acción_ **}**                                                                   | Repetir mientras se cumpla; comprueba antes             |
+| **do {** _acción_ **} while (** _condición_ **)**                                                                | Ejecutar al menos una vez y repetir mientras se cumpla  |
+| **do {** _acción_ **} until (** _condición_ **)**                                                                | Ejecutar al menos una vez y repetir hasta que se cumpla |
+
+> **foreach** es una instrucción del lenguaje; **ForEach-Object** procesa objetos dentro de un pipeline.
+
+## Errores y ejecución
+
+
+| Cmdlet PowerShell                                                             | Para qué sirve                                                                                                     |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **try {** _acción_ **} catch { $_.Exception.Message }**             | Capturar errores de terminación; en cmdlets, añade**-ErrorAction Stop** para convertir sus errores no terminantes |
+| **#** _comentario_                                                  | Documentar el código                                                                                               |
+| **Get-ExecutionPolicy** **-List**                                   | Ver la política de ejecución por ámbito                                                                          |
+| **Set-ExecutionPolicy** **RemoteSigned** **-Scope** **CurrentUser** | Permitir scripts locales para tu usuario; a los descargados marcados les exige firma. Una GPO puede prevalecer      |
+
+> La política de ejecución no es una barrera de seguridad.
+
+## Funciones
+
+
+| Cmdlet PowerShell                                                                               | Para qué sirve                                                                                                                                                                          |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **function** _Verbo-Sustantivo_ **{** _código_ **}**                                    | Crear una función con nombre estándar de PowerShell                                                                                                                                    |
+| **param (** [**\[**_tipo_**\]**] **$**_Nombre_ [**=** _valor_] **)**                     | Definir las entradas, con tipo y valor por defecto opcionales                                                                                                                            |
+| **\[**_tipo_**\[\]\]$**_Nombre_                                                          | El parámetro admite una lista de valores                                                                                                                                                |
+| **\[Parameter(Mandatory=$true)\]**                                                       | Obligar a pasar el parámetro (lo pide si falta)                                                                                                                                         |
+| **\[Parameter(ValueFromPipeline=$true)\]**                                               | Recibir objetos encadenados con\|                                                                                                                                                        |
+| **\[Parameter(Mandatory=$true, ValueFromPipeline=$true)\]**                              | Exigir el parámetro y permitir recibirlo por pipeline                                                                                                                                   |
+| **\[Parameter(ValueFromPipelineByPropertyName=$true)\]**                                 | Tomar del objeto del pipeline la propiedad que se llame como el parámetro                                                                                                               |
+| **{** _código_ **}**                                                                    | Sin**begin**/**process**/**end**, se ejecuta una vez por llamada; con pipeline process se repite por cada elemento que llega mientras begin y end corren una sola vez (antes y después) |
+| [**begin {** _preparar_ **}**] **process {** _procesar_ **}** [**end {** _cerrar_ **}**] | Para pipeline:**process** se repite por cada elemento; **begin** y **end** se ejecutan una vez, antes y después                                                                         |
+| [**return**] _valor_                                                                     | Enviar a la salida (sale todo lo no capturado).**return** solo hace falta para salir antes del final                                                                                     |
+| _Verbo-Sustantivo_ **-**_Nombre_ _valor_                                                 | Ejecutar pasando parámetros por nombre; más claro y permite cambiar el orden                                                                                                           |
+| _Verbo-Sustantivo_ _valor1_ [_valor2_]                                                   | Ejecutar pasando parámetros por posición, en el orden de**param** y sin comas                                                                                                          |
+
+> Las líneas **\[Parameter()\]** van dentro de **param ( )**, justo antes del parámetro al que afectan.
+
+
+# comandos
+
+## ayuda
+
+
+| Cmdlet PowerShell                                   | Ejecutable / CMD | Para qué sirve                                               |
+| --------------------------------------------------- | ---------------- | ------------------------------------------------------------- |
+| **Get-Command** _patrón_ **[-Syntax]**             | —               | Busca comandos por nombre (por ejemplo,`*ADUser*`)            |
+| **Get-Help** _cmdlet_ [**-Examples**] [**-Online**] | _comando_ **/?** | Muestra la ayuda;**-Examples** muestra ejemplos en PowerShell |
+| **Get-Help** *cmdlet* **-Parameter** *nombre* |  | Ayuda de un solo parámetro |
+| _comando_ \| **Get-Member**                         | —               | Ver el tipo de objeto, sus propiedades y métodos             |
+| **Update-Help** [**-UICulture** *en-US*] |  | Descarga los archivos de ayuda |
+
+## equipo y sistema
+
+
+| Cmdlet PowerShell                                                          | Ejecutable / CMD                                                 | Para qué sirve                                                                                                  |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+|                                                                            | **whoami** [**/groups** \| **/priv** **/all**]                   | Muestra tu usuario; con**/groups**, grupos y nivel obligatorio; con**/priv**, privilegios,**/all** todo de golpe |
+|                                                                            | **hostname**                                                     | Muestra el nombre del equipo                                                                                     |
+| **Get-HotFix** [**-Id** _KB..._]                                         |                                                                  | Lista actualizaciones instaladas                                                                                 |
+| **Restart-Computer** [**-ComputerName** _equipo_] [**-Force**] [**-Wait**] | **shutdown /r /t** _segundos_ [**/f**] [**/m** **\\\\**_equipo_] | Reinicia el equipo local o remoto;**-Wait** solo sirve en remoto                                                 |
+| **Stop-Computer** [**-ComputerName** _equipo_] [**-Force**]                | **shutdown /s /t** _segundos_ [**/f**] [**/m** **\\\\**_equipo_] | Apaga el equipo local o remoto                                                                                   |
+| —                                                                         | **shutdown /a** [**/m** **\\\\**_equipo_]                        | Cancela un reinicio o apagado pendiente durante el retardo                                                       |
+| —                                                                         | **quser** [**/server:**_equipo_]                                 | Lista quién tiene sesión de escritorio en el equipo                                                            |
+| —                                                                         | **logoff** _id_ [**/server:**_equipo_]                           | Cierra una sesión concreta (el_id_ sale de quser)                                                               |
+| **Start-Process** _programa_ **-Verb RunAs**                               | —                                                               | Lanza el programa elevado; UAC pide confirmación a un admin o credenciales a un usuario estándar               |
+| **Start-Process** _programa_ **-Credential** _dominio\usuario_             | **runas /user:**_dominio\usuario_ _programa_                     | Lanza el programa como otro usuario, sin elevarlo                                                                |
+
+## servicios y procesos
+
+| Cmdlet PowerShell                                                                       | Ejecutable / CMD                                                               | Para qué sirve                                                                         |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| **Get-Service** [_nombre_]                                                              | **sc.exe query** [_nombre_]                                                    | Muestra el estado de los servicios                                                      |
+| {**Start-Service** \| **Stop-Service** \| **Restart-Service**} _nombre_                 | {**net start** \| **net stop**} _servicio_                                     | Arranca, detiene o reinicia un servicio;**net** no tiene opción de reinicio            |
+| **Set-Service** _nombre_ **-StartupType** {**Automatic** \| **Manual** \| **Disabled**} | **sc.exe config** _nombre_ **start=** {**auto** \| **demand** \| **disabled**} | Cambia el tipo de inicio de un servicio                                                 |
+| **Get-Process** [_nombre_]                                                              | **tasklist**                                                                   | Muestra los procesos en ejecución                                                      |
+| **Get-Process -IncludeUserName**                                                        | **tasklist /v**                                                                | Muestra los procesos con su propietario; el cmdlet requiere elevación                  |
+| **Stop-Process** {**-Name** _proceso_ \| **-Id** _pid_} [**-Force**]                    | **taskkill** {**/im** _proceso_**.exe** \| **/pid** _pid_} [**/f**]            | Cierra procesos; en**taskkill**, **/f** fuerza la terminación                          |
+| **Get-Process \| Sort-Object WorkingSet64 -Descending \| Select-Object -First** _10_    | **taskmgr**                                                                    | Localiza los procesos que más memoria usan;**taskmgr** abre el Administrador de tareas |
+| **Get-CimInstance Win32_Service -Filter** "State='Running'" \| **Select-Object Name,ProcessId** | | Servicios en ejecución con su PID (Si le añades **Where-Object** { $_.**ProcessId** **-eq** $proceso.**Id** } te da el servicio de ese proceso) |
+| **Get-MpComputerStatus** | | Estado de Defender: protección y últimos análisis |
+| **Get-HotFix** \| **Sort-Object InstalledOn -Descending** | | Últimas actualizaciones instaladas |
+
+
+
+## reparación del sistema
+
+
+| Cmdlet PowerShell                                                            | Ejecutable / CMD                                              | Para qué sirve                                                                                      |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| —                                                                           | **sfc /scannow**                                              | Comprueba y repara archivos del sistema                                                              |
+| **Repair-WindowsImage -Online -RestoreHealth**                               | **DISM /Online /Cleanup-Image /RestoreHealth**                | Repara el almacén que usa**sfc**; después ejecuta **sfc /scannow**                                 |
+| **Repair-Volume -DriveLetter** _letra_ {**-Scan** \| **-OfflineScanAndFix**} | **chkdsk** _unidad_**:** [**/f**]                             | Comprueba (**-Scan** o sin **/f**) o repara el sistema de archivos (**-OfflineScanAndFix** o **/f**) |
+| **Export-WindowsDriver -Online -Destination** _ruta_                         | **DISM /Online /Export-Driver /Destination:**_ruta_           | Exporta los controladores de terceros                                                                |
+| —                                                                           | **pnputil /add-driver** _ruta_\\\\*.inf **/subdirs /install** | Añade e instala los controladores exportados que correspondan al equipo                             |
+
+## diagnóstico y hardware
+
+
+| Cmdlet PowerShell                            | Ejecutable / CMD                                      | Para qué sirve                                                                                                  |
+| -------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| **Get-CimInstance Win32_ComputerSystem**     | —                                                    | Muestra fabricante, modelo y RAM física utilizable (en bytes)                                                   |
+| **Get-CimInstance Win32_BIOS**               | —                                                    | Muestra la versión de BIOS y el número de serie                                                                |
+| **Get-CimInstance Win32_Processor**          | —                                                    | Muestra modelo, núcleos y carga de la CPU                                                                       |
+| **Get-CimInstance Win32_OperatingSystem**    | **systeminfo**                                        | Muestra la RAM total y libre (el cmdlet, en KB)                                                                  |
+| **Get-CimInstance Win32_PhysicalMemory**     | —                                                    | Muestra los módulos de RAM, su capacidad y velocidad                                                            |
+| **Get-CimInstance Win32_Battery**            | —                                                    | Muestra el porcentaje de carga de la batería                                                                    |
+| —                                           | **powercfg /batteryreport** [**/output** _ruta.html_] | Genera un informe para comparar la capacidad de diseño con la de carga completa                                 |
+| **Get-PhysicalDisk**                         | —                                                    | Muestra el disco a nivel de hardware: tipo (SSD/HDD) y estado de salud                                           |
+| **Get-Disk**                                 | **diskpart** → **list disk**                         | Muestra los discos que usa Windows: número y estado; el cmdlet indica además el estilo de partición (GPT/MBR) |
+| **Get-Volume** [**-DriveLetter** _letra_]    | **fsutil volume diskfree** _unidad_**:**              | Muestra el espacio libre de los volúmenes; el cmdlet añade letra, sistema de archivos y estado                 |
+| **Get-PnpDevice -PresentOnly -Status Error** | **pnputil /enum-devices /problem**                    | Lista dispositivos con problemas                                                                                 |
+| **(Get-CimInstance Win32_OperatingSystem).LastBootUpTime** | **systeminfo** | Fecha del último arranque |
+
+## archivos y carpetas
+
+
+| Cmdlet PowerShell                                                                            | Ejecutable / CMD                              | Para qué sirve                                                                             |
+| -------------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **Get-Location**                                                                             | **cd**                                        | Muestra la carpeta actual                                                                   |
+| **Set-Location** _ruta_                                                                      | **cd /d** _ruta_                              | Cambia de carpeta (**/d** permite cambiar también de unidad)                               |
+| **Get-ChildItem** [_ruta_] [**-Force**] [**-Recurse**]                                       | **dir** [_ruta_] [**/a**] [**/s**]            | Lista el contenido, con ocultos o subcarpetas si se indica                                  |
+| **(Get-ChildItem** _ruta_ **-Recurse -File -Force \| Measure-Object Length -Sum).Sum / 1GB** | **dir** _ruta_ **/s /a**                      | Calcula el tamaño de una carpeta                                                           |
+| **New-Item** _ruta_ **-ItemType Directory**                                                  | **mkdir** _ruta_                              | Crea una carpeta                                                                            |
+| **New-Item** _archivo_ **-ItemType File**                                                    | **type nul >>** _archivo_                     | Crea un archivo vacío; si ya existe, ninguno borra su contenido (el cmdlet da error)       |
+| **Set-Content** _archivo_ _"texto"_                                                          | **echo** _texto_ **>** _archivo_              | Escribe el texto y**sobrescribe** el contenido                                              |
+| **Add-Content** _archivo_ _"texto"_                                                          | **echo** _texto_ **>>** _archivo_             | Añade el texto al final                                                                    |
+| **Copy-Item** _origen_ _destino_ [**-Recurse**]                                              | **copy** _origen_ _destino_                   | Copia archivos; para árboles de carpetas en CMD, usa**robocopy** _origen_ _destino_ **/e** |
+| **Move-Item** _origen_ _destino_                                                             | **move** _origen_ _destino_                   | Mueve archivos o carpetas                                                                   |
+| **Rename-Item** _ruta_ _nombre_                                                              | **ren** _ruta_ _nombre_                       | Cambia el nombre                                                                            |
+| **Remove-Item** _ruta_ [**-Recurse**]                                                        | {**del** _archivo_ \| **rmdir /s** _carpeta_} | Borra archivos o carpetas sin pasar por la papelera                                         |
+| **Get-Content** _archivo_ [**-Tail** _n_] [**-Wait**]                                        | **type** _archivo_                            | Muestra un archivo;**-Tail** y **-Wait** permiten seguir sus últimas líneas               |
+| —                                                                                           | **edit** _archivo_                            | Edita texto en la terminal (si está disponible)                                            |
+| **Select-String -Path** _archivo_ **-Pattern** _"texto"_                                     | **findstr /i** _"texto"_ _archivo_            | Busca texto sin distinguir mayúsculas                                                      |
+| **Get-ChildItem** *ruta* **-Recurse -File -Force** [**-ErrorAction SilentlyContinue**] \| **Sort-Object Length -Descending** \| **Select-Object -First** *n* |  | Archivos más grandes, ocultos incluidos y sin errores de acceso |
+
+## optional features
+
+
+| Cmdlet PowerShell                                                          | Ejecutable / CMD                                                   | Para qué sirve                                                                              |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| **Get-WindowsCapability -Online -Name** _patrón_                          | **DISM /Online /Get-Capabilities**                                 | Muestra el estado de las características a petición (p. ej.,`RSAT*`); DISM las lista todas |
+| **Add-WindowsCapability -Online -Name** _característica_                  | **DISM /Online /Add-Capability /CapabilityName:**_característica_ | Instala una característica a petición                                                      |
+| **Get-WindowsOptionalFeature -Online** [**-FeatureName** _nombre_]         | **DISM /Online /Get-Features**                                     | Lista las características opcionales y su estado                                            |
+| **Enable-WindowsOptionalFeature -Online -FeatureName** _nombre_ [**-All**] | **DISM /Online /Enable-Feature /FeatureName:**_nombre_ [**/All**]  | Activa una característica; con**All**, también sus características superiores necesarias  |
+| **Disable-WindowsOptionalFeature -Online -FeatureName** _nombre_           | **DISM /Online /Disable-Feature /FeatureName:**_nombre_            | Desactiva una característica                                                                |
+| —                                                                         | **OptionalFeatures**                                               | Abre la ventana «Activar o desactivar las características de Windows» (cliente)           |
+
+## cuentas y grupos
+
+
+| Cmdlet PowerShell                                                                                  | Ejecutable / CMD                                               | Para qué sirve                                                  |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------- |
+| **Get-LocalUser** [_nombre_]                                                                       | **net user** [_usuario_]                                       | Ver usuarios locales o el detalle de uno                         |
+| **Set-LocalUser -Name** _usuario_ **-Password (Read-Host -AsSecureString)**                        | **net user** _usuario_ **\***                                  | Cambiar la contraseña local sin mostrarla                       |
+| {**Enable-LocalUser** \| **Disable-LocalUser**} **-Name** _usuario_                                | **net user** _usuario_ **/active:**{**yes** \| **no**}         | Habilitar o deshabilitar una cuenta local                        |
+| **Get-LocalGroup** [_grupo_]                                                                       | **net localgroup**                                             | Ver grupos locales                                               |
+| **Get-LocalGroupMember -Group** _grupo_                                                            | **net localgroup** _grupo_                                     | Ver miembros de un grupo local                                   |
+| {**Add-LocalGroupMember** \| **Remove-LocalGroupMember**} **-Group** _grupo_ **-Member** _usuario_ | **net localgroup** _grupo_ _usuario_ {**/add** \| **/delete**} | Añadir o quitar miembros locales (de dominio:_DOMINIO\usuario_) |
+| —                                                                                                 | **net accounts**                                               | Ver la directiva local de contraseñas y bloqueo                 |
+
+## recursos compartidos
+
+
+| Cmdlet PowerShell                                                                                            | Ejecutable / CMD                                                                                                 | Para qué sirve                                                                                 |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| **Get-ChildItem \\\\**servidor**\\**_recurso_                                                                | **dir \\\\servidor**\\\\_recurso_                                                                                | Probar el acceso; el_servidor_ puede ir por nombre o IP (o usa el dominio en rutas como SYSVOL) |
+| **New-SmbMapping -LocalPath** _X:_ **-RemotePath** \\\\**servidor**\\**recurso** [**-Persistent** **$true**] | **net use** _X:_ **\\\\servidor**\\**recurso** **[/user:** *usuario* **]** [**/persistent:**{**yes** \| **no**}] | Mapear una unidad de red                                                                        |
+| **Get-SmbMapping**                                                                                           | **net use**                                                                                                      | Ver las conexiones y unidades mapeadas                                                          |
+| **Remove-SmbMapping -LocalPath** _X:_                                                                        | **net use** _X:_ **/delete**                                                                                     | Desconectar una unidad                                                                          |
+| —                                                                                                           | **net view \\**_servidor_                                                                                        | Ver los recursos visibles de otro equipo                                                        |
+| **Get-SmbShare** [**-Name** _nombre_]                                                                        | **net share** [_nombre_]                                                                                         | Ver los recursos compartidos del equipo; en un DC deben estar SYSVOL y NETLOGON                 |
+| **Get-SmbShareAccess -Name** _recurso_                                                                       | **net share** _recurso_                                                                                          | Ver los permisos del recurso compartido                                                         |
+| **Get-SmbSession**                                                                                           | **net session**                                                                                                  | Ver, elevado y en el servidor, quién está conectado                                           |
+| **Get-SmbOpenFile**                                                                                          | **net file**                                                                                                     | Ver, elevado y en el servidor, los archivos abiertos por SMB                                    |
+
+## permisos ntfs
+
+
+| Cmdlet PowerShell                     | Ejecutable / CMD                                                               | Para qué sirve                                                                                                            |
+| ------------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| **Get-Acl** _ruta_ \| **Format-List** | **icacls** _ruta_                                                              | Ver los permisos (el cmdlet muestra además el propietario)                                                                |
+| —                                    | **icacls** _ruta_ **/grant "**_dominio\usuario:[(OI)(CI)] M\|F\|RX\|R\|W_**"** | Añadir un permiso a una carpeta, heredable por subcarpetas y archivos                                                     |
+| —                                    | **icacls** _ruta_ **/grant:r "**_dominio\usuario:[(OI)(CI)] M\|F\|RX\|R\|W_**" | Sustituir los permisos explícitos concedidos a ese usuario                                                                |
+| —                                    | **icacls** _ruta_ **/remove:g** _usuario_                                      | Quitar sus permisos explícitos de tipo Permitir                                                                           |
+| —                                    | **icacls** _ruta_ **/inheritance:**{**e** \| **d** \| **r**}                   | Herencia:**e** habilita; **d** deshabilita copiando los heredados; **r** los elimina                                       |
+| —                                    | **icacls** _ruta_**/remove**_usuario_                                         | Quita todos los permisos explícitos (Permitir y Denegar) del usuario                                                      |
+| —                                    | **icacls** _ruta_ **/reset** [**/t**]                                          | Reemplazar las ACL por las heredadas;**/t** incluye todo el contenido (se pierden permisos personalizados)                 |
+| —                                    | **takeown /f** _ruta_                                                          | Tomar posesión cuando se ha perdido el acceso; requiere derechos suficientes y no concede por sí solo todos los permisos |
+
+> **Permisos:** `F` control total, `M` modificar, `RX` lectura y ejecución, `R` lectura, `W` escritura; **Herencia:** `(OI)` se aplica a archivos y `(CI)` a subcarpetas; para un archivo, omite ambos. **No propagar: `(NP)`** limita la herencia a los hijos directos; no afecta solo a archivos.
+
+## red
+
+| Cmdlet PowerShell                                   | Ejecutable / CMD                          | Para qué sirve                                                                                                                 |
+| --------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **Get-NetNeighbor**                                 | **arp -a**                                | Ver la caché de vecinos (IP ↔ MAC); el cmdlet incluye también IPv6                                                           |
+| **Remove-NetNeighbor** [**-IPAddress** _ip_]        | **arp -d** [_ip_]                         | Borrar entradas de la caché, elevado; sin IP,**arp -d** borra las de ARP y el cmdlet pide confirmación para las que coincidan |
+| **Get-NetIpConfiguration**                          | **ipconfig /all**                         | Ver IP, máscara, puerta de enlace, DNS, DHCP y MAC                                                                             |
+| —                                                  | **ipconfig** {**/release** \| **/renew**} | Liberar o renovar la IP obtenida por DHCP; por SSH o RDP,**/release** puede cortarte la conexión                               |
+| **Get-NetAdapter**                                  | —                                        | Ver los adaptadores, su estado y velocidad de enlace                                                                            |
+| **Test-Connection** _destino_                       | **ping** [**-4** \| **-6**] _destino_     | Probar respuesta por ICMP; que no responda no demuestra que esté apagado                                                       |
+| **Test-NetConnection** _destino_ **-TraceRoute**    | **tracert** _destino_                     | Ver los saltos hasta el destino                                                                                                 |
+| **Test-NetConnection** _destino_ **-Port** _puerto_ | —                                        | Comprobar la conexión a un puerto TCP                                                                                          |
+| **Test-NetConnection** *destino* **-CommonTCPPort** { **SMB** \| **RDP** \| **HTTP** \| **WINRM** } |  | Probar un puerto habitual por nombre |
+| **Get-NetTCPConnection**                            | **netstat -ano**                          | Ver conexiones y puertos con su PID (**netstat** incluye también UDP)                                                          |
+| **Get-NetRoute**                                    | **route print**                           | Ver la tabla de rutas; útil, por ejemplo, para revisar las que añade una VPN                                                  |
+| **Test-Connection** *destino* **-Count** *n* **-Quiet** |  | Ping que devuelve solo True o False |
+
+## dns
+
+
+| Cmdlet PowerShell                                                                                                    | Ejecutable / CMD                                                                        | Para qué sirve                                                                                             |
+| -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Clear-DnsClientCache**                                                                                             | **ipconfig /flushdns**                                                                  | Vaciar la caché DNS                                                                                        |
+| **Get-DnsClientCache**                                                                                               | **ipconfig /displaydns**                                                                | Ver la caché DNS                                                                                           |
+| **Register-DnsClient**                                                                                               | **ipconfig /registerdns**                                                               | Volver a registrar el equipo en DNS (elevado)                                                               |
+| **Resolve-DnsName** _nombre_ [**-Server** _servidor_dns_] [**-Type** _tipo_] [**-DnsOnly**] [**-NoHostsFile**]       | **nslookup** [**-type=**_tipo_] _nombre_ [_servidor_dns_]                               | Resolver un nombre;**-DnsOnly** evita LLMNR y NetBIOS; **nslookup** consulta directamente a un servidor DNS |
+| **Resolve-DnsName \_ldap.\_tcp.dc.\_msdcs.**_dominio_ **-Type SRV**                                                  | **nslookup -type=SRV \_ldap.\_tcp.dc.\_msdcs.**_dominio_                                | Ver los DC que anuncian LDAP en DNS                                                                         |
+| **Get-DnsClientServerAddress**                                                                                       | **ipconfig /all**                                                                       | Ver los servidores DNS configurados                                                                         |
+| **Set-DnsClientServerAddress -InterfaceAlias** _"interfaz"_ {**-ServerAddresses** _ip_ \| **-ResetServerAddresses**} | **netsh interface ipv4 set dnsservers name=**_"interfaz"_ {**static** _ip_ \| **dhcp**} | Fijar un DNS o volver al automático (elevado)                                                              |
+
+## fecha y hora
+
+
+| Cmdlet PowerShell               | Ejecutable / CMD                                                                                                                                                        | Para qué sirve                                                                                                 |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| **Get-Date**                    | {**date /t** \| **time /t**}                                                                                                                                            | Ver la fecha y hora                                                                                             |
+| —                              | **w32tm /query /status**                                                                                                                                                | Ver la fuente y el estado de sincronización                                                                    |
+| —                              | **w32tm /query /peers**                                                                                                                                                 | Ver el estado de los servidores configurados                                                                    |
+| —                              | **w32tm /stripchart /computer:**_servidor_ **/samples:**_5_ **/dataonly**                                                                                               | Medir el desfase con otro servidor (en Kerberos, el margen predeterminado es de 5 minutos)                      |
+| —                              | **w32tm /resync** [**/nowait**] [**/rediscover**]                                                                                                                       | Forzar la sincronización (elevado);**/rediscover** vuelve a detectar fuentes                                   |
+| —                              | **w32tm /config /manualpeerlist:"0.es.pool.ntp.org,0x8 1.es.pool.ntp.org,0x8 2.es.pool.ntp.org,0x8 3.es.pool.ntp.org,0x8" /syncfromflags:manual /reliable:yes /update** | **PDC Emulator:** sincronizar con servidores externos en modo cliente (**0x8**) y anunciarse como fuente fiable |
+| **Get-TimeZone**                | **tzutil /g**                                                                                                                                                           | Ver la zona horaria actual                                                                                      |
+| **Get-TimeZone -ListAvailable** | **tzutil /l**                                                                                                                                                           | Listar las zonas horarias y sus ID                                                                              |
+| **Set-TimeZone -Id** _"id"_     | **tzutil /s** _"id"_                                                                                                                                                    | Cambiar la zona horaria                                                                                         |
+| **[DateTime]::FromFileTime(** *valor* **)**    |    | Castear a fecha un valor de tipo FileTime |
+| **(Get-Date).AddDays(** *n* **)** |	| Calcular una fecha (en negativo calcula hacia atrás) | 
+| **((Get-Date)** - *fecha* **).TotalHours** | | Horas transcurridas desde una fecha (también TotalDays, minutes, seconds) | 
+
+## visor de eventos
+
+
+| Cmdlet PowerShell                                                                                                               | Ejecutable / CMD                                                                       | Para qué sirve                                             |
+| ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| —                                                                                                                              | **eventvwr.msc**                                                                       | Abrir el Visor de eventos                                   |
+| **Get-WinEvent -ListLog** _patrón_                                                                                             | **wevtutil el**                                                                        | Listar registros; el cmdlet permite buscar (p. ej.,`*SMB*`) |
+| **Get-WinEvent -LogName** _"registro"_ [**-MaxEvents** _n_]                                                                     | **wevtutil qe** _"registro"_ [**/c:**_n_] **/rd:true /f:text**                         | Ver eventos, del más reciente al más antiguo              |
+| ****Get-WinEvent -FilterHashtable @{LogName=**_"registro"_**; Id=**_id1,id2_**}**                                               | **wevtutil qe** _"registro"_ **/q:"[System[(EventID=** *id* **)]]" /rd:true /f:text**  | Filtrar por ID (el ejemplo clásico, por uno)               |
+| **Get-WinEvent -FilterHashtable @{LogName=**_"registro"_**; Id=** *id* **; StartTime=(Get-Date).AddMinutes(-** *minutos* **)}** | —                                                                                     | Filtrar por ID y tiempo                                     |
+| **Get-WinEvent -FilterHashtable @{LogName=**_"registro"_**; Level=** *nivel* **}**                                              | **wevtutil qe** _"registro"_ **/q:"[System[(Level=** *nivel* **)]]" /rd:true /f:text** | Filtrar por nivel: 1 crítico, 2 error, 3 advertencia       |
+| **Get-WinEvent** ... **\| Where-Object Message -like "***_texto_***"**                                                          | —                                                                                     | Filtrar por texto del mensaje (p. ej., una IP)              |
+| **Get-WinEvent** ... **\| Format-List ***                                                                                       | —                                                                                     | Ver todos los campos                                        |
+| **Get-WinEvent** ... **-ComputerName** _equipo_                                                                                 | **wevtutil qe** ... **/r:**_equipo_                                                    | Consultar otro equipo (requiere permisos y acceso remoto)   |
+
+> Ejemplos de _registro_: `Security`, `System`, `Microsoft-Windows-SMBServer/Security` y `DFS Replication`.
+
+## auditorías
+
+| Cmdlet PowerShell | Ejecutable / CMD                                                                                                                                                             | Para qué sirve                                                                        |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| —                | **auditpol /get /category:***                                                                                                                                                | Ver toda la directiva de auditoría                                                    |
+| —                | **auditpol /get** {**/category:**_"categoría"_ \| **/subcategory:**_"subcategoría"_}                                                                                       | Ver una categoría o subcategoría                                                     |
+| —                | **auditpol /list /subcategory:***                                                                                                                                            | Listar categorías y subcategorías                                                    |
+| —                | **auditpol /set** {**/category:**_"categoría"_ \| **/subcategory:**_"subcategoría"_} [**/success:**{**enable** \| **disable**}] [**/failure:**{**enable** \| **disable**}] | Activar o desactivar la auditoría de éxitos o fallos; indica al menos una de las dos |
+
+## soporte remoto
+
+
+| Cmdlet PowerShell                                                             | Ejecutable / CMD                | Para qué sirve                                                                                                                                    |
+| ----------------------------------------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| —                                                                            | **mstsc /v:**_equipo_           | Conectar por Escritorio remoto                                                                                                                     |
+| —                                                                            | **msra /offerra** [_equipo_]    | Ofrecer Asistencia remota para ver o controlar la sesión del usuario, con su consentimiento (requiere configuración previa, normalmente por GPO) |
+| —                                                                            | **ssh** _usuario_**@**_equipo_  | Abrir una consola remota por SSH                                                                                                                   |
+| **Test-WSMan** _equipo_                                                       | **winrm id -r:**_equipo_        | Comprobar que responde WinRM                                                                                                                       |
+| **Enter-PSSession -ComputerName** _equipo_                                    | **winrs -r:**_equipo_ **cmd**   | Abrir una consola remota por WinRM (OJO: usar el nombre del equipo)                                                                                                                |
+| **Exit-PSSession**                                                            | **exit**                        | Salir de la sesión remota                                                                                                                         |
+| **Invoke-Command -ComputerName** _equipo_ **-ScriptBlock {** _comandos_ **}** | **winrs -r:**_equipo_ _comando_ | Ejecutar un comando en remoto; el cmdlet admite varios equipos (usar nombre de equipo, no la ip) separados por comas                                                                 |
+
+## firewall
+
+
+| Cmdlet PowerShell                                                                                                                                                                                                 | Ejecutable / CMD                                                                                                                                                                                         | Para qué sirve                                                                    |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| —                                                                                                                                                                                                                | **wf.msc**                                                                                                                                                                                               | Abrir la consola del firewall                                                      |
+| **Get-NetConnectionProfile**                                                                                                                                                                                      | —                                                                                                                                                                                                       | Ver el perfil de cada conexión activa                                             |
+| **Set-NetConnectionProfile -InterfaceAlias** _"interfaz"_ **-NetworkCategory** {**Private** \| **Public**}                                                                                                        | —                                                                                                                                                                                                       | Cambiar el perfil de una red que no sea de dominio                                 |
+| **Get-NetFirewallProfile -PolicyStore ActiveStore \| Format-Table Name, Enabled, AllowLocalFirewallRules**                                                                                                        | **netsh advfirewall show allprofiles**                                                                                                                                                                   | Ver el estado de los perfiles; el cmdlet muestra además si admiten reglas locales |
+| **Set-NetFirewallProfile -Profile** _perfil_ **-Enabled** {**True** \| **False**}                                                                                                                                 | **netsh advfirewall set** {**domainprofile** \| **privateprofile** \| **publicprofile**} **state** {**on** \| **off**}                                                                                   | Activar o desactivar el firewall en un perfil                                      |
+| **Get-NetFirewallRule -PolicyStore ActiveStore -DisplayGroup** _"grupo"_                                                                                                                                          | —                                                                                                                                                                                                       | Ver las reglas de un grupo                                                         |
+| **Get-NetFirewallRule -PolicyStore ActiveStore -Enabled True -Direction** {**Inbound** \| **Outbound**} **-Action** {**Allow** \| **Block**}                                                                      | —                                                                                                                                                                                                       | Filtrar reglas habilitadas por sentido y acción                                   |
+| **Get-NetFirewallRule -PolicyStore ActiveStore -DisplayName** _"nombre"_                                                                                                                                          | **netsh advfirewall firewall show rule name=**_"nombre"_                                                                                                                                                 | Ver una regla; con**ActiveStore**, **EnforcementStatus** y origen                  |
+| **Set-NetFirewallRule -DisplayName** _"nombre"_ [**-Enabled** {**True** \| **False**}] [**-Profile** _perfil_] [**-Action** {**Allow** \| **Block**}] [**-RemoteAddress** _ip_]                                   | **netsh advfirewall firewall set rule name=**_"nombre"_ **new** [**enable=**{**yes** \| **no**}] [**profile=**_perfil_] [**action=**{**allow** \| **block**}] [**remoteip=**_ip_]                        | Modificar una regla existente (indica al menos un cambio)                          |
+| {**Enable-NetFirewallRule** \| **Disable-NetFirewallRule**} **-DisplayName** _"nombre"_                                                                                                                           | **netsh advfirewall firewall set rule name=**_"nombre"_ **new enable=**{**yes** \| **no**}                                                                                                               | Habilitar o deshabilitar una regla                                                 |
+| **Get-NetFirewallRule -PolicyStore** {**PersistentStore** \| **RSOP**}                                                                                                                                            | —                                                                                                                                                                                                       | Ver reglas del almacén local o las que llegan por GPO                             |
+| **New-NetFirewallRule -DisplayName** _"nombre"_ **-Direction** {**Inbound** \| **Outbound**} **-Protocol** {**TCP** \| **UDP**} {**-LocalPort** \| **-RemotePort**} _puerto_ **-Action** {**Allow** \| **Block**} | **netsh advfirewall firewall add rule name=**_"nombre"_ **dir=**{**in** \| **out**} **protocol=**{**TCP** \| **UDP**} {**localport** \| **remoteport**}**=**_puerto_ **action=**{**allow** \| **block**} | Crear una regla; para un servicio entrante se usa el puerto local                  |
+| {**Enable-NetFirewallRule** \| **Disable-NetFirewallRule**} **-DisplayGroup** _"grupo"_                                                                                                                           | **netsh advfirewall firewall set rule group=**_"grupo"_ **new enable=**{**yes** \| **no**}                                                                                                               | Habilitar o deshabilitar un grupo de reglas                                        |
+| **Remove-NetFirewallRule -DisplayName** _"nombre"_                                                                                                                                                                | **netsh advfirewall firewall delete rule name=**_"nombre"_                                                                                                                                               | Borrar las reglas con ese nombre (compruébalas antes; puede haber varias)         |
+
+## bitlocker
+
+
+| Cmdlet PowerShell                                                                                                    | Ejecutable / CMD                                                             | Para qué sirve                                                                                            |
+| -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **Get-Tpm**                                                                                                          | **tpmtool getdeviceinformation**                                             | Ver si hay TPM y su estado;**tpmtool** muestra además versión y fabricante                               |
+| **Get-BitLockerVolume** [**-MountPoint** _unidad_]                                                                   | **manage-bde -status** [_unidad_]                                            | Ver cifrado, protección y protectores                                                                     |
+| **(Get-BitLockerVolume** _unidad_**).KeyProtector**                                                                  | **manage-bde -protectors -get** _unidad_                                     | Ver protectores, ID y clave de recuperación                                                               |
+| **Enable-BitLocker -MountPoint** _unidad_ {**-TpmProtector** \| **-RecoveryPasswordProtector**} [**-UsedSpaceOnly**] | **manage-bde -on** _unidad_ [**-RecoveryPassword**] [**-UsedSpaceOnly**]     | Activar BitLocker; el protector TPM es para la unidad del sistema                                          |
+| **Disable-BitLocker -MountPoint** _unidad_                                                                           | **manage-bde -off** _unidad_                                                 | Desactivarlo y**descifrar** la unidad                                                                      |
+| **Add-BitLockerKeyProtector -MountPoint** _unidad_ {**-TpmProtector** \| **-RecoveryPasswordProtector**}             | **manage-bde -protectors -add** _unidad_ {**-tpm** \| **-RecoveryPassword**} | Añadir un protector                                                                                       |
+| **Remove-BitLockerKeyProtector -MountPoint** _unidad_ **-KeyProtectorId "{_**ID**_}"**                               | **manage-bde -protectors -delete** _unidad_ **-id "{_**ID**_}"**             | Borrar un protector concreto                                                                               |
+| **Backup-BitLockerKeyProtector -MountPoint** _unidad_ **-KeyProtectorId "{_**ID**_}"**                               | **manage-bde -protectors -adbackup** _unidad_ **-id "{_**ID**_}"**           | Guardar en AD el protector de contraseña de recuperación (AD debe estar preparado)                       |
+| **Suspend-BitLocker -MountPoint** _unidad_ [**-RebootCount** _n_]                                                    | **manage-bde -protectors -disable** _unidad_ [**-RebootCount** _n_]          | Suspender la protección sin descifrar; en la unidad del sistema,**0** la deja suspendida hasta reanudarla |
+| **Resume-BitLocker -MountPoint** _unidad_                                                                            | **manage-bde -protectors -enable** _unidad_                                  | Reanudar la protección                                                                                    |
+| **Unlock-BitLocker -MountPoint** _unidad_ **-RecoveryPassword** _clave_                                              | **manage-bde -unlock** _unidad_ **-RecoveryPassword** _clave_                | Desbloquear con la clave de recuperación                                                                  |
+| **Enable-BitLockerAutoUnlock -MountPoint** _unidad_                                                                  | **manage-bde -autounlock -enable** _unidad_                                  | Activar el desbloqueo automático de una unidad de datos                                                   |
+| —                                                                                                                   | **manage-bde -forcerecovery** _unidad_                                       | **Con precaución:** elimina los protectores TPM y fuerza la recuperación en el siguiente arranque        |
+
+# windows server
+
+
+| **Cmdlet PowerShell**                                                                    | **Ejecutable / CMD** | **Para qué sirve**                                                        |
+| ---------------------------------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------------- |
+| **Set-LapsADPasswordExpirationTime -Identity** _equipo_ **-ExpirationTime (Get-Date)** | —                   | Marca la contraseña LAPS como caducada al momento en AD                   |
+| **klist get** _spn_                                                                     | —                   | Pide un ticket para un servicio concreto (p. ej.,`cifs/`_dc1.dominio.lab_) |
+| **repadmin /replicate** _destino_ _origen__DC=dominio,DC=lab_                          | —                   | Fuerza la replicación de una partición entre dos DC                      |
+
+## active directory
+
+
+| Cmdlet PowerShell                                                                                                                                            | Ejecutable / CMD                                                      | Para qué sirve                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **Get-ADComputer -Identity** _equipo_ [**-Properties** _propiedades_]                                                                                     | —                                                                    | Consulta en qué OU está el equipo, si está habilitado o su última conexión  |
+| **Get-ADUser -Identity** _usuario_ [**-Properties** [_propiedades_ \| * ]                                                                              | **net user** _usuario_ **/domain**                                    | Ver un usuario de AD;**LastLogonDate** es aproximado                             |
+| **Get-ADUser -Filter "Name -like '***texto****'"**      |                                                                                              —                                                                    | Buscar usuarios AD por nombre                                                    |
+| **Get-ADUser -Filter** { *LastLogonDate* **-lt** *$fecha* } |  | Filtrar en AD con un bloque de script, sin problemas de comillas ni fechas |
+| **Search-ADAccount** {**-LockedOut** \| **-AccountDisabled** \| **-PasswordExpired** \| **-AccountInactive** [**-TimeSpan** _90.00:00:00_]} [**-UsersOnly**] | —                                                                    | Buscar cuentas bloqueadas, deshabilitadas, caducadas por contraseña o inactivas |
+| **Unlock-ADAccount -Identity** _usuario_                                                                                                                     | —                                                                    | Desbloquear una cuenta AD                                                        |
+| **Set-ADAccountPassword -Identity** _usuario_ **-Reset -NewPassword (Read-Host -AsSecureString)**                                                            | **net user** _usuario_ *** /domain**                                  | Restablecer la contraseña sin mostrarla                                         |
+| **Set-ADUser -Identity** _usuario_ **-ChangePasswordAtLogon $true**                                                                                          | —                                                                    | Obligar a cambiarla en el próximo inicio de sesión                             |
+| {**Enable-ADAccount** \| **Disable-ADAccount**} **-Identity** _usuario_                                                                                      | **net user** _usuario_ **/active:**{**yes** \| **no**} **/domain**    | Habilitar o deshabilitar una cuenta AD                                           |
+| **Get-ADGroup -Filter ***                                                                                                                                    | **net group /domain**                                                 | Listar grupos AD                                                                 |
+| **Get-ADPrincipalGroupMembership -Identity** _usuario_                                                                                                       | **net user** _usuario_ **/domain**                                    | Ver los grupos directos de un usuario                                            |
+| **Get-ADGroupMember -Identity** _grupo_ [**-Recursive**]                                                                                                     | **net group** _grupo_ **/domain**                                     | Ver miembros;**-Recursive** recorre grupos anidados                              |
+| {**Add-ADGroupMember** \| **Remove-ADGroupMember**} **-Identity** _grupo_ **-Members** _usuario_                                                             | **net group** _grupo_ _usuario_ {**/add** \| **/delete**} **/domain** | Añadir o quitar miembros AD                                                     |
+| **Get-ADDefaultDomainPasswordPolicy**                                                                                                                        | **net accounts /domain**                                              | Ver la directiva predeterminada del dominio                                      |
+| **Get-ADUserResultantPasswordPolicy -Identity** _usuario_                                                                                                    | —                                                                    | Ver la FGPP resultante; si no devuelve nada, se aplica la directiva del dominio  |
+| **Get-ADUser -Identity** *usuario* **-Properties msDS-UserPasswordExpiryTimeComputed** | — | Computa cuándo caduca la contraseña de un usuario | 
+| **Get-ADUser -Filter** *filtro* [**-SearchBase** *ruta*] [**-SearchScope** { **Base** \| **OneLevel** \| **Subtree** }] | — | Busca usuarios limitando el alcance de la búsqueda (objeto \| hijos \| todo lo que cuelga). También se pueden emplear números (0,1,2) |
+| **New-ADUser -SamAccountName** *usuario* **-Path** *"OU=Usuarios,OU=NOVEMBER,DC=november,DC=lab"* **-AccountPassword** (**Read-Host -AsSecureString**) **-Enabled** **$true**  | - | Crea un usuario con los parámetros mínimos necesarios |
+| **Move-ADObject -Identity** *DN_o_GUID* **-TargetPath** *DN_de_la_OU* || Mover un objeto de AD a otra OU |
+| **Get-ADObject -Identity** *DN_o_GUID* | Leer cualquier objeto de AD; no acepta SamAccountName |
+| **Set-ADObject -Identity** *DN_o_GUID* **-Replace @{** *atributo* **=** *valor* **}** | Cambiar atributos genéricos de cualquier objeto |
+| **Get-ADOrganizationalUnit -Filter** "Name -like '\*bajas\*'" | Comprobar que una OU existe antes de mover |
+
+> Una cuenta de AD con accountExpires en 9223372036854775807 significa que nunca expira
+
+## Dominio y relación de confianza
+
+
+| Comando                                                           | Para qué sirve                                                                                           |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| **nltest /dsgetdc:**_dominio_ [**/force**]                        | Localiza un DC del dominio como lo haría Netlogon;**/force** ignora la caché y obliga a buscar de nuevo |
+| **Test-ComputerSecureChannel**                                    | Verifica la relación de confianza equipo ↔ DC                                                           |
+| **Test-ComputerSecureChannel -Repair -Credential** _DOMINIO\user_ | Repara la relación de confianza                                                                          |
+| **nltest /dsregdns**                                              | En el DC, vuelve a registrar sus SRV en el DNS                                                            |
+| **Restart-Service netlogon**                                      | En el DC, vuelve a registrar sus SRV en el DNS (alternativa a nltest /dsregdns)                           |
+
+## Kerberos
+
+
+| Comando             | Para qué sirve                                                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **klist**           | Lista los tickets de la sesión actual                                                                                   |
+| **klist tgt**       | Muestra solo el TGT, con más detalle                                                                                    |
+| **klist get** _spn_ | Pide un ticket para un servicio concreto, para comprobar si Kerberos funciona contra él (p. ej._cifs/dc1.november.lab_) |
+| **klist purge**     | Borra los tickets de la sesión y obliga a pedir otros nuevos, por ejemplo tras añadir al usuario a un grupo            |
+| **klist sessions**  | Lista las sesiones de inicio abiertas en el equipo, con su LogonId                                                       |
+
+## GPO
+
+
+| Comando                                                                                       | Para qué sirve                                                                                                                                |
+| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **gpupdate** [**/force**] [**/target:**{**computer** \| **user**}] [**/boot** \| **/logoff**] | Aplica las GPO ya; /force las vuelve a aplicar todas, /target solo equipo o usuario, /boot y /logoff reinician o cierran sesión si hace falta |
+| **gpresult /r** [**/scope** {**computer** \| **user**}]                                       | Resumen de las GPO aplicadas y filtradas                                                                                                       |
+| **gpresult** [**/user** _DOMINIO\usuario_] **/h** _informe.html_ [**/f**]                     | Informe completo en HTML; /user elige el usuario y /f sobrescribe el archivo                                                                   |
+| **gpresult /v**                                                                               | Detalle verbose en la consola (ajustes que ganaron)                                                                                            |
+| **gpresult /z**                                                                               | Detalle super-verbose en la consola (ajustes que ganaron y los que perdieron)                                                                  |
+
+## LAPS
+
+
+| Comando                                                                                       | Para qué sirve                                                                                        |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| **Update-LapsADSchema** [**-Confirm:$false**]                                                 | Añade los atributos de LAPS al esquema de AD. Requiere Schema Admins                                  |
+| **Set-LapsADComputerSelfPermission -Identity** _DN-OU_                                        | Deja que los equipos de la OU escriban su contraseña en AD                                            |
+| **Set-LapsADReadPasswordPermission -Identity** _DN-OU_ **-AllowedPrincipals** _DOMINIO\grupo_ | Da a un grupo permiso para leer el atributo de la contraseña                                          |
+| **Get-LapsADPassword -Identity** _equipo_ [**-AsPlainText**]                                  | Muestra la contraseña de LAPS de un equipo                                                            |
+| **Invoke-LapsPolicyProcessing**                                                               | Fuerza ahora la revisión de LAPS: aplica la directiva y rota la contraseña**solo** si ha caducado    |
+| **Reset-LapsPassword**                                                                        | Rota la contraseña al momento, haya caducado o no. Se ejecuta en el cliente, como administrador local |
+| **Set-LapsADPasswordExpirationTime -Identity** _equipo_                                       | Marca la contraseña como caducada en AD, igual que_Expire now_                                        |
+
+## Salud del DC
+
+| Comando                                                           | Para qué sirve                                                        |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| **dcdiag /v**                                                     | Diagnóstico completo del DC, con detalle                              |
+| **dcdiag /q**                                                     | Diagnóstico del DC mostrando solo errores                             |
+| **dcdiag /test:**{**dns** \| **replications** \| **sysvolcheck**} | Diagnosticar una parte concreta del DC (**dns** = prueba DNS completa) |
+
+## Replicación de AD
+
+| Comando                                                         | Para qué sirve                                       |
+| --------------------------------------------------------------- | ----------------------------------------------------- |
+| **netdom query fsmo**                                           | Ver qué DC tiene cada rol FSMO                       |
+| **Get-ADDomain**                                                | Ver los roles de dominio (PDC, RID, Infraestructura)  |
+| **repadmin /replsummary**                                       | Resumen de la replicación: deltas y fallos           |
+| **repadmin /showrepl** [_DC_] [**/errorsonly**]                 | Estado de la replicación de entrada por partición   |
+| **repadmin /queue**                                             | Ver las replicaciones pendientes                      |
+| **repadmin /syncall** [**/AdeP**]                               | Forzar la replicación con todos los socios           |
+| **repadmin /replicate** _destino_ _origen_ _DC=november,DC=lab_ | Forzar la replicación de una partición entre dos DC |
+| **repadmin /showobjmeta** _DC_ "_DN-del-objeto_"                | Ver qué DC hizo cada cambio en un objeto y cuándo   |
+| **repadmin /kcc**                                               | Recalcular la topología de replicación              |
+| **Get-ADReplicationPartnerMetadata -Target** _DC2_              | Ver los socios y la última replicación (PowerShell) |
+| **Get-ADReplicationFailure -Target** _DC2_                      | Ver los fallos de replicación (PowerShell)           |
+
+---
+
 ## Archivo: 01-instalacion-proxmox.md
 
 # instalación de proxmox
@@ -37,6 +539,62 @@
 - Ahora, desde ssh en el pc de gestión ejecutas `sudo apt update && sudo apto full-upgrade -y`
 
 > IMPORTANTE: Proxmox crea dos almacenamientos al instalarse, sobre el mismo disco: **local**: una carpeta normal (`/var/lib/vz`) del sistema de ficheros del host donde se guardan los ISOs, plantillas de contenedores, backups y snippets de cloud-init. Y **local-lvm**: un pool **LVM-thin**. Guarda **discos de VMs y contenedores**.
+
+# comandos proxmox
+
+## nodo
+
+|Comando|Qué hace|
+|---|---|
+|**pveversion -v**|Versión de Proxmox y paquetes|
+|**pvesh get /nodes**|Lista nodos y estado: RAM, CPU, online|
+|**apt update && apt full-upgrade -y**|Actualizar el sistema (nunca apt upgrade a secas)|
+|**systemctl status pveproxy**|Estado de la interfaz web|
+|**systemctl status pvedaemon**|Estado del daemon|
+|**systemctl restart pveproxy**|Reiniciar la web (puerto 8006) si no carga|
+|**journalctl -xe**|Logs recientes del sistema|
+|**pvereport**|Informe completo del nodo (diagnóstico)|
+|**pvesm status**|Almacenamientos y espacio libre|
+|**pvesm list local**|Contenido de un almacenamiento|
+
+## máquinas virtuales
+
+|Comando|Qué hace|
+|---|---|
+|**qm list**|Lista VMs con estado|
+|**qm status** _vmid_|Estado de una VM|
+|**qm config** _vmid_|Ver configuración (CPU, RAM, discos, red)|
+|**cat** _/etc/pve/qemu-server/vmid.conf_|Archivo de configuración de la VM|
+|**qm start** _vmid_|Arrancar|
+|**qm shutdown** _vmid_|Apagado ordenado (ACPI)|
+|**qm stop** _vmid_|Apagado forzado (como quitar corriente)|
+|**qm reboot** _vmid_|Reiniciar|
+|**qm set** _vmid_ **--name** _nombre_|Cambiar nombre|
+|**qm set** _vmid_ **--memory** _MB_|Cambiar RAM (MB)|
+|**qm set** _vmid_ **--cores** _n_|Cambiar núcleos|
+|**qm set** _vmid_ **--onboot 1**|Arranque automático con el nodo|
+|**qm clone** _vmid_ _nuevo_id_ **--name** _nombre_|Clonar VM|
+|**qm template** _vmid_|Convertir en plantilla|
+|**qm destroy** _vmid_ **--purge**|Borrar VM y sus discos|
+|**qm unlock** _vmid_|Quitar bloqueo (tras backup/snapshot fallido)|
+|**qm terminal** _vmid_|Consola serie (si está configurada)|
+
+## snapshots
+
+|Comando|Qué hace|
+|---|---|
+|**qm snapshot** _vmid_ _snapshot_name_|Crear snapshot|
+|**qm listsnapshot** _vmid_|Listar snapshots|
+|**qm rollback** _vmid_ _snapshot_name_|Volver a un snapshot|
+|**qm delsnapshot** _vmid_ _snapshot_name_|Borrar snapshot|
+
+## backups y restauración
+
+|Comando|Qué hace|
+|---|---|
+|**vzdump** _vmid_ **--storage local --mode snapshot --compress zstd**|Backup en caliente|
+|**vzdump --all --storage local**|Backup de todo|
+|**qmrestore** _archivo.vma.zst_ _vmid_|Restaurar VM|
 
 
 ---
@@ -1805,974 +2363,6 @@ Para este caso, configuraremos el bloqueo por inactividad, un mensaje de bienven
 
 ![](https://imgur.com/CniXG4b.png)
 
-
-
----
-
-## Archivo: README.md
-
-# windows-182
-
-Chuleta de configuración de windows server
-
-
----
-
-## Archivo: comandos/macos.md
-
-# macOS
-
-## Sistema
-
-|Comando|Qué hace|
-|---|---|
-|**sw_vers**|Versión de macOS|
-|**sudo shutdown** {**-r** \| **-h**} **now**|Reinicia (**-r**) o apaga (**-h**) el sistema|
-|**top -o** {**cpu** \| **mem**}|Procesos ordenados por CPU o memoria (**q** para salir)|
-|**diskutil list**|Discos y particiones|
-|**man** _comando_|Manual del comando (**/** _texto_ busca, **q** sale)|
-
-## Conectividad
-
-|Comando|Qué hace|
-|---|---|
-|**ifconfig** _interfaz_|Muestra detalles de una interfaz en concreto|
-|**ping** [**-c** _n_] _ip_|Prueba conectividad IP (ICMP)|
-|**traceroute** _ip_|Saltos hasta el destino|
-|**arp -a**|Tabla ARP|
-|**nc -vz** _ip_ _puerto_|Comprueba si un puerto TCP remoto está abierto|
-|**lsof -iTCP -sTCP:LISTEN -n -P**|Puertos que están escuchando en el propio Mac|
-|**curl -I** _url_|Pide solo las cabeceras HTTP (para probar un servicio web)|
-|**ssh** _usuario_@_ip_|Conexión SSH (por ejemplo, al Proxmox)|
-
-## DNS
-
-|Comando|Qué hace|
-|---|---|
-|{**nslookup** \| **dig**} _nombre_|Resuelve un nombre; **dig** da más detalle|
-|**networksetup -getdnsservers** _"servicio"_|Muestra los DNS configurados en el servicio|
-|**sudo networksetup -setdnsservers** _"servicio"_ {_ip_dns_ ... \| **empty**}|Cambia los DNS; **empty** vuelve a los de DHCP|
-|**sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder**|Vacía la caché DNS|
-
-## Rutas
-
-|Comando|Qué hace|
-|---|---|
-|**netstat -rn** [**\| grep** _texto_]|Tabla de rutas activa, opcionalmente filtrada|
-|**route -n get** _ip_destino_|Indica qué ruta, gateway e interfaz usaría para llegar a ese destino|
-|**sudo route -n add -net** _red/prefijo_ _gateway_|Añade una ruta **temporal** (se pierde al reiniciar)|
-|**sudo route -n delete -net** _red/prefijo_|Borra una ruta temporal|
-|**networksetup -getadditionalroutes** _"servicio"_|Muestra las rutas **persistentes** guardadas para ese servicio|
-|**sudo networksetup -setadditionalroutes** _"servicio"_ [_red_ _máscara_ _gateway_] ...|Define rutas persistentes. **Sustituye** las existentes; sin argumentos, las borra todas|
-
----
-
-## Archivo: comandos/powershell.md
-
-# pipelines
-
-Un pipeline es una cadena de montaje: el símbolo "|" pasa la salida de un comando (objetos) al siguiente.
-
-> **esquema habitual:** obtener → filtrar → ordenar → seleccionar → mostrar, exportar o actuar.
-
-| Cmdlet PowerShell                                                                                               | Para qué sirve                                   |
-| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| **Get-Service** \| **Where-Object** { $_.**Status** **-eq** '_Stopped_' }                            | Filtrar por una condición                        |
-| **Get-Process** \| **Sort-Object** **CPU** **-Descending**                                           | Ordenar por tiempo de CPU acumulado (no % de uso) |
-| **Get-Process** \| **Select-Object** **-First** _5_ **Name**, **Id**                                 | Elegir objetos y propiedades                      |
-| **Get-Service** \| **Measure-Object**                                                                | Contar objetos                                    |
-| **Get-Service** \| **ForEach-Object** { $_.**Name** }                                                | Ejecutar algo por cada objeto                     |
-| **Get-Service** **-Name** _Spooler_ \| **Restart-Service** **-WhatIf**                               | Simular una acción sin ejecutarla                |
-| **Search-ADAccount** **-LockedOut** **-UsersOnly** \| **Select-Object** **Name**, **SamAccountName** | Listar usuarios bloqueados                        |
-| **Get-ADUser** **-Filter** 'Enabled -eq $false' \| **Select-Object** **Name**, **SamAccountName**    | Listar usuarios deshabilitados                    |
-| **Get-Service** \| **Export-Csv** **-Path** _ruta_ **-NoTypeInformation**                            | Exportar a CSV                                    |
-| **Select-Object @{Name=**'*columna*'**; Expression={** *cálculo con $_* **}}**  | Columna calculada |
-| **[math]::Round(** *valor*, *decimales* **)** |   Redondear |
-| **Format-Table** { **-AutoSize** \| **-Wrap** } |   Ajustar columnas o mostrar el texto completo |
-| **Write-Host** *texto* [**-ForegroundColor** *color*] [**-BackgroundColor** *color*] | Mostrar en pantalla (no va al pipeline) |
-| **[pscustomobject]@{** *propiedad* **=** *valor* **}** |  Crear un objeto con columnas propias |
-| *objetos* \| **Export-Csv** *ruta* **-NoTypeInformation -Append** |  Añadir filas a un CSV existente |
-| **Import-Csv** *ruta* |   Leer un CSV como objetos |
-| **@( comando ).Count**	|	Contar resultados aunque haya solo uno |
-| **Where-Object { -not $_.atributo }** | Filtra por atributo vacío
-| *comando* ... **-ErrorAction [Stop\|Continue\|SilentlyContinue]** | Convierte los errores no terminantes en terminantes (puedes capturarlos con **try/catch**);muestra el error y sigue; sigue sin mostrar nada |
-| **Write-Warning** *texto* | Mostrar un aviso sin detener el script |
-
-- **Filtra a la izquierda:** si el primer comando permite filtrar (**-Name**, **-Filter**), úsalo antes que **Where-Object**; suele ser más eficiente.
-- **Format-Table y Format-List van al final:** devuelven objetos de formato, así que no los pongas antes de **Export-Csv**.
-- **No todo encadena:** el segundo comando debe aceptar la entrada, por valor (tipo de objeto) o por nombre de propiedad. Compruébalo con **Get-Help** _cmdlet_ **-Full**.
-- **Antes de modificar:** ejecuta primero sin la acción para ver qué objetos salen y después usa **-WhatIf**, si el cmdlet lo admite.
-
-# scripting básico
-
-Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
-
-## Variables y datos
-
-
-| Cmdlet PowerShell                                             | Para qué sirve                                                                   |
-| -------------------------------------------------- | --------------------------------------------------------------------------------- |
-| **$**_nombre_ **=** _valor_                        | Guardar un valor o el resultado de un comando                                     |
-| **$**_lista_ **= @(** _valor1_**,** _valor2_ **)** | Crear un array (lista)                                                            |
-| **$**_nombre_ **= Read-Host** '_mensaje_'          | Pedir un dato al usuario                                                          |
-| **Write-Output** "Hola $_nombre_"                  | Enviar texto a la salida; las comillas dobles expanden variables y las simples no |
-
-## Operadores
-
-
-| Cmdlet PowerShell                                   | Para qué sirve                                 |
-| ---------------------------------------- | ----------------------------------------------- |
-| **-eq** \| **-ne**                       | Igual\| distinto                                |
-| **-gt** \| **-ge** \| **-lt** \| **-le** | Mayor\| mayor o igual \| menor \| menor o igual |
-| **-like**                                | Comparar con comodines como *                   |
-| **-match**                               | Comparar con expresiones regulares              |
-| **-and** \| **-or** \| **-not**          | Y\| o \| negación                              |
-| **-in**          |  Busca en una colección (Ej: `-in 2,3,4`)                              |
-
-> En texto, estas comparaciones no distinguen mayúsculas de minúsculas.
-
-## Condiciones y bucles
-
-
-| Cmdlet PowerShell                                                                                                             | Para qué sirve                                         |
-| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
-| **if (** _condición_ **) {** _acción_ **} elseif (** _condición_ **) {** _acción_ **} else {** _acción_ **}** | Decidir según condiciones                              |
-| **switch (** _valor_ **) {** _caso_ **{** _acción_ **} default {** _acción_ **} }**                              | Elegir entre varios casos                               |
-| **foreach (** _\$elemento_ **in**  _$lista_ **) {** _acción_ **}**                                                | Recorrer una lista                                      |
-| **for (** _inicio_**;** _condición_**;** _incremento_ **) {** _acción_ **}**                                     | Repetir usando un contador                              |
-| **while (** _condición_ **) {** _acción_ **}**                                                                   | Repetir mientras se cumpla; comprueba antes             |
-| **do {** _acción_ **} while (** _condición_ **)**                                                                | Ejecutar al menos una vez y repetir mientras se cumpla  |
-| **do {** _acción_ **} until (** _condición_ **)**                                                                | Ejecutar al menos una vez y repetir hasta que se cumpla |
-
-> **foreach** es una instrucción del lenguaje; **ForEach-Object** procesa objetos dentro de un pipeline.
-
-## Errores y ejecución
-
-
-| Cmdlet PowerShell                                                             | Para qué sirve                                                                                                     |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **try {** _acción_ **} catch { $_.Exception.Message }**             | Capturar errores de terminación; en cmdlets, añade**-ErrorAction Stop** para convertir sus errores no terminantes |
-| **#** _comentario_                                                  | Documentar el código                                                                                               |
-| **Get-ExecutionPolicy** **-List**                                   | Ver la política de ejecución por ámbito                                                                          |
-| **Set-ExecutionPolicy** **RemoteSigned** **-Scope** **CurrentUser** | Permitir scripts locales para tu usuario; a los descargados marcados les exige firma. Una GPO puede prevalecer      |
-
-> La política de ejecución no es una barrera de seguridad.
-
-## Funciones
-
-
-| Cmdlet PowerShell                                                                               | Para qué sirve                                                                                                                                                                          |
-| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **function** _Verbo-Sustantivo_ **{** _código_ **}**                                    | Crear una función con nombre estándar de PowerShell                                                                                                                                    |
-| **param (** [**\[**_tipo_**\]**] **$**_Nombre_ [**=** _valor_] **)**                     | Definir las entradas, con tipo y valor por defecto opcionales                                                                                                                            |
-| **\[**_tipo_**\[\]\]$**_Nombre_                                                          | El parámetro admite una lista de valores                                                                                                                                                |
-| **\[Parameter(Mandatory=$true)\]**                                                       | Obligar a pasar el parámetro (lo pide si falta)                                                                                                                                         |
-| **\[Parameter(ValueFromPipeline=$true)\]**                                               | Recibir objetos encadenados con\|                                                                                                                                                        |
-| **\[Parameter(Mandatory=$true, ValueFromPipeline=$true)\]**                              | Exigir el parámetro y permitir recibirlo por pipeline                                                                                                                                   |
-| **\[Parameter(ValueFromPipelineByPropertyName=$true)\]**                                 | Tomar del objeto del pipeline la propiedad que se llame como el parámetro                                                                                                               |
-| **{** _código_ **}**                                                                    | Sin**begin**/**process**/**end**, se ejecuta una vez por llamada; con pipeline process se repite por cada elemento que llega mientras begin y end corren una sola vez (antes y después) |
-| [**begin {** _preparar_ **}**] **process {** _procesar_ **}** [**end {** _cerrar_ **}**] | Para pipeline:**process** se repite por cada elemento; **begin** y **end** se ejecutan una vez, antes y después                                                                         |
-| [**return**] _valor_                                                                     | Enviar a la salida (sale todo lo no capturado).**return** solo hace falta para salir antes del final                                                                                     |
-| _Verbo-Sustantivo_ **-**_Nombre_ _valor_                                                 | Ejecutar pasando parámetros por nombre; más claro y permite cambiar el orden                                                                                                           |
-| _Verbo-Sustantivo_ _valor1_ [_valor2_]                                                   | Ejecutar pasando parámetros por posición, en el orden de**param** y sin comas                                                                                                          |
-
-> Las líneas **\[Parameter()\]** van dentro de **param ( )**, justo antes del parámetro al que afectan.
-
-
-# comandos
-
-## ayuda
-
-
-| Cmdlet PowerShell                                   | Ejecutable / CMD | Para qué sirve                                               |
-| --------------------------------------------------- | ---------------- | ------------------------------------------------------------- |
-| **Get-Command** _patrón_ **[-Syntax]**             | —               | Busca comandos por nombre (por ejemplo,`*ADUser*`)            |
-| **Get-Help** _cmdlet_ [**-Examples**] [**-Online**] | _comando_ **/?** | Muestra la ayuda;**-Examples** muestra ejemplos en PowerShell |
-| **Get-Help** *cmdlet* **-Parameter** *nombre* |  | Ayuda de un solo parámetro |
-| _comando_ \| **Get-Member**                         | —               | Ver el tipo de objeto, sus propiedades y métodos             |
-| **Update-Help** [**-UICulture** *en-US*] |  | Descarga los archivos de ayuda |
-
-## equipo y sistema
-
-
-| Cmdlet PowerShell                                                          | Ejecutable / CMD                                                 | Para qué sirve                                                                                                  |
-| -------------------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-|                                                                            | **whoami** [**/groups** \| **/priv** **/all**]                   | Muestra tu usuario; con**/groups**, grupos y nivel obligatorio; con**/priv**, privilegios,**/all** todo de golpe |
-|                                                                            | **hostname**                                                     | Muestra el nombre del equipo                                                                                     |
-| **Get-HotFix** [**-Id** _KB..._]                                         |                                                                  | Lista actualizaciones instaladas                                                                                 |
-| **Restart-Computer** [**-ComputerName** _equipo_] [**-Force**] [**-Wait**] | **shutdown /r /t** _segundos_ [**/f**] [**/m** **\\\\**_equipo_] | Reinicia el equipo local o remoto;**-Wait** solo sirve en remoto                                                 |
-| **Stop-Computer** [**-ComputerName** _equipo_] [**-Force**]                | **shutdown /s /t** _segundos_ [**/f**] [**/m** **\\\\**_equipo_] | Apaga el equipo local o remoto                                                                                   |
-| —                                                                         | **shutdown /a** [**/m** **\\\\**_equipo_]                        | Cancela un reinicio o apagado pendiente durante el retardo                                                       |
-| —                                                                         | **quser** [**/server:**_equipo_]                                 | Lista quién tiene sesión de escritorio en el equipo                                                            |
-| —                                                                         | **logoff** _id_ [**/server:**_equipo_]                           | Cierra una sesión concreta (el_id_ sale de quser)                                                               |
-| **Start-Process** _programa_ **-Verb RunAs**                               | —                                                               | Lanza el programa elevado; UAC pide confirmación a un admin o credenciales a un usuario estándar               |
-| **Start-Process** _programa_ **-Credential** _dominio\usuario_             | **runas /user:**_dominio\usuario_ _programa_                     | Lanza el programa como otro usuario, sin elevarlo                                                                |
-
-## servicios y procesos
-
-| Cmdlet PowerShell                                                                       | Ejecutable / CMD                                                               | Para qué sirve                                                                         |
-| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| **Get-Service** [_nombre_]                                                              | **sc.exe query** [_nombre_]                                                    | Muestra el estado de los servicios                                                      |
-| {**Start-Service** \| **Stop-Service** \| **Restart-Service**} _nombre_                 | {**net start** \| **net stop**} _servicio_                                     | Arranca, detiene o reinicia un servicio;**net** no tiene opción de reinicio            |
-| **Set-Service** _nombre_ **-StartupType** {**Automatic** \| **Manual** \| **Disabled**} | **sc.exe config** _nombre_ **start=** {**auto** \| **demand** \| **disabled**} | Cambia el tipo de inicio de un servicio                                                 |
-| **Get-Process** [_nombre_]                                                              | **tasklist**                                                                   | Muestra los procesos en ejecución                                                      |
-| **Get-Process -IncludeUserName**                                                        | **tasklist /v**                                                                | Muestra los procesos con su propietario; el cmdlet requiere elevación                  |
-| **Stop-Process** {**-Name** _proceso_ \| **-Id** _pid_} [**-Force**]                    | **taskkill** {**/im** _proceso_**.exe** \| **/pid** _pid_} [**/f**]            | Cierra procesos; en**taskkill**, **/f** fuerza la terminación                          |
-| **Get-Process \| Sort-Object WorkingSet64 -Descending \| Select-Object -First** _10_    | **taskmgr**                                                                    | Localiza los procesos que más memoria usan;**taskmgr** abre el Administrador de tareas |
-| **Get-CimInstance Win32_Service -Filter** "State='Running'" \| **Select-Object Name,ProcessId** | | Servicios en ejecución con su PID (Si le añades **Where-Object** { $_.**ProcessId** **-eq** $proceso.**Id** } te da el servicio de ese proceso) |
-| **Get-MpComputerStatus** | | Estado de Defender: protección y últimos análisis |
-| **Get-HotFix** \| **Sort-Object InstalledOn -Descending** | | Últimas actualizaciones instaladas |
-
-
-
-## reparación del sistema
-
-
-| Cmdlet PowerShell                                                            | Ejecutable / CMD                                              | Para qué sirve                                                                                      |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| —                                                                           | **sfc /scannow**                                              | Comprueba y repara archivos del sistema                                                              |
-| **Repair-WindowsImage -Online -RestoreHealth**                               | **DISM /Online /Cleanup-Image /RestoreHealth**                | Repara el almacén que usa**sfc**; después ejecuta **sfc /scannow**                                 |
-| **Repair-Volume -DriveLetter** _letra_ {**-Scan** \| **-OfflineScanAndFix**} | **chkdsk** _unidad_**:** [**/f**]                             | Comprueba (**-Scan** o sin **/f**) o repara el sistema de archivos (**-OfflineScanAndFix** o **/f**) |
-| **Export-WindowsDriver -Online -Destination** _ruta_                         | **DISM /Online /Export-Driver /Destination:**_ruta_           | Exporta los controladores de terceros                                                                |
-| —                                                                           | **pnputil /add-driver** _ruta_\\\\*.inf **/subdirs /install** | Añade e instala los controladores exportados que correspondan al equipo                             |
-
-## diagnóstico y hardware
-
-
-| Cmdlet PowerShell                            | Ejecutable / CMD                                      | Para qué sirve                                                                                                  |
-| -------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| **Get-CimInstance Win32_ComputerSystem**     | —                                                    | Muestra fabricante, modelo y RAM física utilizable (en bytes)                                                   |
-| **Get-CimInstance Win32_BIOS**               | —                                                    | Muestra la versión de BIOS y el número de serie                                                                |
-| **Get-CimInstance Win32_Processor**          | —                                                    | Muestra modelo, núcleos y carga de la CPU                                                                       |
-| **Get-CimInstance Win32_OperatingSystem**    | **systeminfo**                                        | Muestra la RAM total y libre (el cmdlet, en KB)                                                                  |
-| **Get-CimInstance Win32_PhysicalMemory**     | —                                                    | Muestra los módulos de RAM, su capacidad y velocidad                                                            |
-| **Get-CimInstance Win32_Battery**            | —                                                    | Muestra el porcentaje de carga de la batería                                                                    |
-| —                                           | **powercfg /batteryreport** [**/output** _ruta.html_] | Genera un informe para comparar la capacidad de diseño con la de carga completa                                 |
-| **Get-PhysicalDisk**                         | —                                                    | Muestra el disco a nivel de hardware: tipo (SSD/HDD) y estado de salud                                           |
-| **Get-Disk**                                 | **diskpart** → **list disk**                         | Muestra los discos que usa Windows: número y estado; el cmdlet indica además el estilo de partición (GPT/MBR) |
-| **Get-Volume** [**-DriveLetter** _letra_]    | **fsutil volume diskfree** _unidad_**:**              | Muestra el espacio libre de los volúmenes; el cmdlet añade letra, sistema de archivos y estado                 |
-| **Get-PnpDevice -PresentOnly -Status Error** | **pnputil /enum-devices /problem**                    | Lista dispositivos con problemas                                                                                 |
-| **(Get-CimInstance Win32_OperatingSystem).LastBootUpTime** | **systeminfo** | Fecha del último arranque |
-
-## archivos y carpetas
-
-
-| Cmdlet PowerShell                                                                            | Ejecutable / CMD                              | Para qué sirve                                                                             |
-| -------------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| **Get-Location**                                                                             | **cd**                                        | Muestra la carpeta actual                                                                   |
-| **Set-Location** _ruta_                                                                      | **cd /d** _ruta_                              | Cambia de carpeta (**/d** permite cambiar también de unidad)                               |
-| **Get-ChildItem** [_ruta_] [**-Force**] [**-Recurse**]                                       | **dir** [_ruta_] [**/a**] [**/s**]            | Lista el contenido, con ocultos o subcarpetas si se indica                                  |
-| **(Get-ChildItem** _ruta_ **-Recurse -File -Force \| Measure-Object Length -Sum).Sum / 1GB** | **dir** _ruta_ **/s /a**                      | Calcula el tamaño de una carpeta                                                           |
-| **New-Item** _ruta_ **-ItemType Directory**                                                  | **mkdir** _ruta_                              | Crea una carpeta                                                                            |
-| **New-Item** _archivo_ **-ItemType File**                                                    | **type nul >>** _archivo_                     | Crea un archivo vacío; si ya existe, ninguno borra su contenido (el cmdlet da error)       |
-| **Set-Content** _archivo_ _"texto"_                                                          | **echo** _texto_ **>** _archivo_              | Escribe el texto y**sobrescribe** el contenido                                              |
-| **Add-Content** _archivo_ _"texto"_                                                          | **echo** _texto_ **>>** _archivo_             | Añade el texto al final                                                                    |
-| **Copy-Item** _origen_ _destino_ [**-Recurse**]                                              | **copy** _origen_ _destino_                   | Copia archivos; para árboles de carpetas en CMD, usa**robocopy** _origen_ _destino_ **/e** |
-| **Move-Item** _origen_ _destino_                                                             | **move** _origen_ _destino_                   | Mueve archivos o carpetas                                                                   |
-| **Rename-Item** _ruta_ _nombre_                                                              | **ren** _ruta_ _nombre_                       | Cambia el nombre                                                                            |
-| **Remove-Item** _ruta_ [**-Recurse**]                                                        | {**del** _archivo_ \| **rmdir /s** _carpeta_} | Borra archivos o carpetas sin pasar por la papelera                                         |
-| **Get-Content** _archivo_ [**-Tail** _n_] [**-Wait**]                                        | **type** _archivo_                            | Muestra un archivo;**-Tail** y **-Wait** permiten seguir sus últimas líneas               |
-| —                                                                                           | **edit** _archivo_                            | Edita texto en la terminal (si está disponible)                                            |
-| **Select-String -Path** _archivo_ **-Pattern** _"texto"_                                     | **findstr /i** _"texto"_ _archivo_            | Busca texto sin distinguir mayúsculas                                                      |
-| **Get-ChildItem** *ruta* **-Recurse -File -Force** [**-ErrorAction SilentlyContinue**] \| **Sort-Object Length -Descending** \| **Select-Object -First** *n* |  | Archivos más grandes, ocultos incluidos y sin errores de acceso |
-
-## optional features
-
-
-| Cmdlet PowerShell                                                          | Ejecutable / CMD                                                   | Para qué sirve                                                                              |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| **Get-WindowsCapability -Online -Name** _patrón_                          | **DISM /Online /Get-Capabilities**                                 | Muestra el estado de las características a petición (p. ej.,`RSAT*`); DISM las lista todas |
-| **Add-WindowsCapability -Online -Name** _característica_                  | **DISM /Online /Add-Capability /CapabilityName:**_característica_ | Instala una característica a petición                                                      |
-| **Get-WindowsOptionalFeature -Online** [**-FeatureName** _nombre_]         | **DISM /Online /Get-Features**                                     | Lista las características opcionales y su estado                                            |
-| **Enable-WindowsOptionalFeature -Online -FeatureName** _nombre_ [**-All**] | **DISM /Online /Enable-Feature /FeatureName:**_nombre_ [**/All**]  | Activa una característica; con**All**, también sus características superiores necesarias  |
-| **Disable-WindowsOptionalFeature -Online -FeatureName** _nombre_           | **DISM /Online /Disable-Feature /FeatureName:**_nombre_            | Desactiva una característica                                                                |
-| —                                                                         | **OptionalFeatures**                                               | Abre la ventana «Activar o desactivar las características de Windows» (cliente)           |
-
-## cuentas y grupos
-
-
-| Cmdlet PowerShell                                                                                  | Ejecutable / CMD                                               | Para qué sirve                                                  |
-| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------- |
-| **Get-LocalUser** [_nombre_]                                                                       | **net user** [_usuario_]                                       | Ver usuarios locales o el detalle de uno                         |
-| **Set-LocalUser -Name** _usuario_ **-Password (Read-Host -AsSecureString)**                        | **net user** _usuario_ **\***                                  | Cambiar la contraseña local sin mostrarla                       |
-| {**Enable-LocalUser** \| **Disable-LocalUser**} **-Name** _usuario_                                | **net user** _usuario_ **/active:**{**yes** \| **no**}         | Habilitar o deshabilitar una cuenta local                        |
-| **Get-LocalGroup** [_grupo_]                                                                       | **net localgroup**                                             | Ver grupos locales                                               |
-| **Get-LocalGroupMember -Group** _grupo_                                                            | **net localgroup** _grupo_                                     | Ver miembros de un grupo local                                   |
-| {**Add-LocalGroupMember** \| **Remove-LocalGroupMember**} **-Group** _grupo_ **-Member** _usuario_ | **net localgroup** _grupo_ _usuario_ {**/add** \| **/delete**} | Añadir o quitar miembros locales (de dominio:_DOMINIO\usuario_) |
-| —                                                                                                 | **net accounts**                                               | Ver la directiva local de contraseñas y bloqueo                 |
-
-## recursos compartidos
-
-
-| Cmdlet PowerShell                                                                                            | Ejecutable / CMD                                                                                                 | Para qué sirve                                                                                 |
-| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| **Get-ChildItem \\\\**servidor**\\**_recurso_                                                                | **dir \\\\servidor**\\\\_recurso_                                                                                | Probar el acceso; el_servidor_ puede ir por nombre o IP (o usa el dominio en rutas como SYSVOL) |
-| **New-SmbMapping -LocalPath** _X:_ **-RemotePath** \\\\**servidor**\\**recurso** [**-Persistent** **$true**] | **net use** _X:_ **\\\\servidor**\\**recurso** **[/user:** *usuario* **]** [**/persistent:**{**yes** \| **no**}] | Mapear una unidad de red                                                                        |
-| **Get-SmbMapping**                                                                                           | **net use**                                                                                                      | Ver las conexiones y unidades mapeadas                                                          |
-| **Remove-SmbMapping -LocalPath** _X:_                                                                        | **net use** _X:_ **/delete**                                                                                     | Desconectar una unidad                                                                          |
-| —                                                                                                           | **net view \\**_servidor_                                                                                        | Ver los recursos visibles de otro equipo                                                        |
-| **Get-SmbShare** [**-Name** _nombre_]                                                                        | **net share** [_nombre_]                                                                                         | Ver los recursos compartidos del equipo; en un DC deben estar SYSVOL y NETLOGON                 |
-| **Get-SmbShareAccess -Name** _recurso_                                                                       | **net share** _recurso_                                                                                          | Ver los permisos del recurso compartido                                                         |
-| **Get-SmbSession**                                                                                           | **net session**                                                                                                  | Ver, elevado y en el servidor, quién está conectado                                           |
-| **Get-SmbOpenFile**                                                                                          | **net file**                                                                                                     | Ver, elevado y en el servidor, los archivos abiertos por SMB                                    |
-
-## permisos ntfs
-
-
-| Cmdlet PowerShell                     | Ejecutable / CMD                                                               | Para qué sirve                                                                                                            |
-| ------------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| **Get-Acl** _ruta_ \| **Format-List** | **icacls** _ruta_                                                              | Ver los permisos (el cmdlet muestra además el propietario)                                                                |
-| —                                    | **icacls** _ruta_ **/grant "**_dominio\usuario:[(OI)(CI)] M\|F\|RX\|R\|W_**"** | Añadir un permiso a una carpeta, heredable por subcarpetas y archivos                                                     |
-| —                                    | **icacls** _ruta_ **/grant:r "**_dominio\usuario:[(OI)(CI)] M\|F\|RX\|R\|W_**" | Sustituir los permisos explícitos concedidos a ese usuario                                                                |
-| —                                    | **icacls** _ruta_ **/remove:g** _usuario_                                      | Quitar sus permisos explícitos de tipo Permitir                                                                           |
-| —                                    | **icacls** _ruta_ **/inheritance:**{**e** \| **d** \| **r**}                   | Herencia:**e** habilita; **d** deshabilita copiando los heredados; **r** los elimina                                       |
-| —                                    | **icacls** _ruta_**/remove**_usuario_                                         | Quita todos los permisos explícitos (Permitir y Denegar) del usuario                                                      |
-| —                                    | **icacls** _ruta_ **/reset** [**/t**]                                          | Reemplazar las ACL por las heredadas;**/t** incluye todo el contenido (se pierden permisos personalizados)                 |
-| —                                    | **takeown /f** _ruta_                                                          | Tomar posesión cuando se ha perdido el acceso; requiere derechos suficientes y no concede por sí solo todos los permisos |
-
-> **Permisos:** `F` control total, `M` modificar, `RX` lectura y ejecución, `R` lectura, `W` escritura; **Herencia:** `(OI)` se aplica a archivos y `(CI)` a subcarpetas; para un archivo, omite ambos. **No propagar: `(NP)`** limita la herencia a los hijos directos; no afecta solo a archivos.
-
-## red
-
-| Cmdlet PowerShell                                   | Ejecutable / CMD                          | Para qué sirve                                                                                                                 |
-| --------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| **Get-NetNeighbor**                                 | **arp -a**                                | Ver la caché de vecinos (IP ↔ MAC); el cmdlet incluye también IPv6                                                           |
-| **Remove-NetNeighbor** [**-IPAddress** _ip_]        | **arp -d** [_ip_]                         | Borrar entradas de la caché, elevado; sin IP,**arp -d** borra las de ARP y el cmdlet pide confirmación para las que coincidan |
-| **Get-NetIpConfiguration**                          | **ipconfig /all**                         | Ver IP, máscara, puerta de enlace, DNS, DHCP y MAC                                                                             |
-| —                                                  | **ipconfig** {**/release** \| **/renew**} | Liberar o renovar la IP obtenida por DHCP; por SSH o RDP,**/release** puede cortarte la conexión                               |
-| **Get-NetAdapter**                                  | —                                        | Ver los adaptadores, su estado y velocidad de enlace                                                                            |
-| **Test-Connection** _destino_                       | **ping** [**-4** \| **-6**] _destino_     | Probar respuesta por ICMP; que no responda no demuestra que esté apagado                                                       |
-| **Test-NetConnection** _destino_ **-TraceRoute**    | **tracert** _destino_                     | Ver los saltos hasta el destino                                                                                                 |
-| **Test-NetConnection** _destino_ **-Port** _puerto_ | —                                        | Comprobar la conexión a un puerto TCP                                                                                          |
-| **Test-NetConnection** *destino* **-CommonTCPPort** { **SMB** \| **RDP** \| **HTTP** \| **WINRM** } |  | Probar un puerto habitual por nombre |
-| **Get-NetTCPConnection**                            | **netstat -ano**                          | Ver conexiones y puertos con su PID (**netstat** incluye también UDP)                                                          |
-| **Get-NetRoute**                                    | **route print**                           | Ver la tabla de rutas; útil, por ejemplo, para revisar las que añade una VPN                                                  |
-| **Test-Connection** *destino* **-Count** *n* **-Quiet** |  | Ping que devuelve solo True o False |
-
-## dns
-
-
-| Cmdlet PowerShell                                                                                                    | Ejecutable / CMD                                                                        | Para qué sirve                                                                                             |
-| -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **Clear-DnsClientCache**                                                                                             | **ipconfig /flushdns**                                                                  | Vaciar la caché DNS                                                                                        |
-| **Get-DnsClientCache**                                                                                               | **ipconfig /displaydns**                                                                | Ver la caché DNS                                                                                           |
-| **Register-DnsClient**                                                                                               | **ipconfig /registerdns**                                                               | Volver a registrar el equipo en DNS (elevado)                                                               |
-| **Resolve-DnsName** _nombre_ [**-Server** _servidor_dns_] [**-Type** _tipo_] [**-DnsOnly**] [**-NoHostsFile**]       | **nslookup** [**-type=**_tipo_] _nombre_ [_servidor_dns_]                               | Resolver un nombre;**-DnsOnly** evita LLMNR y NetBIOS; **nslookup** consulta directamente a un servidor DNS |
-| **Resolve-DnsName \_ldap.\_tcp.dc.\_msdcs.**_dominio_ **-Type SRV**                                                  | **nslookup -type=SRV \_ldap.\_tcp.dc.\_msdcs.**_dominio_                                | Ver los DC que anuncian LDAP en DNS                                                                         |
-| **Get-DnsClientServerAddress**                                                                                       | **ipconfig /all**                                                                       | Ver los servidores DNS configurados                                                                         |
-| **Set-DnsClientServerAddress -InterfaceAlias** _"interfaz"_ {**-ServerAddresses** _ip_ \| **-ResetServerAddresses**} | **netsh interface ipv4 set dnsservers name=**_"interfaz"_ {**static** _ip_ \| **dhcp**} | Fijar un DNS o volver al automático (elevado)                                                              |
-
-## fecha y hora
-
-
-| Cmdlet PowerShell               | Ejecutable / CMD                                                                                                                                                        | Para qué sirve                                                                                                 |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| **Get-Date**                    | {**date /t** \| **time /t**}                                                                                                                                            | Ver la fecha y hora                                                                                             |
-| —                              | **w32tm /query /status**                                                                                                                                                | Ver la fuente y el estado de sincronización                                                                    |
-| —                              | **w32tm /query /peers**                                                                                                                                                 | Ver el estado de los servidores configurados                                                                    |
-| —                              | **w32tm /stripchart /computer:**_servidor_ **/samples:**_5_ **/dataonly**                                                                                               | Medir el desfase con otro servidor (en Kerberos, el margen predeterminado es de 5 minutos)                      |
-| —                              | **w32tm /resync** [**/nowait**] [**/rediscover**]                                                                                                                       | Forzar la sincronización (elevado);**/rediscover** vuelve a detectar fuentes                                   |
-| —                              | **w32tm /config /manualpeerlist:"0.es.pool.ntp.org,0x8 1.es.pool.ntp.org,0x8 2.es.pool.ntp.org,0x8 3.es.pool.ntp.org,0x8" /syncfromflags:manual /reliable:yes /update** | **PDC Emulator:** sincronizar con servidores externos en modo cliente (**0x8**) y anunciarse como fuente fiable |
-| **Get-TimeZone**                | **tzutil /g**                                                                                                                                                           | Ver la zona horaria actual                                                                                      |
-| **Get-TimeZone -ListAvailable** | **tzutil /l**                                                                                                                                                           | Listar las zonas horarias y sus ID                                                                              |
-| **Set-TimeZone -Id** _"id"_     | **tzutil /s** _"id"_                                                                                                                                                    | Cambiar la zona horaria                                                                                         |
-| **[DateTime]::FromFileTime(** *valor* **)**    |    | Castear a fecha un valor de tipo FileTime |
-| **(Get-Date).AddDays(** *n* **)** |	| Calcular una fecha (en negativo calcula hacia atrás) | 
-| **((Get-Date)** - *fecha* **).TotalHours** | | Horas transcurridas desde una fecha (también TotalDays, minutes, seconds) | 
-
-## visor de eventos
-
-
-| Cmdlet PowerShell                                                                                                               | Ejecutable / CMD                                                                       | Para qué sirve                                             |
-| ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| —                                                                                                                              | **eventvwr.msc**                                                                       | Abrir el Visor de eventos                                   |
-| **Get-WinEvent -ListLog** _patrón_                                                                                             | **wevtutil el**                                                                        | Listar registros; el cmdlet permite buscar (p. ej.,`*SMB*`) |
-| **Get-WinEvent -LogName** _"registro"_ [**-MaxEvents** _n_]                                                                     | **wevtutil qe** _"registro"_ [**/c:**_n_] **/rd:true /f:text**                         | Ver eventos, del más reciente al más antiguo              |
-| ****Get-WinEvent -FilterHashtable @{LogName=**_"registro"_**; Id=**_id1,id2_**}**                                               | **wevtutil qe** _"registro"_ **/q:"[System[(EventID=** *id* **)]]" /rd:true /f:text**  | Filtrar por ID (el ejemplo clásico, por uno)               |
-| **Get-WinEvent -FilterHashtable @{LogName=**_"registro"_**; Id=** *id* **; StartTime=(Get-Date).AddMinutes(-** *minutos* **)}** | —                                                                                     | Filtrar por ID y tiempo                                     |
-| **Get-WinEvent -FilterHashtable @{LogName=**_"registro"_**; Level=** *nivel* **}**                                              | **wevtutil qe** _"registro"_ **/q:"[System[(Level=** *nivel* **)]]" /rd:true /f:text** | Filtrar por nivel: 1 crítico, 2 error, 3 advertencia       |
-| **Get-WinEvent** ... **\| Where-Object Message -like "***_texto_***"**                                                          | —                                                                                     | Filtrar por texto del mensaje (p. ej., una IP)              |
-| **Get-WinEvent** ... **\| Format-List ***                                                                                       | —                                                                                     | Ver todos los campos                                        |
-| **Get-WinEvent** ... **-ComputerName** _equipo_                                                                                 | **wevtutil qe** ... **/r:**_equipo_                                                    | Consultar otro equipo (requiere permisos y acceso remoto)   |
-
-> Ejemplos de _registro_: `Security`, `System`, `Microsoft-Windows-SMBServer/Security` y `DFS Replication`.
-
-## auditorías
-
-| Cmdlet PowerShell | Ejecutable / CMD                                                                                                                                                             | Para qué sirve                                                                        |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| —                | **auditpol /get /category:***                                                                                                                                                | Ver toda la directiva de auditoría                                                    |
-| —                | **auditpol /get** {**/category:**_"categoría"_ \| **/subcategory:**_"subcategoría"_}                                                                                       | Ver una categoría o subcategoría                                                     |
-| —                | **auditpol /list /subcategory:***                                                                                                                                            | Listar categorías y subcategorías                                                    |
-| —                | **auditpol /set** {**/category:**_"categoría"_ \| **/subcategory:**_"subcategoría"_} [**/success:**{**enable** \| **disable**}] [**/failure:**{**enable** \| **disable**}] | Activar o desactivar la auditoría de éxitos o fallos; indica al menos una de las dos |
-
-## soporte remoto
-
-
-| Cmdlet PowerShell                                                             | Ejecutable / CMD                | Para qué sirve                                                                                                                                    |
-| ----------------------------------------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| —                                                                            | **mstsc /v:**_equipo_           | Conectar por Escritorio remoto                                                                                                                     |
-| —                                                                            | **msra /offerra** [_equipo_]    | Ofrecer Asistencia remota para ver o controlar la sesión del usuario, con su consentimiento (requiere configuración previa, normalmente por GPO) |
-| —                                                                            | **ssh** _usuario_**@**_equipo_  | Abrir una consola remota por SSH                                                                                                                   |
-| **Test-WSMan** _equipo_                                                       | **winrm id -r:**_equipo_        | Comprobar que responde WinRM                                                                                                                       |
-| **Enter-PSSession -ComputerName** _equipo_                                    | **winrs -r:**_equipo_ **cmd**   | Abrir una consola remota por WinRM (OJO: usar el nombre del equipo)                                                                                                                |
-| **Exit-PSSession**                                                            | **exit**                        | Salir de la sesión remota                                                                                                                         |
-| **Invoke-Command -ComputerName** _equipo_ **-ScriptBlock {** _comandos_ **}** | **winrs -r:**_equipo_ _comando_ | Ejecutar un comando en remoto; el cmdlet admite varios equipos (usar nombre de equipo, no la ip) separados por comas                                                                 |
-
-## firewall
-
-
-| Cmdlet PowerShell                                                                                                                                                                                                 | Ejecutable / CMD                                                                                                                                                                                         | Para qué sirve                                                                    |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| —                                                                                                                                                                                                                | **wf.msc**                                                                                                                                                                                               | Abrir la consola del firewall                                                      |
-| **Get-NetConnectionProfile**                                                                                                                                                                                      | —                                                                                                                                                                                                       | Ver el perfil de cada conexión activa                                             |
-| **Set-NetConnectionProfile -InterfaceAlias** _"interfaz"_ **-NetworkCategory** {**Private** \| **Public**}                                                                                                        | —                                                                                                                                                                                                       | Cambiar el perfil de una red que no sea de dominio                                 |
-| **Get-NetFirewallProfile -PolicyStore ActiveStore \| Format-Table Name, Enabled, AllowLocalFirewallRules**                                                                                                        | **netsh advfirewall show allprofiles**                                                                                                                                                                   | Ver el estado de los perfiles; el cmdlet muestra además si admiten reglas locales |
-| **Set-NetFirewallProfile -Profile** _perfil_ **-Enabled** {**True** \| **False**}                                                                                                                                 | **netsh advfirewall set** {**domainprofile** \| **privateprofile** \| **publicprofile**} **state** {**on** \| **off**}                                                                                   | Activar o desactivar el firewall en un perfil                                      |
-| **Get-NetFirewallRule -PolicyStore ActiveStore -DisplayGroup** _"grupo"_                                                                                                                                          | —                                                                                                                                                                                                       | Ver las reglas de un grupo                                                         |
-| **Get-NetFirewallRule -PolicyStore ActiveStore -Enabled True -Direction** {**Inbound** \| **Outbound**} **-Action** {**Allow** \| **Block**}                                                                      | —                                                                                                                                                                                                       | Filtrar reglas habilitadas por sentido y acción                                   |
-| **Get-NetFirewallRule -PolicyStore ActiveStore -DisplayName** _"nombre"_                                                                                                                                          | **netsh advfirewall firewall show rule name=**_"nombre"_                                                                                                                                                 | Ver una regla; con**ActiveStore**, **EnforcementStatus** y origen                  |
-| **Set-NetFirewallRule -DisplayName** _"nombre"_ [**-Enabled** {**True** \| **False**}] [**-Profile** _perfil_] [**-Action** {**Allow** \| **Block**}] [**-RemoteAddress** _ip_]                                   | **netsh advfirewall firewall set rule name=**_"nombre"_ **new** [**enable=**{**yes** \| **no**}] [**profile=**_perfil_] [**action=**{**allow** \| **block**}] [**remoteip=**_ip_]                        | Modificar una regla existente (indica al menos un cambio)                          |
-| {**Enable-NetFirewallRule** \| **Disable-NetFirewallRule**} **-DisplayName** _"nombre"_                                                                                                                           | **netsh advfirewall firewall set rule name=**_"nombre"_ **new enable=**{**yes** \| **no**}                                                                                                               | Habilitar o deshabilitar una regla                                                 |
-| **Get-NetFirewallRule -PolicyStore** {**PersistentStore** \| **RSOP**}                                                                                                                                            | —                                                                                                                                                                                                       | Ver reglas del almacén local o las que llegan por GPO                             |
-| **New-NetFirewallRule -DisplayName** _"nombre"_ **-Direction** {**Inbound** \| **Outbound**} **-Protocol** {**TCP** \| **UDP**} {**-LocalPort** \| **-RemotePort**} _puerto_ **-Action** {**Allow** \| **Block**} | **netsh advfirewall firewall add rule name=**_"nombre"_ **dir=**{**in** \| **out**} **protocol=**{**TCP** \| **UDP**} {**localport** \| **remoteport**}**=**_puerto_ **action=**{**allow** \| **block**} | Crear una regla; para un servicio entrante se usa el puerto local                  |
-| {**Enable-NetFirewallRule** \| **Disable-NetFirewallRule**} **-DisplayGroup** _"grupo"_                                                                                                                           | **netsh advfirewall firewall set rule group=**_"grupo"_ **new enable=**{**yes** \| **no**}                                                                                                               | Habilitar o deshabilitar un grupo de reglas                                        |
-| **Remove-NetFirewallRule -DisplayName** _"nombre"_                                                                                                                                                                | **netsh advfirewall firewall delete rule name=**_"nombre"_                                                                                                                                               | Borrar las reglas con ese nombre (compruébalas antes; puede haber varias)         |
-
-## bitlocker
-
-
-| Cmdlet PowerShell                                                                                                    | Ejecutable / CMD                                                             | Para qué sirve                                                                                            |
-| -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| **Get-Tpm**                                                                                                          | **tpmtool getdeviceinformation**                                             | Ver si hay TPM y su estado;**tpmtool** muestra además versión y fabricante                               |
-| **Get-BitLockerVolume** [**-MountPoint** _unidad_]                                                                   | **manage-bde -status** [_unidad_]                                            | Ver cifrado, protección y protectores                                                                     |
-| **(Get-BitLockerVolume** _unidad_**).KeyProtector**                                                                  | **manage-bde -protectors -get** _unidad_                                     | Ver protectores, ID y clave de recuperación                                                               |
-| **Enable-BitLocker -MountPoint** _unidad_ {**-TpmProtector** \| **-RecoveryPasswordProtector**} [**-UsedSpaceOnly**] | **manage-bde -on** _unidad_ [**-RecoveryPassword**] [**-UsedSpaceOnly**]     | Activar BitLocker; el protector TPM es para la unidad del sistema                                          |
-| **Disable-BitLocker -MountPoint** _unidad_                                                                           | **manage-bde -off** _unidad_                                                 | Desactivarlo y**descifrar** la unidad                                                                      |
-| **Add-BitLockerKeyProtector -MountPoint** _unidad_ {**-TpmProtector** \| **-RecoveryPasswordProtector**}             | **manage-bde -protectors -add** _unidad_ {**-tpm** \| **-RecoveryPassword**} | Añadir un protector                                                                                       |
-| **Remove-BitLockerKeyProtector -MountPoint** _unidad_ **-KeyProtectorId "{_**ID**_}"**                               | **manage-bde -protectors -delete** _unidad_ **-id "{_**ID**_}"**             | Borrar un protector concreto                                                                               |
-| **Backup-BitLockerKeyProtector -MountPoint** _unidad_ **-KeyProtectorId "{_**ID**_}"**                               | **manage-bde -protectors -adbackup** _unidad_ **-id "{_**ID**_}"**           | Guardar en AD el protector de contraseña de recuperación (AD debe estar preparado)                       |
-| **Suspend-BitLocker -MountPoint** _unidad_ [**-RebootCount** _n_]                                                    | **manage-bde -protectors -disable** _unidad_ [**-RebootCount** _n_]          | Suspender la protección sin descifrar; en la unidad del sistema,**0** la deja suspendida hasta reanudarla |
-| **Resume-BitLocker -MountPoint** _unidad_                                                                            | **manage-bde -protectors -enable** _unidad_                                  | Reanudar la protección                                                                                    |
-| **Unlock-BitLocker -MountPoint** _unidad_ **-RecoveryPassword** _clave_                                              | **manage-bde -unlock** _unidad_ **-RecoveryPassword** _clave_                | Desbloquear con la clave de recuperación                                                                  |
-| **Enable-BitLockerAutoUnlock -MountPoint** _unidad_                                                                  | **manage-bde -autounlock -enable** _unidad_                                  | Activar el desbloqueo automático de una unidad de datos                                                   |
-| —                                                                                                                   | **manage-bde -forcerecovery** _unidad_                                       | **Con precaución:** elimina los protectores TPM y fuerza la recuperación en el siguiente arranque        |
-
-# windows server
-
-
-| **Cmdlet PowerShell**                                                                    | **Ejecutable / CMD** | **Para qué sirve**                                                        |
-| ---------------------------------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------------- |
-| **Set-LapsADPasswordExpirationTime -Identity** _equipo_ **-ExpirationTime (Get-Date)** | —                   | Marca la contraseña LAPS como caducada al momento en AD                   |
-| **klist get** _spn_                                                                     | —                   | Pide un ticket para un servicio concreto (p. ej.,`cifs/`_dc1.dominio.lab_) |
-| **repadmin /replicate** _destino_ _origen__DC=dominio,DC=lab_                          | —                   | Fuerza la replicación de una partición entre dos DC                      |
-
-## active directory
-
-
-| Cmdlet PowerShell                                                                                                                                            | Ejecutable / CMD                                                      | Para qué sirve                                                                  |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| **Get-ADComputer -Identity** _equipo_ [**-Properties** _propiedades_]                                                                                     | —                                                                    | Consulta en qué OU está el equipo, si está habilitado o su última conexión  |
-| **Get-ADUser -Identity** _usuario_ [**-Properties** [_propiedades_ \| * ]                                                                              | **net user** _usuario_ **/domain**                                    | Ver un usuario de AD;**LastLogonDate** es aproximado                             |
-| **Get-ADUser -Filter "Name -like '***texto****'"**      |                                                                                              —                                                                    | Buscar usuarios AD por nombre                                                    |
-| **Get-ADUser -Filter** { *LastLogonDate* **-lt** *$fecha* } |  | Filtrar en AD con un bloque de script, sin problemas de comillas ni fechas |
-| **Search-ADAccount** {**-LockedOut** \| **-AccountDisabled** \| **-PasswordExpired** \| **-AccountInactive** [**-TimeSpan** _90.00:00:00_]} [**-UsersOnly**] | —                                                                    | Buscar cuentas bloqueadas, deshabilitadas, caducadas por contraseña o inactivas |
-| **Unlock-ADAccount -Identity** _usuario_                                                                                                                     | —                                                                    | Desbloquear una cuenta AD                                                        |
-| **Set-ADAccountPassword -Identity** _usuario_ **-Reset -NewPassword (Read-Host -AsSecureString)**                                                            | **net user** _usuario_ *** /domain**                                  | Restablecer la contraseña sin mostrarla                                         |
-| **Set-ADUser -Identity** _usuario_ **-ChangePasswordAtLogon $true**                                                                                          | —                                                                    | Obligar a cambiarla en el próximo inicio de sesión                             |
-| {**Enable-ADAccount** \| **Disable-ADAccount**} **-Identity** _usuario_                                                                                      | **net user** _usuario_ **/active:**{**yes** \| **no**} **/domain**    | Habilitar o deshabilitar una cuenta AD                                           |
-| **Get-ADGroup -Filter ***                                                                                                                                    | **net group /domain**                                                 | Listar grupos AD                                                                 |
-| **Get-ADPrincipalGroupMembership -Identity** _usuario_                                                                                                       | **net user** _usuario_ **/domain**                                    | Ver los grupos directos de un usuario                                            |
-| **Get-ADGroupMember -Identity** _grupo_ [**-Recursive**]                                                                                                     | **net group** _grupo_ **/domain**                                     | Ver miembros;**-Recursive** recorre grupos anidados                              |
-| {**Add-ADGroupMember** \| **Remove-ADGroupMember**} **-Identity** _grupo_ **-Members** _usuario_                                                             | **net group** _grupo_ _usuario_ {**/add** \| **/delete**} **/domain** | Añadir o quitar miembros AD                                                     |
-| **Get-ADDefaultDomainPasswordPolicy**                                                                                                                        | **net accounts /domain**                                              | Ver la directiva predeterminada del dominio                                      |
-| **Get-ADUserResultantPasswordPolicy -Identity** _usuario_                                                                                                    | —                                                                    | Ver la FGPP resultante; si no devuelve nada, se aplica la directiva del dominio  |
-| **Get-ADUser -Identity** *usuario* **-Properties msDS-UserPasswordExpiryTimeComputed** | — | Computa cuándo caduca la contraseña de un usuario | 
-| **Get-ADUser -Filter** *filtro* [**-SearchBase** *ruta*] [**-SearchScope** { **Base** \| **OneLevel** \| **Subtree** }] | — | Busca usuarios limitando el alcance de la búsqueda (objeto \| hijos \| todo lo que cuelga). También se pueden emplear números (0,1,2) |
-| **New-ADUser -SamAccountName** *usuario* **-Path** *"OU=Usuarios,OU=NOVEMBER,DC=november,DC=lab"* **-AccountPassword** (**Read-Host -AsSecureString**) **-Enabled** **$true**  | - | Crea un usuario con los parámetros mínimos necesarios |
-| **Move-ADObject -Identity** *DN_o_GUID* **-TargetPath** *DN_de_la_OU* || Mover un objeto de AD a otra OU |
-| **Get-ADObject -Identity** *DN_o_GUID* | Leer cualquier objeto de AD; no acepta SamAccountName |
-| **Set-ADObject -Identity** *DN_o_GUID* **-Replace @{** *atributo* **=** *valor* **}** | Cambiar atributos genéricos de cualquier objeto |
-| **Get-ADOrganizationalUnit -Filter** "Name -like '\*bajas\*'" | Comprobar que una OU existe antes de mover |
-
-> Una cuenta de AD con accountExpires en 9223372036854775807 significa que nunca expira
-
-## Dominio y relación de confianza
-
-
-| Comando                                                           | Para qué sirve                                                                                           |
-| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| **nltest /dsgetdc:**_dominio_ [**/force**]                        | Localiza un DC del dominio como lo haría Netlogon;**/force** ignora la caché y obliga a buscar de nuevo |
-| **Test-ComputerSecureChannel**                                    | Verifica la relación de confianza equipo ↔ DC                                                           |
-| **Test-ComputerSecureChannel -Repair -Credential** _DOMINIO\user_ | Repara la relación de confianza                                                                          |
-| **nltest /dsregdns**                                              | En el DC, vuelve a registrar sus SRV en el DNS                                                            |
-| **Restart-Service netlogon**                                      | En el DC, vuelve a registrar sus SRV en el DNS (alternativa a nltest /dsregdns)                           |
-
-## Kerberos
-
-
-| Comando             | Para qué sirve                                                                                                          |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| **klist**           | Lista los tickets de la sesión actual                                                                                   |
-| **klist tgt**       | Muestra solo el TGT, con más detalle                                                                                    |
-| **klist get** _spn_ | Pide un ticket para un servicio concreto, para comprobar si Kerberos funciona contra él (p. ej._cifs/dc1.november.lab_) |
-| **klist purge**     | Borra los tickets de la sesión y obliga a pedir otros nuevos, por ejemplo tras añadir al usuario a un grupo            |
-| **klist sessions**  | Lista las sesiones de inicio abiertas en el equipo, con su LogonId                                                       |
-
-## GPO
-
-
-| Comando                                                                                       | Para qué sirve                                                                                                                                |
-| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| **gpupdate** [**/force**] [**/target:**{**computer** \| **user**}] [**/boot** \| **/logoff**] | Aplica las GPO ya; /force las vuelve a aplicar todas, /target solo equipo o usuario, /boot y /logoff reinician o cierran sesión si hace falta |
-| **gpresult /r** [**/scope** {**computer** \| **user**}]                                       | Resumen de las GPO aplicadas y filtradas                                                                                                       |
-| **gpresult** [**/user** _DOMINIO\usuario_] **/h** _informe.html_ [**/f**]                     | Informe completo en HTML; /user elige el usuario y /f sobrescribe el archivo                                                                   |
-| **gpresult /v**                                                                               | Detalle verbose en la consola (ajustes que ganaron)                                                                                            |
-| **gpresult /z**                                                                               | Detalle super-verbose en la consola (ajustes que ganaron y los que perdieron)                                                                  |
-
-## LAPS
-
-
-| Comando                                                                                       | Para qué sirve                                                                                        |
-| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| **Update-LapsADSchema** [**-Confirm:$false**]                                                 | Añade los atributos de LAPS al esquema de AD. Requiere Schema Admins                                  |
-| **Set-LapsADComputerSelfPermission -Identity** _DN-OU_                                        | Deja que los equipos de la OU escriban su contraseña en AD                                            |
-| **Set-LapsADReadPasswordPermission -Identity** _DN-OU_ **-AllowedPrincipals** _DOMINIO\grupo_ | Da a un grupo permiso para leer el atributo de la contraseña                                          |
-| **Get-LapsADPassword -Identity** _equipo_ [**-AsPlainText**]                                  | Muestra la contraseña de LAPS de un equipo                                                            |
-| **Invoke-LapsPolicyProcessing**                                                               | Fuerza ahora la revisión de LAPS: aplica la directiva y rota la contraseña**solo** si ha caducado    |
-| **Reset-LapsPassword**                                                                        | Rota la contraseña al momento, haya caducado o no. Se ejecuta en el cliente, como administrador local |
-| **Set-LapsADPasswordExpirationTime -Identity** _equipo_                                       | Marca la contraseña como caducada en AD, igual que_Expire now_                                        |
-
-## Salud del DC
-
-| Comando                                                           | Para qué sirve                                                        |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| **dcdiag /v**                                                     | Diagnóstico completo del DC, con detalle                              |
-| **dcdiag /q**                                                     | Diagnóstico del DC mostrando solo errores                             |
-| **dcdiag /test:**{**dns** \| **replications** \| **sysvolcheck**} | Diagnosticar una parte concreta del DC (**dns** = prueba DNS completa) |
-
-## Replicación de AD
-
-| Comando                                                         | Para qué sirve                                       |
-| --------------------------------------------------------------- | ----------------------------------------------------- |
-| **netdom query fsmo**                                           | Ver qué DC tiene cada rol FSMO                       |
-| **Get-ADDomain**                                                | Ver los roles de dominio (PDC, RID, Infraestructura)  |
-| **repadmin /replsummary**                                       | Resumen de la replicación: deltas y fallos           |
-| **repadmin /showrepl** [_DC_] [**/errorsonly**]                 | Estado de la replicación de entrada por partición   |
-| **repadmin /queue**                                             | Ver las replicaciones pendientes                      |
-| **repadmin /syncall** [**/AdeP**]                               | Forzar la replicación con todos los socios           |
-| **repadmin /replicate** _destino_ _origen_ _DC=november,DC=lab_ | Forzar la replicación de una partición entre dos DC |
-| **repadmin /showobjmeta** _DC_ "_DN-del-objeto_"                | Ver qué DC hizo cada cambio en un objeto y cuándo   |
-| **repadmin /kcc**                                               | Recalcular la topología de replicación              |
-| **Get-ADReplicationPartnerMetadata -Target** _DC2_              | Ver los socios y la última replicación (PowerShell) |
-| **Get-ADReplicationFailure -Target** _DC2_                      | Ver los fallos de replicación (PowerShell)           |
-
----
-
-## Archivo: comandos/proxmox.md
-
-# Proxmox
-
-## Nodo
-
-|Comando|Qué hace|
-|---|---|
-|**pveversion -v**|Versión de Proxmox y paquetes|
-|**pvesh get /nodes**|Lista nodos y estado: RAM, CPU, online|
-|**apt update && apt full-upgrade -y**|Actualizar el sistema (nunca apt upgrade a secas)|
-|**systemctl status pveproxy**|Estado de la interfaz web|
-|**systemctl status pvedaemon**|Estado del daemon|
-|**systemctl restart pveproxy**|Reiniciar la web (puerto 8006) si no carga|
-|**journalctl -xe**|Logs recientes del sistema|
-|**pvereport**|Informe completo del nodo (diagnóstico)|
-|**pvesm status**|Almacenamientos y espacio libre|
-|**pvesm list local**|Contenido de un almacenamiento|
-
-## Máquinas virtuales
-
-|Comando|Qué hace|
-|---|---|
-|**qm list**|Lista VMs con estado|
-|**qm status** _vmid_|Estado de una VM|
-|**qm config** _vmid_|Ver configuración (CPU, RAM, discos, red)|
-|**cat** _/etc/pve/qemu-server/vmid.conf_|Archivo de configuración de la VM|
-|**qm start** _vmid_|Arrancar|
-|**qm shutdown** _vmid_|Apagado ordenado (ACPI)|
-|**qm stop** _vmid_|Apagado forzado (como quitar corriente)|
-|**qm reboot** _vmid_|Reiniciar|
-|**qm set** _vmid_ **--name** _nombre_|Cambiar nombre|
-|**qm set** _vmid_ **--memory** _MB_|Cambiar RAM (MB)|
-|**qm set** _vmid_ **--cores** _n_|Cambiar núcleos|
-|**qm set** _vmid_ **--onboot 1**|Arranque automático con el nodo|
-|**qm clone** _vmid_ _nuevo_id_ **--name** _nombre_|Clonar VM|
-|**qm template** _vmid_|Convertir en plantilla|
-|**qm destroy** _vmid_ **--purge**|Borrar VM y sus discos|
-|**qm unlock** _vmid_|Quitar bloqueo (tras backup/snapshot fallido)|
-|**qm terminal** _vmid_|Consola serie (si está configurada)|
-
-## Snapshots
-
-|Comando|Qué hace|
-|---|---|
-|**qm snapshot** _vmid_ _snapshot_name_|Crear snapshot|
-|**qm listsnapshot** _vmid_|Listar snapshots|
-|**qm rollback** _vmid_ _snapshot_name_|Volver a un snapshot|
-|**qm delsnapshot** _vmid_ _snapshot_name_|Borrar snapshot|
-
-## Backups y restauración
-
-|Comando|Qué hace|
-|---|---|
-|**vzdump** _vmid_ **--storage local --mode snapshot --compress zstd**|Backup en caliente|
-|**vzdump --all --storage local**|Backup de todo|
-|**qmrestore** _archivo.vma.zst_ _vmid_|Restaurar VM|
-
----
-
-## Archivo: cv-cesar-cuervo.md
-
-# CÉSAR CUERVO ORIZONDO
-**Ingeniero Informático | Soporte IT N1/N2 & Sistemas | Cisco CCNA**
-
-Santiago de Compostela, A Coruña · 623 932 263 · cuervo63542@gmail.com  
-[linkedin.com/in/cesarcuervo](https://linkedin.com/in/cesarcuervo) · [github.com/spinning-tree](https://github.com/spinning-tree) · Carné B · Disponibilidad inmediata
-
-## PERFIL PROFESIONAL
-Ingeniero en Ciencias Informáticas (titulación con equivalencia oficial a Grado universitario en España) y certificado **Cisco CCNA** con 8 años de experiencia previa en soporte técnico N1/N2, administración de sistemas Windows Server/Active Directory y mantenimiento de redes. Recientemente reincorporado al sector tecnológico mediante certificación CCNA, nivel C1 de inglés y despliegue de laboratorio empresarial propio. Especializado en diagnóstico estructurado, resolución de incidencias bajo presión y documentación técnica.
-
-## CERTIFICACIONES Y FORMACIÓN ACADÉMICA
-* **Cisco Certified Network Associate (CCNA)** — Cisco | Octubre de 2026
-* **Google IT Support Professional Certificate** — Google | Noviembre de 2025
-* **Ingeniero en Ciencias Informáticas** — Universidad de las Ciencias Informáticas (La Habana) | 2010 *(Equivalencia oficial al nivel académico de Grado reconocida en España)*
-
-## PROYECTOS Y ACTUALIZACIÓN TÉCNICA (2025 – 2026)
-* **Laboratorio de Infraestructura y Redes (Proxmox / Windows Server / Linux):** Despliegue y administración de entorno virtualizado con Windows Server 2022, clientes Windows 10/11 unidos a dominio, Active Directory, GPO, LAPS, BitLocker y servicios DNS, DHCP, SMB, web y SSH. Integración en GNS3 con routers OpenWrt para escenarios de routing, switching, VLANs, redundancia y seguridad perimetral.
-* **Administración de Microsoft 365:** Gestión de usuarios, licencias, Entra ID, Exchange Online (buzones compartidos, grupos de distribución) y políticas de autenticación multifactor (MFA).
-* **Gestión de Servicios IT (ITSM):** Simulación de flujos de escalado N1/N2, gestión de SLAs y base de conocimiento en Jira Service Management y GLPI.
-* **Documentación y Automatización:** Guías técnicas paso a paso, diagramas de red y scripts de diagnóstico en PowerShell y Bash publicados en [github.com/spinning-tree](https://github.com/spinning-tree).
-
-## COMPETENCIAS TÉCNICAS
-* **Soporte y Operaciones IT:** Service Desk N1/N2 presencial y remoto (AnyDesk, RDP), ticketing y flujos ITSM/ITIL (Jira Service Management, GLPI), inventario de activos, diagnóstico de hardware/periféricos y redacción de procedimientos.
-* **Sistemas y Cloud:** Windows 10/11, Windows Server 2022, Active Directory (usuarios, OU, GPO, replicación), DNS/DHCP, BitLocker, LAPS, Microsoft 365 / Entra ID / Exchange Online, Linux (Debian, gestión de servicios systemd, permisos, SSH, cron), virtualización con Proxmox VE, PowerShell y Bash básico.
-* **Redes y Seguridad:** Configuración de switching y routing Cisco, VLANs, trunking, EtherChannel, OSPF, NAT, VPN, redundancia, hardening básico y respaldo/restauración de configuraciones.
-* **Idiomas:** Español (nativo) · Inglés (C1 Avanzado — certificado EF SET, noviembre de 2026).
-
-## EXPERIENCIA PROFESIONAL IT
-**Administrador de Sistemas y Soporte IT** | Ministerio de Energía y Minas (La Habana, Cuba) | *2013 – 2018*
-* Resolución de 20–35 incidencias diarias de sistemas Windows, aplicaciones corporativas, hardware y conectividad mediante atención telefónica y soporte remoto (AnyDesk, RDP).
-* Administración de Active Directory: gestión del ciclo de vida de usuarios, equipos, unidades organizativas (OU) y directivas de grupo (GPO).
-* Diagnóstico, reparación y mantenimiento preventivo/correctivo de estaciones de trabajo e impresoras en red; despliegue de sistemas operativos y sustitución de componentes.
-
-**Redactor Técnico IT (Jornada parcial)** | Softalian S.A. (Remoto) | *2013 – 2018*
-* Elaboración, traducción técnica (inglés-español) y adaptación de manuales de usuario, guías de configuración y procedimientos de resolución de problemas.
-
-**Administrador de Sistemas y Soporte IT** | Centro de Estudios Militares (La Habana, Cuba) | *2010 – 2013*
-* Administración integral de red corporativa con Windows Server y Active Directory para ~50 puestos de trabajo, actuando como único punto de contacto para soporte IT.
-* Instalación, configuración, clonado y recuperación de equipos; diagnóstico y resolución de incidencias de sistemas, red local y software.
-* Control de inventario de hardware y licencias mediante hojas de cálculo avanzadas y elaboración de documentación interna para incidencias recurrentes.
-
-## EXPERIENCIA COMPLEMENTARIA (2018 – 2026)
-**Camarero** | Restaurante Krystal (Santiago de Compostela) | *Febrero de 2025 – Noviembre de 2026 (Empleo temporal de transición)*  
-**Recepcionista** | Hostal Riosol (Monforte de Lemos, Lugo) | *Marzo de 2018 – Febrero de 2025*  
-* *Competencias transferibles a Soporte IT:* Atención directa al público y gestión de incidencias en tiempo real bajo alta presión, comunicación efectiva con clientes nacionales e internacionales (uso diario de inglés), manejo de software de gestión/reservas y trabajo coordinado en equipo.
-
-
----
-
-## Archivo: instalacion-ct-proxmox.md
-
-# Instalación CT en proxmox
-
-# conceptos previos
-
-- **rootfs**: _root filesystem_ es el sistema de archivos raíz de Linux: todo lo que cuelga de `/` (`/etc`, `/bin`, `/home`, `/var`...) además de todos los archivos dentro (programas, librerías, configuraciones). En este caso, es el "disco" del CT. Se descarga como plantilla (arhivos de Debian **sin kernel**) que proxmox descomprime dentro del volumen rootfs del CT.
-
-# descargar plantilla e instanciar
-
-**Paso 1. Subir plantilla**
-
-En **local (november)** -> CT Templates -> Templates -> **debian-13-standard**
-	- **Upload:** subir una plantilla desde el ordenador.
-	- **Download from URL:** descargar una plantilla desde un enlace.
-	- **Templates:** mostrar el catálogo oficial de Proxmox, con plantillas listas para descargar. 
-
-![](https://imgur.com/jGQoRtO.png)
-
-**Paso 2. Crear el contenedor: pestaña General** 
-
-Pulsar **Create CT** (arriba a la derecha) y rellenar:
-	- **Node:** Es el host físico donde se ejecutará el contenedor.
-	- **CT ID:** el id que tendrá el CT.
-	- **Hostname:** nombre del sistema dentro del contenedor.
-	- **Unprivileged container:** marcado. El usuario root del contenedor corresponde en el host (proxmox) a un usuario sin privilegios (UID 100000), así que una fuga del contenedor no da acceso de root a Proxmox.
-	- **Nesting:** marcado. Permite ejecutar contenedores anidados.
-	- **Resource Pool:** vacío. Sirve para agrupar máquinas y asignar permisos a otros administradores; no es necesario en este caso.
-	- **Password / Confirm password:** la contraseña de root del contenedor.
-	- **SSH public key:** para iniciar sesión por SSH con una clave pública en lugar de con contraseña. 
-
-**Paso 3. Pestaña Template**
-
-- **Storage:** local. Es el almacenamiento de tipo directorio del host, donde Proxmox guarda las plantillas de contenedor, las ISOs y las copias de seguridad.
-- **Template:** Cargar la plantilla descargada: `debian-13-standard_…_amd64.tar.zst`. 
-
-**Paso 4. Pestaña Disks**
-
-- **rootfs:** es el disco raíz del contenedor (`/`), donde quedará todo su sistema de archivos: `/etc`, `/var`, `/home`, etc. 
-> Se pueden añadir más discos con **Add**, pero no hace falta para este caso.
-- **Storage:** local-lvm. Es el almacenamiento LVM-thin del host, donde se guardan los discos de VMs y CTs. 
-> Con _thin provisioning_, el volumen solo ocupa espacio real a medida que se escriben datos.
-- **Disk size (GiB):** Para un sistema funcional 8GB es mínimo recomendable.
-- **Resto de opciones** (mount options, ACLs, quota): por defecto. Son ajustes avanzados de montaje y control de espacio que no se necesitan aquí.
-
-**Paso 5. Pestaña CPU**
-- **Cores:** 1. Es el número de núcleos que el contenedor puede ver y usar. No se reservan en exclusiva: el kernel del host los reparte entre todas las máquinas mediante cgroups.
-- **CPU limit / CPU units** (opciones avanzadas): por defecto. La primera pone un tope de uso de CPU y la segunda da prioridad a un contenedor frente a otros cuando hay competencia. 
-
-**Paso 6. Pestaña Memory**
-- **Memory (MiB):** 512. Es la RAM máxima que puede usar el contenedor. Es un límite, no una reserva: el contenedor solo consume lo que usa de verdad, que en este caso serán unas decenas de MB.
-- **Swap (MiB):** 512. Es memoria de reserva en disco que se usa si se llena la RAM. Evita que el sistema mate procesos por falta de memoria, a cambio de ir más lento.
-
-**Paso 7. Pestaña Network**
-
-- **Name:** eth0. Es el nombre de la interfaz de red dentro del contenedor.
-- **MAC address:** auto. Proxmox genera una dirección MAC única para la interfaz virtual.
-- **Bridge:** Es el switch virtual al que se conecta la interfaz.
-- **VLAN Tag:** vacío. Sirve para etiquetar el tráfico en una VLAN concreta del bridge.
-- **Firewall:** por defecto. Activa el firewall de Proxmox en esta interfaz, pero solo filtra si el firewall también está habilitado a nivel de datacenter y del contenedor.
-- **IPv4:** Configurar IP/CIDR y máscara
-- **Opciones avanzadas** (Disconnect, MTU, Rate limit): por defecto. Sirven para desconectar la interfaz, cambiar el tamaño máximo de paquete o limitar el ancho de banda.
-
-**Paso 8. Pestaña DNS**
-- **DNS domain:** Es el sufijo DNS que se añade a los nombres cortos.
-- **DNS servers:** Es el servidor que resuelve los nombres. 
-
-> Si queda vacío, Proxmox usa el del host.
-
-![](https://imgur.com/7ZDMCBM.png)
-
-**Paso 9. Crear e iniciar el contenedor**
-Proxmox abrirá una ventana de tarea. Cuando aparezca **TASK OK**, el contenedor estará creado y arrancado. Levantar el CT.
-
-
-
-
-
----
-
-## Archivo: instalacion-linux-proxmox.md
-
-# instalar linux en proxmox
-
-1. Abrimos la consola de proxmox y traemos un qcow2 de debian desde sus servidores
-
-```shell
-wget https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-amd64.qcow2
-```
-
-2. Ahora descargamos **libguestfs-tools**, un paquete de herramientas que nos permitirá "inyectarle" el qemu agent (para que proxmox se comunique con la vm) al qcow2 antes de convertirlo en plantilla
-
-```shell
-apt install -y libguestfs-tools
-virt-customize -a debian-13-genericcloud-amd64.qcow2 --install qemu-guest-agent --truncate /etc/machine-id
-```
-
-3. Creamos la VM:
-	- **General:** VM ID `9000`, Name `debian13-tpl`
-	- **OS:** _Do not use any media_, Type _Linux_
-	- **System:** Qemu Agent marcado, SCSI Controller _VirtIO SCSI single_ (el resto por defecto)
-	- **Disks:** borra el disco (el disco será el propio qcow2)
-	- **CPU:** 1 core, Type _host_ (la vm ve la cpu del equipo directamente y logra mayor rendimiento)
-	- **Memory:** 1024
-	- **Network:** Bridge `vmbr1`, Model _VirtIO_, Firewall desmarcado
-	- **Confirm:** _Finish_ sin arrancar
-
-
-![](https://imgur.com/lh4Lw66.png)
-
-
-4. Creada la VM vacía sin disco, ahora tocar mapear esa vm al qcow2 de debian. Desde la consola de proxmox, ejecutamos
-
-```bash
-qm disk import 9000 /root/debian-13-genericcloud-amd64.qcow2 local-lvm
-```
-
-5. Aparecerá un unused disk 0 en la pestaña VM -> Hardware -> Unused Disk 0. Lo configuramos con estos valores:
-	- **Bus/Device:** SCSI 0 (el puerto donde se conecta el disco)
-	- **Discard:** marcado (cuando debian borra ficheros, avisa al host para que recupere ese espacio)
-	- **IO thread:** marcado (gana rendimiento)
-	- **SSD emulation:** marcado (en _Advanced_) para que la vm vea un disco ssd
-
-
-[![](https://imgur.com/XHXPwqb.png)
-
-
-> Aquí conviene aumentar el tamaño por defecto del disco (3gb) para contar con espacio de sobra: _Hardware → Hard Disk (scsi0) → Disk Action → Resize_ → **Size Increment: 17** → **Resize disk**.
-
-6. Ahora cloud-init. Debian (la imagen cloud, no una ISO normal) viene con un programa llamado cloud-init que es el que busca en el primer arranque para cargar la configuración del sistema (username, password, dns, ip, ssh, etc.). La idea aquí es montar una unidad virtual para que debian encuentre esos datos.
-	- Para ello borramos la unidad de CD/DVD que trae la VM
-	- **Add → CloudInit Drive**, con Bus _IDE 2_ y Storage `local-lvm` → **Add**
-
-7. En la pestaña **Cloud-Init** rellenamos los datos sin tocar la ip config (como queremos convertirlo en plantilla, no definimos ip, cada clon tendrá la suya propia más adelante). Damos a **Regenerate Image**
-
-![](https://imgur.com/QrX5Tk5.png)
-
-8. En Options -> Boot Order: Ajustar el orden de arranque: marca SCSI0 y subirlo al primer puesto
-
-![](https://imgur.com/rmB4HLo.png)
-
-9. En Hardware -> Add -> Serial Port -> 0 -> **Add**, luego Hardware -> Display -> Graphic card -> Serial Terminal 0 -> OK
-
-> Esto es para que la consola de promox utilice xterm.js. Las imágenes cloud están pensadas para servidores sin pantalla. Con este paso desviamos la consola al puerto serie para poder interactuar con debian.
-
-![](https://imgur.com/gYgjOLq.png)
-
-
-10. Ahora toca convertir la VM en plantilla. Clic derecho en **9000 (debian13-template) → Convert to template** → **Yes**.
-
-> Esta paso no se puede deshacer: una plantilla no vuelve a ser VM. Si quisieramos modificar algo, hacemos un clon, modificamos y convertimos ese clon en la nueva plantilla.
-
-
-11. Ahora click derecho en la plantilla -> Clone
-	- VM ID: tal cual
-	- Name: cualquiera
-	- Mode: Full/Linked
-	- Target: local-lvm
-
-12. En Cloud-Init del nuevo clone, configuramos IP Config (ip estática y gateway de proxmox en vmbr1). Luego **Regenerate Image**
-
-![](https://imgur.com/K3n9JrI.png)
-
-
-13. Arrancamos la VM y comprobamos que obtuvo ip
-
-```shell
-ip -4 a; ip r; cat /etc/resolv.conf; ping -c 3 8.8.8.8
-```
-
-
-
----
-
-## Archivo: miscelaneas.md
-
-# tlp - ajuste de batería
-tlp es una app para gestionar la energía de un equipo: umbrales de batería, frecuencia y modo de la CPU, ahorro de energía en PCIe, USB, SATA, Wi-Fi, Bluetooth y audio, etc.
-
-En este ejemplo lo utilizaremos para gestionar los umbrales de carga de la batería de un t480.
-
-| Comando                                                                                                        | Para qué sirve                                                           |
-| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| **apt install tlp**                                                                                            | Instala TLP                                                              |
-| **nano /etc/tlp.d/**_01-bateria.conf_                                                                          | Crea un fichero de configuración propio (no toca el `tlp.conf` original) |
-| **systemctl enable --now tlp**                                                                                 | Activa TLP en el arranque y lo arranca ya, aplicando los umbrales        |
-| **tlp start**                                                                                                  | Vuelve a aplicar la configuración si la cambia                           |
-| **tlp-stat -b**                                                                                                | Muestra el estado de las baterías y los umbrales activos                 |
-| **cat /sys/class/power_supply/**{**BAT0** \| **BAT1**}**/charge_control_**{**start** \| **end**}**_threshold** | Comprueba un valor directamente en el kernel                             |
-
-En `/etc/tlp.d/01-bateria.conf`:
-
-```
-START_CHARGE_THRESH_BAT0=75
-STOP_CHARGE_THRESH_BAT0=80
-START_CHARGE_THRESH_BAT1=75
-STOP_CHARGE_THRESH_BAT1=80
-```
-
-Para forzar la descarga sin desenchufar:
-
-```
-echo force-discharge > /sys/class/power_supply/BAT1/charge_behaviour
-```
-Luego restableces la configuración:
-```
-echo auto > /sys/class/power_supply/BAT1/charge_behaviour
-```
-Finalmente, confirmar con 
-```
-tlp-stat -b
-```
-
-> No puedes forzar la descarga en ambas baterías. Descargas una y luego descargas la otra. Para mantener un seguimiento: `watch -n 60 cat /sys/class/power_supply/BAT0/capacity`
-
-# monitorización con lm-sensors
-lm-sensors es una herramienta para leer los sensores de hardware del equipo: temperaturas de CPU, NVMe y chipset, velocidad de ventiladores y voltajes, según lo que exponga cada placa.
-
-En este ejemplo lo utilizaremos para vigilar temperaturas y ventilador de un t480.
-
-| Comando                             | Para qué sirve                                                          |
-| ----------------------------------- | ----------------------------------------------------------------------- |
-| **apt install lm-sensors**          | Instala lm-sensors                                                      |
-| **sensors-detect** [**--auto**]     | Busca chips de sensores y propone qué módulos cargar                    |
-| **sensors**                         | Muestra todas las lecturas actuales                                     |
-| **watch -n** _segundos_ **sensors** | Refresca las lecturas cada _segundos_ en tiempo real                    |
-
-En la salida de `sensors`:
-
-- `coretemp-isa-0000`: temperatura de cada núcleo de la CPU
-- `thinkpad-isa-0000`: ventilador (RPM) y sensores de la placa
-- `nvme-pci-*`: temperatura del SSD
-- `acpitz-acpi-0`: zona térmica ACPI
-
-# iperf3 - medir ancho de banda
-Herramienta para probar el ancho de banda entre dos equipos en la misma red.
-
-| **Columna**    | **Qué significa**                                                                                                                                                              | **Cómo leerla en la práctica**                                                                                                                                               |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`[ ID]`**    | Identificador del flujo/socket de red (por ejemplo `[ 5]`).                                                                                                                    | Útil si lanzas varios flujos en paralelo (`-P`) para distinguir cada hilo.                                                                                                   |
-| **`Interval`** | Tramo de tiempo medido (normalmente cada `1.00` segundo).                                                                                                                      | Te muestra si el rendimiento es estable o tiene subidas, caídas o microcortes.                                                                                               |
-| **`Transfer`** | Cantidad total de datos transmitidos en ese intervalo (en `KBytes`, `MBytes` o `GBytes`).                                                                                      | Es el volumen efectivo enviado en ese segundo.                                                                                                                               |
-| **`Bitrate`**  | Velocidad media en ese intervalo (`Mbits/sec` o `Gbits/sec`).                                                                                                                  | Ojo: `1 Byte = 8 bits`, y `iperf3` usa unidades decimales/binarias según el modo; fíjate en `Mbits/sec` para comparar con velocidades de enlace (100 Mbps, 1 Gbps, etc.).    |
-| **`Retr`**     | **Retransmisiones TCP**: número de segmentos/paquetes que el emisor tuvo que reenviar en ese segundo porque no llegó confirmación (_ACK_) a tiempo o se perdieron/descartaron. | Valores bajos o puntuales son normales; **muchos `Retr` sostenidos** indican pérdida de paquetes, colas llenas (_bufferbloat_), congestión o un enlace/dispositivo saturado. |
-| **`Cwnd`**     | **Congestion Window (Ventana de congestión)**: cuántos datos puede tener TCP enviados y pendientes de confirmación (_ACK_) en un momento dado sin saturar la red.              | Es el "acelerador/freno" de TCP: sube cuando la red va fluida y **se reduce cuando TCP detecta pérdidas/retransmisiones** para no ahogar el enlace.                          |
-
-| **Comando**                                                                                | **Descripción**                                                                                                                                   |
-| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **iperf3 -s**                                                                              | Inicia `iperf3` en modo servidor a la espera de conexiones entrantes.                                                                             |
-| **iperf3 -c** _ip_servidor_                                                                | Ejecuta un test TCP como cliente apuntando al servidor indicado.                                                                                  |
-| **iperf3 -c** _ip_servidor_ **-p** _puerto_                                                | Especifica el puerto TCP/UDP donde escucha el servidor (por defecto el `5201`).                                                                   |
-| **iperf3 -c** _ip_servidor_ **-t** _segundos_                                              | Define la duración de la prueba en segundos (por defecto `10`).                                                                                   |
-| **iperf3 -c** _ip_servidor_ **-P** _num_flujos_                                            | Abre varios flujos paralelos simultáneos para medir concurrencia o saturar enlaces.                                                               |
-| **iperf3 -c** _ip_servidor_ **-R**                                                         | Invierte el sentido del tráfico (el servidor envía datos al cliente).                                                                             |
-| **iperf3 -c** _ip_servidor_ **--bidir**                                                    | Envía y recibe tráfico de forma bidireccional y simultánea.                                                                                       |
-| **iperf3 -c** _ip_servidor_ **-u** [**-b** _ancho_banda_]                                  | Cambia a modo UDP y fija opcionalmente el ancho de banda objetivo (ej. `100M`, `1G`, o `0` sin límite) para medir _jitter_ y pérdida de paquetes. |
-| **iperf3 -c** _ip_servidor_ **-i** _segundos_                                              | Ajusta el intervalo de tiempo entre reportes intermedios en pantalla.                                                                             |
-| **iperf3 -c** _ip_servidor_ **-J**                                                         | Muestra el resultado completo en formato JSON, útil para guardar o automatizar.                                                                   |
-| **iperf3 -c** _ip_servidor_ [**-w**_tam_ventana_] [**-l** _tam_bloque_] [**-4** \| **-6**] | Ajusta opcionalmente el tamaño de ventana TCP, el tamaño de bloque/paquete o fuerza IPv4 o IPv6.                                                  |
-
-## tailscale
-
-**1. En el host Proxmox (habilitar el TUN)**
-
-| Comando                                                             | Para qué sirve                              |
-| ------------------------------------------------------------------- | ------------------------------------------- |
-| **pct stop** _ID_                                                   | Parar el CT antes de tocar su configuración |
-| **nano /etc/pve/lxc/_**ID**_.conf**                                 | Editar la configuración del CT              |
-| **lxc.cgroup2.devices.allow:** c 10:200 rwm                         | Añadir: permite el TUN en el CT             |
-| **lxc.mount.entry:** /dev/net/tun dev/net/tun none bind,create=file | Añadir: monta el TUN dentro del CT          |
-| **pct start** _ID_                                                  | Arrancar el CT con el TUN disponible        |
-> Un TUN es una interfaz de red virtual, con su ip y tabla de rutas propias (pero sin cable físico). Lo que sale por ahí se lo entrega el kernel a Tailscale, y al revés, lo que envía Tailscale por ahí, el kernel lo trata como un paquete que llega por la red.
-
-**2. Dentro del CT (instalar y anunciar la red)**
-
-| Comando                                                                                   | Para qué sirve                                                                 |
-| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| **apt update && apt install -y curl**                                                     | Instalar curl                                                                  |
-| **curl -fsSL [https://tailscale.com/install.sh](https://tailscale.com/install.sh) \| sh** | Instalar Tailscale con el script oficial                                       |
-| **echo 'net.ipv4.ip_forward = 1' > /etc/sysctl.d/99-tailscale.conf**                      | Activar el reenvío de IP de forma permanente                                   |
-| **sysctl -p /etc/sysctl.d/99-tailscale.conf**                                             | Aplicar el reenvío ya                                                          |
-| **tailscale up --advertise-routes=**_10.0.0.0/24_ **[--ssh]**                             | Conectar a la tailnet y anunciar la red del lab (`--ssh` activa Tailscale SSH) |
-
-> `tailscale up` te da una URL para iniciar sesión: abrirla en el navegador y entrar con la cuenta indicada.
-
-> Por defecto Linux se comporta como un PC: si le llega un paquete que no es para él, lo descarta. Con `net.ipv4.ip_forward = 1`  en un .conf dentro de sysctl (lo lee el sistema al arrancar) pasa a comportarse como un router y reenvía ese paquete hacia donde corresponda. 
-
-> `--advertise-routes=10.0.0.0/24` le dice a Tailscale qué red ofrecer al resto de tu tailnet: "si quieres llegar a 10.0.0.x, mándame el tráfico a mí".
-
-**3. Aprobar la ruta**
-
-- En `login.tailscale.com/admin/machines`, abrir el menú del CT, entrar en _Edit route settings_ y activa `10.0.0.0/24`. En el mismo menú desactivar el vencimiento de la clave (_Disable key expiry_).
-- En el iPhone, abrir Tailscale, iniciar sesión con la misma cuenta y activar la VPN.
-- Para probar, desactivar el Wi-Fi y usa 5G. Conectar por SSH con una app a la IP 100.x del CT y luego a `10.0.0.10` (DC1).
 
 
 ---
