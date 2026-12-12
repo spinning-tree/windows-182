@@ -19,8 +19,10 @@ jobs:
       - name: Juntar todos los .md en todo.md
         run: |
           echo "# Apuntes completos" > todo.md
+          echo -e "\nGuía completa del repo" >> todo.md
+          echo -e "\nFecha última actualización: $(TZ="Europe/Madrid" date '+%d/%m/%Y %H:%M')" >> todo.md
           find . -name "*.md" ! -name "todo.md" ! -name "README.md" | sort | while read -r file; do
-            echo -e "\n\n---\n\n## Archivo: ${file#./}\n" >> todo.md
+            echo -e "\n\n---\n\n# Archivo: ${file#./}\n" >> todo.md
             cat "$file" >> todo.md
           done
 
