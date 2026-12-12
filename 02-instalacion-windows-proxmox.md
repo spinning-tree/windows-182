@@ -1,6 +1,6 @@
-# instalación de windows
+## instalación de windows
 
-## virtio-win.iso
+### virtio-win.iso
 
 1. Lo primero es instalar los drivers del hardware de proxmox (disco, red, etc.). Sin ellos Windows no reconoce el disco ni la tarjeta de red VirtIO.
 2. En local -> ISO Images -> Download from URL, pegamos esto:
@@ -8,7 +8,7 @@
 3. Esperamos a que salga `TASK OK`
 
 ![](https://i.imgur.com/SBypM6I.png)
-## crear la vm de windows
+### crear la vm de windows
 
 1. En la web de windows (https://www.microsoft.com/es-es/evalcenter) descargar la .iso de windows 11 enterprise
 2. Una vez descargadas, cargarlas en proxmox: Local -> ISO Images -> Upload
@@ -69,7 +69,7 @@
 > Como la intención es crear una LAN privada virtual (con un DC con DHCP y varios clientes), lo mejor es configurarlo más adelante.
 
 
-## antes de levantar la vm... crear el bridge
+### antes de levantar la vm... crear el bridge
 
 1. Antes de proceder a levantar la VM, necesitamos crear un switch virtual aislado (las VMS que conectemos a él se verán entre sí y verán a proxmox que tendrá una ip en esa subred, y es la ip que precisamente hará de gateway)
 2. Vamos al nodo -> Network -> Create -> Linux Bridge y configuramos el bridge así:
@@ -96,21 +96,21 @@
 5. Guardamos (`ctrl + X`), cargamos la config y verificamos
 
 ```shell
-root@november:~# cat /proc/sys/net/ipv4/ip_forward
+root@november:~## cat /proc/sys/net/ipv4/ip_forward
 
 0
 
-root@november:~# iptables -t nat -S POSTROUTING
+root@november:~## iptables -t nat -S POSTROUTING
 
 -P POSTROUTING ACCEPT
 
-root@november:~# ifreload -a
+root@november:~## ifreload -a
 
-root@november:~# cat /proc/sys/net/ipv4/ip_forward
+root@november:~## cat /proc/sys/net/ipv4/ip_forward
 
 1
 
-root@november:~# iptables -t nat -S POSTROUTING
+root@november:~## iptables -t nat -S POSTROUTING
 
 -P POSTROUTING ACCEPT
 
@@ -127,7 +127,7 @@ root@november:~#
 
 ![](https://i.imgur.com/R5YdNcB.png[/img)
 
-## instalación de windows 11
+### instalación de windows 11
 
 1. Arrancar la vm. Siguiente -> Siguiente
 
@@ -158,7 +158,7 @@ root@november:~#
 
 7. Como paso final, configurar una ip estática y probar conexión con el gateway e internet.
 
-# convertir una vm en plantilla
+## convertir una vm en plantilla
 
 1. Es buena idea tomar una vm y convertirla en plantilla de otras vms (esto evita tener que repetir todos los pasos anteriores)
 2. Opcional:

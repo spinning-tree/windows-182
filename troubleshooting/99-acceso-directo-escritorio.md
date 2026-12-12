@@ -1,4 +1,4 @@
-# Acceso directo de Edge que el usuario no puede borrar del escritorio
+## Acceso directo de Edge que el usuario no puede borrar del escritorio
 
 | Campo              | Valor                                                         |
 | ------------------ | ------------------------------------------------------------- |
@@ -10,13 +10,13 @@
 | Estado             | Resuelto                                                      |
 | Abierto / Resuelto | 2026-11-11 11:16 / 2026-11-11 12:15                           |
 
-## Resumen
+### Resumen
 
 El usuario quiere quitar el acceso directo de Microsoft Edge de su escritorio. Al enviarlo a la papelera, Windows le pide credenciales de administrador. El acceso directo no está en su escritorio, sino en el **escritorio público** (`C:\Users\Public\Desktop`), donde los usuarios estándar solo tienen lectura. Además, si no se hace nada más, Edge puede volver a crearlo al reinstalarse o actualizarse.
 
 La solución combina dos cosas. Primero, una GPO con las plantillas administrativas de Edge Update, que impide que el acceso directo se cree o vuelva a aparecer. Segundo, el borrado manual en remoto del `.lnk` para que desaparezca, sin esperar a la próxima actualización.
 
-## Entorno
+### Entorno
 
 | Elemento         | Detalle                                                                                         |
 | ---------------- | ----------------------------------------------------------------------------------------------- |
@@ -25,18 +25,18 @@ La solución combina dos cosas. Primero, una GPO con las plantillas administrati
 | Cliente afectado | PC-02 — 10.10.10.101 — Windows 11, equipo de usuario                                            |
 | Usuario          | `NOVEMBER\chachi`, con redirección de Documentos y Escritorio a `\\DC1\Redireccion$\%USERNAME%` |
 | Cuentas usadas   | `NOVEMBER\adm-cesar` (admin de dominio)                                                         |
-## Síntoma
+### Síntoma
 
 - El usuario arrastra el acceso directo de Edge a la papelera y aparece el aviso "Necesitas permiso de administrador para eliminar este archivo".
 - El usuario no sabe que, aunque se borre, Edge puede volver a crearlo al reinstalarse o actualizarse.
 
-## Contexto previo
+### Contexto previo
 
 - El usuario no quiere desinstalar Edge, solo quitar el acceso directo.
 - Ese equipo solo lo usa el usuario.
 - En el dominio todavía no existía un almacén central de plantillas administrativas (`PolicyDefinitions` en SYSVOL).
 
-## Diagnóstico paso a paso
+### Diagnóstico paso a paso
 
 1. **Dónde vive el `.lnk`.** Clic derecho sobre el acceso directo → _Propiedades → General → Ubicación_. Devuelve `C:\Users\Public\Desktop`.
 
@@ -52,13 +52,13 @@ La solución combina dos cosas. Primero, una GPO con las plantillas administrati
 
 > Conclusión: borrarlo a mano no basta; hay que controlarlo por GPO.
 
-## Causa raíz
+### Causa raíz
 
 El acceso directo de Edge se instala en el **escritorio público** (`C:\Users\Public\Desktop`), que es común a todos los usuarios del equipo y en el que un usuario estándar no puede escribir. Además, Edge puede volver a crearlo al reinstalarse o actualizarse si ninguna directiva lo impide.
 
-## Solución
+### Solución
 
-### Descargar las plantillas de directiva de Edge
+#### Descargar las plantillas de directiva de Edge
 
 1. En la página de **Microsoft Edge para empresas**, se descargaron los archivos de directiva (_policy files_). Se descargó un `.cab`.
 
@@ -76,7 +76,7 @@ El acceso directo de Edge se instala en el **escritorio público** (`C:\Users\Pu
 > 
 > **No todas las aplicaciones tienen plantillas**: solo las publican los fabricantes de software orientado a empresas (Edge, Chrome, Firefox, Office, Adobe Reader, Zoom…). Si una aplicación no las tiene, se configura con GPP de registro o con scripts.
 
-### Crear el almacén central en SYSVOL
+#### Crear el almacén central en SYSVOL
 
 Sin almacén central, el editor de GPO usa las plantillas locales del equipo desde el que se edita (`C:\Windows\PolicyDefinitions`). Así, cada administrador ve directivas distintas según su máquina. El almacén central es una única carpeta en SYSVOL que usan todos.
 
@@ -85,7 +85,7 @@ Sin almacén central, el editor de GPO usa las plantillas locales del equipo des
 > Si el cliente desde el que se administra tiene una versión de Windows más reciente que el DC, es mejor copiarla desde el cliente, porque sus plantillas son más nuevas.
 
 2. Se comprobó que existe `\\november.lab\SYSVOL\november.lab\Policies\PolicyDefinitions`.
-### Añadir las plantillas de Edge al almacén central
+#### Añadir las plantillas de Edge al almacén central
 
 1. Se copió `msedgeupdate.admx` a `...\Policies\PolicyDefinitions\`.
 2. Se copió `msedgeupdate.adml` a `...\Policies\PolicyDefinitions\en-US\`. 
@@ -94,14 +94,14 @@ Sin almacén central, el editor de GPO usa las plantillas locales del equipo des
 
 ![](https://imgur.com/2ni5ekA.png)
 
-### Crear el grupo de equipos
+#### Crear el grupo de equipos
 
 1. En ADUC, en `LAB/Grupos`, se creó `G_EQ_Edge_SinAccesoDirecto`, con ámbito **Global** y tipo **Seguridad**.
 2. En _Miembros → Agregar → Tipos de objeto_, se marcó **Equipos** y se añadió `PC-02`.
 
 ![400](https://imgur.com/UNJ6BAm.png)
 
-### Crear la GPO
+#### Crear la GPO
 
 1. En la GPMC, se creó `C_Edge_SinAccesoDirecto` y se vinculó a `LAB/Equipos`.
 
@@ -131,11 +131,11 @@ Sin almacén central, el editor de GPO usa las plantillas locales del equipo des
 ![](https://imgur.com/GPrUQvd.png)
 
 > Se filtra por **equipo**, no por el usuario, porque son directivas de _Configuración del equipo_: las procesa el equipo al arrancar, antes de que nadie inicie sesión.
-### Aplicar la directiva
+#### Aplicar la directiva
 
 1. Se reinició PC-02 para que su cuenta de equipo recoja la pertenencia a `G_EQ_Edge_SinAccesoDirecto`.
 2. En PC-02, se ejecutó `gpupdate /force`.
-### Borrar el acceso directo en remoto
+#### Borrar el acceso directo en remoto
 
 El usuario quiere que desaparezca ya, sin esperar a la próxima actualización de Edge. Por lo tanto, en DC se ejecutó lo siguiente:
 
@@ -143,7 +143,7 @@ El usuario quiere que desaparezca ya, sin esperar a la próxima actualización d
 
 > `Public\Desktop` es el escritorio común a **todos los usuarios** del equipo. Borrar de ahí quita el acceso directo a todo el que inicie sesión en PC-02. En este caso es correcto, porque el equipo solo lo usa el usuario. Si fuera un equipo compartido, habría que confirmarlo antes.
 
-## Verificación
+### Verificación
 
 1. En PC-02, `gpresult /r /scope computer`: `C_Edge_SinAccesoDirecto` aparece en las GPO aplicadas y `G_EQ_Edge_SinAccesoDirecto` en los grupos del equipo.
 2. `gpresult /h informe.html` (elevado): en la sección _Microsoft Edge Update_ aparecen las dos directivas con su valor.
@@ -151,7 +151,7 @@ El usuario quiere que desaparezca ya, sin esperar a la próxima actualización d
 4. `C:\Users\Public\Desktop` ya no contiene `Microsoft Edge.lnk`, y el usuario no lo ve en su escritorio.
 5. Edge sigue instalado y funciona.
 
-## Prevención y lecciones aprendidas
+### Prevención y lecciones aprendidas
 
 - El escritorio que ve un usuario es la suma de su escritorio y de `C:\Users\Public\Desktop`. Si no puede borrar un icono, lo primero es mirar dónde vive el `.lnk` (_Propiedades → General → Ubicación_), no a qué apunta.
 - `Public\Desktop` es de todos los usuarios del equipo: lo que se borra ahí desaparece para todos.

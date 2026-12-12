@@ -1,4 +1,4 @@
-# Disco de datos cifrado con BitLocker bloqueado tras moverlo a otro equipo
+## Disco de datos cifrado con BitLocker bloqueado tras moverlo a otro equipo
 
 | Campo                  | Valor                                 |
 | ---------------------- | ------------------------------------- |
@@ -10,11 +10,11 @@
 | **Estado**             | Resuelto                              |
 | **Abierto / Resuelto** | 2026-11-20 / 2026-11-20               |
 
-## Resumen
+### Resumen
 
 El equipo de un usuario (PC03) queda fuera de servicio y su disco de datos D: se instala en un equipo provisional (PC04). En PC04, D: aparece bloqueado por BitLocker. Se desbloquea con la clave de recuperación guardada en AD, buscándola por su ID, y se configura el desbloqueo automático en el equipo nuevo.
 
-## Entorno
+### Entorno
 
 |Elemento|Detalle|
 |---|---|
@@ -26,10 +26,10 @@ El equipo de un usuario (PC03) queda fuera de servicio y su disco de datos D: se
 |Cuentas usadas|Administrator del dominio|
 |Requisito previo|GPO de BitLocker con guardado de claves en AD DS para _Operating System Drives_ y _Fixed Data Drives_|
 
-## Síntoma
+### Síntoma
 
 Tras instalar en PC04 el disco D: procedente de PC03, la unidad aparece en el Explorador con un candado. Al abrirla, BitLocker pide una contraseña para desbloquearla.
-## Contexto previo
+### Contexto previo
 
 - GPO vinculada a la OU de equipos, en **Computer Configuration → Policies → Administrative Templates → Windows Components → BitLocker Drive Encryption**:
     - **Operating System Drives → Choose how BitLocker-protected operating system drives can be recovered**: guardar en AD DS y no activar BitLocker hasta que la clave esté en AD DS.
@@ -44,7 +44,7 @@ Tras instalar en PC04 el disco D: procedente de PC03, la unidad aparece en el Ex
 ![](https://imgur.com/fYhj3eV.png)
 
 - Simulación del traslado: con las dos VM apagadas, en Proxmox **PC03 → Hardware → disco → Disk Action → Reassign Owner → PC04**.
-## Diagnóstico paso a paso
+### Diagnóstico paso a paso
 
 1. **Comprobar el estado de la unidad en PC04:** en el Explorador, doble clic en D: → **More options → Enter recovery key**. La ventana muestra el **Key ID**.
 
@@ -55,12 +55,12 @@ Tras instalar en PC04 el disco D: procedente de PC03, la unidad aparece en el Ex
 ![](https://imgur.com/iRIoGE0.png)
 
 > Es buena práctica buscar por ID desde el dominio que revisar equipo por equipo.
-## Causa raíz
+### Causa raíz
 
 El desbloqueo automático de D depende de una **External Key** que Windows guarda en el registro de **C de PC03**, protegida por el cifrado de ese C. En PC04 esa llave no existe. El único protector de D que se puede usar en otro equipo es la **Numerical Password** (clave de recuperación de 48 dígitos).
 
 **Esto no es un fallo**: es el comportamiento esperado de BitLocker. Un disco de datos que sale de su equipo queda protegido hasta que alguien presente una llave válida.
-## Solución
+### Solución
 
 1. Desbloquear D: con la clave de recuperación obtenida de AD:
     - GUI: Explorador → D: → **More options → Enter recovery key** → introducir los 48 dígitos → **Unlock**.
@@ -75,7 +75,7 @@ El desbloqueo automático de D depende de una **External Key** que Windows guard
 
 ![](https://imgur.com/3RKAEEm.png)
 
-## Verificación
+### Verificación
 
 ![](https://imgur.com/YKlxOn5.png)
 
@@ -86,7 +86,7 @@ El desbloqueo automático de D depende de una **External Key** que Windows guard
 
 Reiniciar PC04 y comprobar que D: se abre sin pedir clave.
 
-## Prevención y lecciones aprendidas
+### Prevención y lecciones aprendidas
 
 - **Configurar _Fixed Data Drives_ en la GPO antes de cifrar discos de datos.** Con solo _Operating System Drives_, la clave de D: no sube a AD y el disco queda irrecuperable fuera de su equipo.
 - **No borrar ni recrear el objeto de equipo de origen** hasta haber recuperado los datos. Las claves de BitLocker son objetos hijos del equipo y se van con él (salvo Papelera de reciclaje de AD).

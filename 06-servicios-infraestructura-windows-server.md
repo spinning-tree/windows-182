@@ -1,10 +1,10 @@
-# servicios de infraestructura de windows server
+## servicios de infraestructura de windows server
 
 > Para este módulo consultar las secciones 
 > - [configuracion basica de windows server](04-configuracion-basica-windows-server) 
 > - [configuracion avanzada de windows server](05-configuracion-avanzada-windows-server)
 
-# glosario básico
+## glosario básico
 
 - **rsop.msc**: es la versión gráfica y antigua de gpresult. Abre una consola con el aspecto del editor de GPO, pero solo de lectura, y muestra la configuración final que tiene aplicada ese equipo y ese usuario, junto con la GPO que ganó cada ajuste.
 - **eventvwr.msc**: Es el libro de registro del sistema. Cada componente de Windows (el kernel, los servicios, AD, DNS, las GPO) apunta lo que hace en su propio libro, y el visor te deja leerlos, filtrarlos y buscar en ellos
@@ -15,9 +15,9 @@
 - **Bitlocker**: Es una herramienta de cifrado de disco en Windows: windows genera la clave que cifra/descifra el disco -> se la entrega a TPM que la sella y la guarda en disco -> el equipo inicia sin problemas -> el gestor de arranque toma esta clave y se la entrega al TPM -> TPM la descifra y se la entrega a Windows que carga la clave en RAM durante el uptime para cifrar/descifrar.
 
 
-# herramientas de diagnóstico y soporte
+## herramientas de diagnóstico y soporte
 
-## event Viewer
+### event Viewer
 
 Para este ejemplo, simularemos dos escenarios: el usuario inserta mal la contraseña, y finalmente, el usuario bloquea su cuenta tras superar el límite de intentos configurado en la DDP.
 
@@ -49,7 +49,7 @@ Solo registraba los eventos con éxito del 4776. Se activaron las auditorías pa
 ![400](https://imgur.com/U0LaStY.png)
 
 > Conclusión: Para seguir el rastro: **4740** (cuenta bloqueada) → **4776** en el DC (_Source Workstation_) → **4625** en el equipo destino (_Source Network Address_ = .100).
-### activar auditoria en la DDCP
+#### activar auditoria en la DDCP
 1. Abrir GPMC y edita **Default Domain Controllers Policy**.
 2. Ir a **Computer Configuration > Policies > Windows Settings > Security Settings > Advanced Audit Policy Configuration > Audit Policies**.
 3. Configurar las subcategorías de la tabla.
@@ -72,9 +72,9 @@ Solo registraba los eventos con éxito del 4776. Se activaron las auditorías pa
 |_Opcional:_ Logon/Logoff > Special Logon|Success|
 
 > En cuanto defines la auditoría avanzada por GPO, todas las subcategorías que no configures se quedan en _No Auditing_, hay que configurarlas todas.
-### principales event ids
+#### principales event ids
 
-#### security
+##### security
 
 | Código                   | Significado                                                                    |
 | ------------------------ | ------------------------------------------------------------------------------ |
@@ -137,7 +137,7 @@ Solo registraba los eventos con éxito del 4776. Se activaron las auditorías pa
 |10|Escritorio remoto (sesión creada)|
 |11|Credenciales en caché|
 
-#### system
+##### system
 
 |Código|Significado|
 |---|---|
@@ -148,9 +148,9 @@ Solo registraba los eventos con éxito del 4776. Se activaron las auditorías pa
 |5719 (Netlogon)|No puede establecer el canal seguro con un DC|
 |3210 (Netlogon)|No puede autenticarse con el DC (relación de confianza rota)|
 
-## soporte remoto
+### soporte remoto
 
-### rdp
+#### rdp
 
 Hablitar RDP requiere lo siguiente:
 - **Crear grupo Helpdesk** (G_Helpdesk) con las cuentas de soporte 
@@ -190,7 +190,7 @@ Hablitar RDP requiere lo siguiente:
     - Desde tu PC, `Test-NetConnection pc-02 -Port 3389`.
     - Conéctate con `mstsc /v:pc-02.november.lab` usando la cuenta de soporte.
 
-### laps
+#### laps
 
 Generalmente, la idea es que, en muchas empresas, todos los PCs tengan el mismo administrador local con la misma contraseña, lo cual es un problema grave de seguridad. LAPS se encarga de gestionar estas contraseñas y guardarlas en AD.
 
@@ -233,7 +233,7 @@ Generalmente, la idea es que, en muchas empresas, todos los PCs tengan el mismo 
 
 ![400](https://imgur.com/w6vBToj.png)
 
-### winrm
+#### winrm
 
 Para habilitar la inyecciones de comandos remotos por PowerShell en clientes.
 
@@ -266,9 +266,9 @@ Para habilitar la inyecciones de comandos remotos por PowerShell en clientes.
 
 ![596](https://imgur.com/fu9NxLM.png)
 
-# servidor de impresión
+## servidor de impresión
 
-## paso previo
+### paso previo
 
 1. Para simular el comportamiento de una impresora real, creamos un contenedor LXC de Debian (Para esta sección ver [instalacion-CT-proxmox](instalacion-ct-proxmox))
 
@@ -321,7 +321,7 @@ WantedBy=multi-user.target
 |**systemctl status** _impresora_|Muestra si está activo, su PID y las últimas líneas de su registro. Debe aparecer `active (running)`.|
 > Los servicios que instalan los paquetes (CUPS, sshd...) viven en `/lib/systemd/system/`. No se editan ahí, porque una actualización los pisa; usar `systemctl edit nombre`, que crea un override en `/etc`.
 
-## instalar impresora
+### instalar impresora
 
 1. **Instalar el rol en DC1**: En el servidor, en PowerShell elevado:
 
@@ -376,7 +376,7 @@ Install-WindowsFeature Print-Services -IncludeManagementTools
 
 ![](https://imgur.com/YeuLzG8.png)
 
-## compartir la impresora
+### compartir la impresora
 
 Por defecto, **Everyone** tiene permiso **Print**. Se sustituye por un grupo local de dominio que contenga:
 
@@ -430,7 +430,7 @@ Por defecto, **Everyone** tiene permiso **Print**. Se sustituye por un grupo loc
 	- Iniciar sesión con un usuario del departamento y ejecutar `Get-Printer`: debe aparecer `\\DC1\IMP-ECO-01` con **Type: Connection** y **DriverName: Microsoft enhanced Point and Print Compatibility Driver**.
 	- Imprimir una página y comprobar que la cola del servidor queda vacía.
 
-# replicación dc
+## replicación dc
 
 Para garantizar una alta disponibilidad, se implementa replicación del controlador de dominio. La idea aquí es que dos DC actúen como dos copias: escribes en cualquiera y el otro se pone al día solo. 
 
@@ -444,12 +444,12 @@ Para garantizar una alta disponibilidad, se implementa replicación del controla
 
 - Delegación DNS desmarcada. Instalar desde medios (IFM) desmarcado. Replicar desde: en producción se elige uno concreto (DC cercano o con poca carga). Para este ejemplo, vale cualquier opción.
 
-## próximos pasos
+### próximos pasos
 
 - Comprobar con `net share` que SYSVOL y NETLOGON aparecen, verificar el DNS preferido de DC2 (que sea DC1), y comprobar que las zonas DNS se replicaron correctamente.
 - **DHCP:** en la consola DHCP de DC1 → ámbito → **Opciones de ámbito** → **006 Servidores DNS**. Añadir 10.0.0.11 debajo de 10.0.0.10 y, en un cliente, ejecutar **ipconfig /renew** y luego **ipconfig /all** para que reciba ambos dcs como servidores dns
 
-## dhcp failover
+### dhcp failover
 
 Por defecto, el rol DHCP se queda en dc1. Si queremos que dc2 también actúe como servidor DHCP, configuramos el failover (**TCP 647**).
 
@@ -467,8 +467,8 @@ Por defecto, el rol DHCP se queda en dc1. Si queremos que dc2 también actúe co
 	- **ADDS**: Crear, modificar o restablecer contraseñas
 	- Al encender DC1, consultar con `repadmin /replsummary` 
 
-# proteccion de datos
-## shadow copies (instantáneas)
+## proteccion de datos
+### shadow copies (instantáneas)
 
 Las **shadow copies** hace fotos programadas de un volumen del servidor. La primera foto marca el estado de partida, y a partir de ahí solo se guardan los bloques que cambian. El usuario recupera él mismo versiones antiguas o archivos borrados desde Previous Versions. 
 
@@ -491,7 +491,7 @@ Las **shadow copies** hace fotos programadas de un volumen del servidor. La prim
 
 > Cuidado con **Restore** sobre una carpeta entera, porque sobrescribe todo su contenido actual. Lo más seguro es **Open** y copiar solo lo que haga falta.
 
-## file server
+### file server
 
 > Antes de arrancar la VM, añadir en Proxmox un segundo disco (Hardware > Add > Hard Disk, por ejemplo de 20 GB)
 
@@ -514,7 +514,7 @@ Las **shadow copies** hace fotos programadas de un volumen del servidor. La prim
 10. Activar ABE para el recurso compartido en Server Manager.
 11. Probar en cliente
 
-## windows server backup
+### windows server backup
 
 Es la herramienta de copias de seguridad que trae Windows Server, y se instala como característica. Puede copiar archivos sueltos, volúmenes enteros, el **System State** (incluye la base de datos de AD y SYSVOL) o  **Bare Metal Recovery** para reconstruir el servidor desde cero. 
 
@@ -549,7 +549,7 @@ Para este caso, configuraremos las copias de seguridad en un servidor de archivo
 
 - Comprobarlo con riri y con chachi: la carpeta vuelve, riri entra y modifica, y chachi no la ve.
 
-## papelera ad
+### papelera ad
 
 Con la Papelera activada, un objeto borrado se guarda entero (grupos, atributos e incluso la contraseña) durante 180 días en el contenedor **Deleted Objects**. Se activa una vez para todo el bosque, no se puede desactivar y solo protege lo que se borre a partir de ese momento.
 
@@ -567,7 +567,7 @@ A modo de ejemplo, simularemos la eliminación/restauración de un usuario en AD
 - Comprobar que el usuario vuelve a la OU Usuarios, con la descripción, como miembro del GG de Economía.
 
 > Si alguien borra una OU entera, se restaura primero la OU y luego su contenido: un usuario no puede volver a una OU que no existe.
-## backup gpo
+### backup gpo
 
 GPMC tiene su propio sistema de copias para las GPO. Guarda en una carpeta las dos partes de cada GPO (la configuración en AD y los archivos de SYSVOL), junto con su security filtering y su delegation. 
 
@@ -590,7 +590,7 @@ GPMC tiene su propio sistema de copias para las GPO. Guarda en una carpeta las d
 - Volver a vincularla: clic derecho en la OU > **Link an Existing GPO...** > elegir la GPO restaurada.
 - En el cliente, `gpupdate /force` y volver a iniciar sesión. La unidad vuelve.
 
-# wsus (anillos de parches)
+## wsus (anillos de parches)
 
 WSUS (*Windows Server Update Services*) es un servicio que descarga los parches de Microsoft una sola vez y los reparte a los equipos del dominio. Funciona como un almacén central: WSUS se sincroniza con Microsoft Update y mediante GPO, los clientes se apuntan al servidor local en lugar de ir a Internet.
 
@@ -598,7 +598,7 @@ WSUS (*Windows Server Update Services*) es un servicio que descarga los parches 
 
 > OJO: wsus es legacy a partir de 2025. Lo sustituye Windows Update for Business con Intune o Autopatch.
 
-## cómo funciona
+### cómo funciona
 
 | Paso            | Quién                            | Qué pasa                                                                                                                                                                                                                 |
 | --------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -653,7 +653,7 @@ WSUS (*Windows Server Update Services*) es un servicio que descarga los parches 
 
 > Realizar mantenimiento mensual: **Options > Server Cleanup Wizard**. Rechaza las actualizaciones reemplazadas (superseded) y borra archivos sin usar.
 
-# bitlocker
+## bitlocker
 
 Para este caso, vamos a activar Bitlocker en clientes y activar una GPO vinculada a la OU de Equipos que almacene estas claves de recuperación en el DC.
 
@@ -691,9 +691,9 @@ Para este caso, vamos a activar Bitlocker en clientes y activar una GPO vinculad
 
 ![](https://imgur.com/M2UM1Fy.png)
 
-# gpos avanzadas
+## gpos avanzadas
 
-## bloquear SMB saliente
+### bloquear SMB saliente
 
 Para este caso, la idea es impedir que los equipos de la empresa se conecten a servidores SMB que estén en Internet (puerto 445 TCP saliente).
 
@@ -723,7 +723,7 @@ Get-NetFirewallRule -PolicyStore ActiveStore -DisplayName "Bloquear SMB saliente
 
 11. **Comprobar que el SMB interno sigue funcionando:** abrir `\\dc1\sysvol` desde pc01.
 
-## rule merging
+### rule merging
 
 El firewall de cada equipo aplica dos listas de reglas (*ActiveStore*): las **locales** (*PersistentStore*) y las de **GPO** (*RSOP*). El ajuste _Apply local firewall rules_ decide si se aplican las dos o solo las de GPO. 
 
@@ -741,7 +741,7 @@ El firewall de cada equipo aplica dos listas de reglas (*ActiveStore*): las **lo
 - Aplicar la directiva con `gpupdate /force`.
 - Comprobar: Crear una regla local (por ejemplo, que permita ping desde cualquier origen) y verifica que existe pero no se aplica.
 
-## firewall log
+### firewall log
 
 Es un documento que registra paquetes descartados. Se almacena generalmente en `C:\System32\LogFiles\Firewall\pfirewall.log`
 
@@ -773,7 +773,7 @@ Para este caso emplearemos la regla [SMB saliente](servicios-infraestructura-win
 
 ![](https://imgur.com/twisJNQ.png)
 
-## user rights assignment
+### user rights assignment
 
 Definen qué puede hacer una cuenta en un equipo: iniciar sesión en local, por RDP, apagarlo, etc. Cada derecho es una lista de usuarios y grupos, locales o de dominio, que se guarda en el propio equipo. 
 
@@ -799,7 +799,7 @@ En este caso, limitaremos el acceso por RDP a los administradores del dominio so
 ![](https://imgur.com/y9AL6wF.png)
 
 
-## administradores locales
+### administradores locales
 
 Es una buena práctica meter en el grupo de administradores locales a los técnicos administradores del dominio. De esta manera los técnicos son administradores en todos los PCs sin tener que tocarlos uno a uno ni conocer la contraseña de LAPS. 
 
@@ -828,9 +828,9 @@ En este caso, crearemos un grupo G_Helpdesk, y lo añadiremos por AGDLP al grupo
 
 ![](https://imgur.com/17qPKgz.png)
 
-## despliegue de software
+### despliegue de software
 
-### startup script
+#### startup script
 
 En este escenario configuraremos un script de inicio de sesión que instale openssh en todas las pcs del dominio, arranque el servicio y lo configure como automático.
 
@@ -871,7 +871,7 @@ Start-Service sshd
 
 ![](https://imgur.com/okncMco.png)
 
-### softwara installation
+#### software installation
 
 El segundo escenario es desplegar un msi directamente. Para este caso instalaremos 7zip
 
@@ -900,7 +900,7 @@ El segundo escenario es desplegar un msi directamente. Para este caso instalarem
 - En la GPO: Instalación de software > clic derecho en el paquete > Todas las tareas > Quitar… > Desinstalar inmediatamente el software de los usuarios y equipos.
 - Reinicia el PC y comprueba que 7-Zip desaparece.
 
-## security options
+### security options
 
 Se trata de los ajustes de seguridad de cada equipo: cómo se comporta la pantalla de inicio de sesión, qué protocolos antiguos se permiten, qué pasa si dejas el equipo desatendido.
 

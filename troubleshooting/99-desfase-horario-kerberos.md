@@ -1,4 +1,4 @@
-# Desfase horario en PC-01 y comportamiento de Kerberos
+## Desfase horario en PC-01 y comportamiento de Kerberos
 
 | Campo     | Valor                                      |
 | --------- | ------------------------------------------ |
@@ -9,11 +9,11 @@
 | Estado    | Cerrado: el fallo esperado no se reprodujo |
 | Fecha     | 2026-11-10                                 |
 
-## Resumen
+### Resumen
 
 Se desfasa el reloj de PC-01 unos 30 minutos respecto a DC1 para provocar el fallo de Kerberos por desfase horario (límite teórico: 5 min). **El fallo no se reprodujo**: el cliente siguió obteniendo TGT y tickets de servicio, y el DC no registró ningún rechazo (sin evento 4771). Durante la prueba se analizaron los tickets con `klist`, lo que deja varias lecciones sobre Kerberos y sobre sesiones SMB.
 
-## Entorno
+### Entorno
 
 |Elemento|Detalle|
 |---|---|
@@ -22,13 +22,13 @@ Se desfasa el reloj de PC-01 unos 30 minutos respecto a DC1 para provocar el fal
 |Cliente|PC-01 — Windows 11, unido al dominio, acceso por RDP|
 |Cuentas usadas|`NOVEMBER\cesar` (usuario estándar), `NOVEMBER\adm-cesar` (admin de dominio, ventanas elevadas)|
 
-## Síntoma
+### Síntoma
 
 Ninguno: con 30 minutos de desfase, el acceso a `\\november.lab\SYSVOL` y `\\DC1\RECURSOS` siguió funcionando.
 
-## Contexto previo
+### Contexto previo
 
-### Jerarquía de hora (línea base)
+#### Jerarquía de hora (línea base)
 
 En DC1:
 
@@ -39,7 +39,7 @@ En PC1:
 ![](https://imgur.com/x5Dkoeq.png)
 
 > Cadena: pool NTP externo → DC1 (PDC) → PC-01.
-### Cómo se provocó el desfase
+#### Cómo se provocó el desfase
 
 En DC1:
 
@@ -51,7 +51,7 @@ En PC1:
 
 > Resultado: PC-01 a las 12:56, DC1 a las 13:25.
 
-## Diagnóstico paso a paso
+### Diagnóstico paso a paso
 
 1. **Sesión nueva tras el desfase**
 
@@ -74,7 +74,7 @@ En PC1:
 
 ![](https://imgur.com/ieCb0N8.png)
 
-## Causa raíz
+### Causa raíz
 
 No hubo fallo. Hechos comprobados:
 
@@ -84,7 +84,7 @@ No hubo fallo. Hechos comprobados:
 
 > **Mecanismo no confirmado:** El cliente Kerberos de Windows compensa por su cuenta el desfase con el KDC. No verificado.
 
-## Solución
+### Solución
 
 Restaurar la hora:
 
@@ -92,22 +92,22 @@ Restaurar la hora:
 
 > Verificación: la hora de PC-01 coincide con la de DC1.
 
-## Hallazgos adicionales durante la prueba
+### Hallazgos adicionales durante la prueba
 
-### 1. `klist purge` y `net use /delete` no cortan una sesión SMB ya autenticada
+#### 1. `klist purge` y `net use /delete` no cortan una sesión SMB ya autenticada
 
 ```powershell
-net use * /delete         # desaparece R: \\DC1\RECURSOS
+net use * /delete         ## desaparece R: \\DC1\RECURSOS
 klist purge
-dir \\DC1\Recursos        # funciona
-klist                     # Cached Tickets: (0) — ni siquiera TGT
+dir \\DC1\Recursos        ## funciona
+klist                     ## Cached Tickets: (0) — ni siquiera TGT
 ```
 
 En DC1 no hubo un **4624** nuevo de cesar a esa hora: no hubo autenticación nueva, y el acceso reutilizó la sesión SMB que seguía viva por debajo. Más tarde, los tickets volvieron a aparecer.
 
 **Consecuencia práctica:** para que un usuario estrene permisos (por ejemplo, tras añadirlo a un grupo), lo fiable es **cerrar sesión en Windows** (o reiniciar).
 
-### 2. `klist sessions` frente a `quser`
+#### 2. `klist sessions` frente a `quser`
 
 |Comando|Qué muestra|
 |---|---|
@@ -115,7 +115,7 @@ En DC1 no hubo un **4624** nuevo de cesar a esa hora: no hubo autenticación nue
 |`klist sessions`|Sesiones de **inicio** de la LSA: servicios, red, ventanas elevadas y restos aún no liberados|
 
 En PC-01, `klist sessions` mostraba dos sesiones de localadmin (Session 2), pero `quser` solo mostraba a cesar: eran sesiones de inicio no liberadas, no un escritorio abierto.
-## Prevención y lecciones aprendidas
+### Prevención y lecciones aprendidas
 
 - **Comprobar siempre la hora** en problemas de autenticación, pero que funcione no demuestra que la hora esté bien.
 - **No dar por buena una hipótesis sin evidencia:** buscar el evento que la confirme (4771 / 0x25) y verificar antes que la auditoría está activa (`auditpol`).

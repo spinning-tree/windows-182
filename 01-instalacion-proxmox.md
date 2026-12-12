@@ -1,4 +1,4 @@
-# instalación de proxmox
+## instalación de proxmox
 
 - Descarga la ISO más reciente de Proxmox VE desde [https://www.proxmox.com/en/downloads] (https://www.proxmox.com/en/downloads)
 
@@ -31,9 +31,9 @@
 
 > IMPORTANTE: Proxmox crea dos almacenamientos al instalarse, sobre el mismo disco: **local**: una carpeta normal (`/var/lib/vz`) del sistema de ficheros del host donde se guardan los ISOs, plantillas de contenedores, backups y snippets de cloud-init. Y **local-lvm**: un pool **LVM-thin**. Guarda **discos de VMs y contenedores**.
 
-# comandos proxmox
+## comandos proxmox
 
-## nodo
+### nodo
 
 |Comando|Qué hace|
 |---|---|
@@ -48,7 +48,7 @@
 |**pvesm status**|Almacenamientos y espacio libre|
 |**pvesm list local**|Contenido de un almacenamiento|
 
-## máquinas virtuales
+### máquinas virtuales
 
 |Comando|Qué hace|
 |---|---|
@@ -70,7 +70,7 @@
 |**qm unlock** _vmid_|Quitar bloqueo (tras backup/snapshot fallido)|
 |**qm terminal** _vmid_|Consola serie (si está configurada)|
 
-## snapshots
+### snapshots
 
 |Comando|Qué hace|
 |---|---|
@@ -79,7 +79,7 @@
 |**qm rollback** _vmid_ _snapshot_name_|Volver a un snapshot|
 |**qm delsnapshot** _vmid_ _snapshot_name_|Borrar snapshot|
 
-## backups y restauración
+### backups y restauración
 
 |Comando|Qué hace|
 |---|---|

@@ -1,4 +1,4 @@
-# pipelines
+## pipelines
 
 Un pipeline es una cadena de montaje: el símbolo "|" pasa la salida de un comando (objetos) al siguiente.
 
@@ -32,11 +32,11 @@ Un pipeline es una cadena de montaje: el símbolo "|" pasa la salida de un coman
 - **No todo encadena:** el segundo comando debe aceptar la entrada, por valor (tipo de objeto) o por nombre de propiedad. Compruébalo con **Get-Help** _cmdlet_ **-Full**.
 - **Antes de modificar:** ejecuta primero sin la acción para ver qué objetos salen y después usa **-WhatIf**, si el cmdlet lo admite.
 
-# scripting básico
+## scripting básico
 
 Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
-## Variables y datos
+### Variables y datos
 
 
 | Cmdlet PowerShell                                             | Para qué sirve                                                                   |
@@ -46,7 +46,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **$**_nombre_ **= Read-Host** '_mensaje_'          | Pedir un dato al usuario                                                          |
 | **Write-Output** "Hola $_nombre_"                  | Enviar texto a la salida; las comillas dobles expanden variables y las simples no |
 
-## Operadores
+### Operadores
 
 
 | Cmdlet PowerShell                                   | Para qué sirve                                 |
@@ -60,7 +60,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 > En texto, estas comparaciones no distinguen mayúsculas de minúsculas.
 
-## Condiciones y bucles
+### Condiciones y bucles
 
 
 | Cmdlet PowerShell                                                                                                             | Para qué sirve                                         |
@@ -75,7 +75,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 > **foreach** es una instrucción del lenguaje; **ForEach-Object** procesa objetos dentro de un pipeline.
 
-## Errores y ejecución
+### Errores y ejecución
 
 
 | Cmdlet PowerShell                                                             | Para qué sirve                                                                                                     |
@@ -87,7 +87,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 > La política de ejecución no es una barrera de seguridad.
 
-## Funciones
+### Funciones
 
 
 | Cmdlet PowerShell                                                                               | Para qué sirve                                                                                                                                                                          |
@@ -108,9 +108,9 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 > Las líneas **\[Parameter()\]** van dentro de **param ( )**, justo antes del parámetro al que afectan.
 
 
-# comandos
+## comandos
 
-## ayuda
+### ayuda
 
 
 | Cmdlet PowerShell                                   | Ejecutable / CMD | Para qué sirve                                               |
@@ -121,7 +121,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | _comando_ \| **Get-Member**                         | —               | Ver el tipo de objeto, sus propiedades y métodos             |
 | **Update-Help** [**-UICulture** *en-US*] |  | Descarga los archivos de ayuda |
 
-## equipo y sistema
+### equipo y sistema
 
 
 | Cmdlet PowerShell                                                          | Ejecutable / CMD                                                 | Para qué sirve                                                                                                  |
@@ -137,7 +137,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Start-Process** _programa_ **-Verb RunAs**                               | —                                                               | Lanza el programa elevado; UAC pide confirmación a un admin o credenciales a un usuario estándar               |
 | **Start-Process** _programa_ **-Credential** _dominio\usuario_             | **runas /user:**_dominio\usuario_ _programa_                     | Lanza el programa como otro usuario, sin elevarlo                                                                |
 
-## servicios y procesos
+### servicios y procesos
 
 | Cmdlet PowerShell                                                                       | Ejecutable / CMD                                                               | Para qué sirve                                                                         |
 | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
@@ -154,7 +154,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 
 
-## reparación del sistema
+### reparación del sistema
 
 
 | Cmdlet PowerShell                                                            | Ejecutable / CMD                                              | Para qué sirve                                                                                      |
@@ -165,7 +165,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Export-WindowsDriver -Online -Destination** _ruta_                         | **DISM /Online /Export-Driver /Destination:**_ruta_           | Exporta los controladores de terceros                                                                |
 | —                                                                           | **pnputil /add-driver** _ruta_\\\\*.inf **/subdirs /install** | Añade e instala los controladores exportados que correspondan al equipo                             |
 
-## diagnóstico y hardware
+### diagnóstico y hardware
 
 
 | Cmdlet PowerShell                            | Ejecutable / CMD                                      | Para qué sirve                                                                                                  |
@@ -183,7 +183,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Get-PnpDevice -PresentOnly -Status Error** | **pnputil /enum-devices /problem**                    | Lista dispositivos con problemas                                                                                 |
 | **(Get-CimInstance Win32_OperatingSystem).LastBootUpTime** | **systeminfo** | Fecha del último arranque |
 
-## archivos y carpetas
+### archivos y carpetas
 
 
 | Cmdlet PowerShell                                                                            | Ejecutable / CMD                              | Para qué sirve                                                                             |
@@ -205,7 +205,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Select-String -Path** _archivo_ **-Pattern** _"texto"_                                     | **findstr /i** _"texto"_ _archivo_            | Busca texto sin distinguir mayúsculas                                                      |
 | **Get-ChildItem** *ruta* **-Recurse -File -Force** [**-ErrorAction SilentlyContinue**] \| **Sort-Object Length -Descending** \| **Select-Object -First** *n* |  | Archivos más grandes, ocultos incluidos y sin errores de acceso |
 
-## optional features
+### optional features
 
 
 | Cmdlet PowerShell                                                          | Ejecutable / CMD                                                   | Para qué sirve                                                                              |
@@ -217,7 +217,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Disable-WindowsOptionalFeature -Online -FeatureName** _nombre_           | **DISM /Online /Disable-Feature /FeatureName:**_nombre_            | Desactiva una característica                                                                |
 | —                                                                         | **OptionalFeatures**                                               | Abre la ventana «Activar o desactivar las características de Windows» (cliente)           |
 
-## cuentas y grupos
+### cuentas y grupos
 
 
 | Cmdlet PowerShell                                                                                  | Ejecutable / CMD                                               | Para qué sirve                                                  |
@@ -230,7 +230,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | {**Add-LocalGroupMember** \| **Remove-LocalGroupMember**} **-Group** _grupo_ **-Member** _usuario_ | **net localgroup** _grupo_ _usuario_ {**/add** \| **/delete**} | Añadir o quitar miembros locales (de dominio:_DOMINIO\usuario_) |
 | —                                                                                                 | **net accounts**                                               | Ver la directiva local de contraseñas y bloqueo                 |
 
-## recursos compartidos
+### recursos compartidos
 
 
 | Cmdlet PowerShell                                                                                            | Ejecutable / CMD                                                                                                 | Para qué sirve                                                                                 |
@@ -245,7 +245,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Get-SmbSession**                                                                                           | **net session**                                                                                                  | Ver, elevado y en el servidor, quién está conectado                                           |
 | **Get-SmbOpenFile**                                                                                          | **net file**                                                                                                     | Ver, elevado y en el servidor, los archivos abiertos por SMB                                    |
 
-## permisos ntfs
+### permisos ntfs
 
 
 | Cmdlet PowerShell                     | Ejecutable / CMD                                                               | Para qué sirve                                                                                                            |
@@ -261,7 +261,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 > **Permisos:** `F` control total, `M` modificar, `RX` lectura y ejecución, `R` lectura, `W` escritura; **Herencia:** `(OI)` se aplica a archivos y `(CI)` a subcarpetas; para un archivo, omite ambos. **No propagar: `(NP)`** limita la herencia a los hijos directos; no afecta solo a archivos.
 
-## red
+### red
 
 | Cmdlet PowerShell                                   | Ejecutable / CMD                          | Para qué sirve                                                                                                                 |
 | --------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -278,7 +278,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Get-NetRoute**                                    | **route print**                           | Ver la tabla de rutas; útil, por ejemplo, para revisar las que añade una VPN                                                  |
 | **Test-Connection** *destino* **-Count** *n* **-Quiet** |  | Ping que devuelve solo True o False |
 
-## dns
+### dns
 
 
 | Cmdlet PowerShell                                                                                                    | Ejecutable / CMD                                                                        | Para qué sirve                                                                                             |
@@ -291,7 +291,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Get-DnsClientServerAddress**                                                                                       | **ipconfig /all**                                                                       | Ver los servidores DNS configurados                                                                         |
 | **Set-DnsClientServerAddress -InterfaceAlias** _"interfaz"_ {**-ServerAddresses** _ip_ \| **-ResetServerAddresses**} | **netsh interface ipv4 set dnsservers name=**_"interfaz"_ {**static** _ip_ \| **dhcp**} | Fijar un DNS o volver al automático (elevado)                                                              |
 
-## fecha y hora
+### fecha y hora
 
 
 | Cmdlet PowerShell               | Ejecutable / CMD                                                                                                                                                        | Para qué sirve                                                                                                 |
@@ -309,7 +309,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **(Get-Date).AddDays(** *n* **)** |	| Calcular una fecha (en negativo calcula hacia atrás) | 
 | **((Get-Date)** - *fecha* **).TotalHours** | | Horas transcurridas desde una fecha (también TotalDays, minutes, seconds) | 
 
-## visor de eventos
+### visor de eventos
 
 
 | Cmdlet PowerShell                                                                                                               | Ejecutable / CMD                                                                       | Para qué sirve                                             |
@@ -326,7 +326,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 > Ejemplos de _registro_: `Security`, `System`, `Microsoft-Windows-SMBServer/Security` y `DFS Replication`.
 
-## auditorías
+### auditorías
 
 | Cmdlet PowerShell | Ejecutable / CMD                                                                                                                                                             | Para qué sirve                                                                        |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -335,7 +335,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | —                | **auditpol /list /subcategory:***                                                                                                                                            | Listar categorías y subcategorías                                                    |
 | —                | **auditpol /set** {**/category:**_"categoría"_ \| **/subcategory:**_"subcategoría"_} [**/success:**{**enable** \| **disable**}] [**/failure:**{**enable** \| **disable**}] | Activar o desactivar la auditoría de éxitos o fallos; indica al menos una de las dos |
 
-## soporte remoto
+### soporte remoto
 
 
 | Cmdlet PowerShell                                                             | Ejecutable / CMD                | Para qué sirve                                                                                                                                    |
@@ -348,7 +348,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Exit-PSSession**                                                            | **exit**                        | Salir de la sesión remota                                                                                                                         |
 | **Invoke-Command -ComputerName** _equipo_ **-ScriptBlock {** _comandos_ **}** | **winrs -r:**_equipo_ _comando_ | Ejecutar un comando en remoto; el cmdlet admite varios equipos (usar nombre de equipo, no la ip) separados por comas                                                                 |
 
-## firewall
+### firewall
 
 
 | Cmdlet PowerShell                                                                                                                                                                                                 | Ejecutable / CMD                                                                                                                                                                                         | Para qué sirve                                                                    |
@@ -368,7 +368,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | {**Enable-NetFirewallRule** \| **Disable-NetFirewallRule**} **-DisplayGroup** _"grupo"_                                                                                                                           | **netsh advfirewall firewall set rule group=**_"grupo"_ **new enable=**{**yes** \| **no**}                                                                                                               | Habilitar o deshabilitar un grupo de reglas                                        |
 | **Remove-NetFirewallRule -DisplayName** _"nombre"_                                                                                                                                                                | **netsh advfirewall firewall delete rule name=**_"nombre"_                                                                                                                                               | Borrar las reglas con ese nombre (compruébalas antes; puede haber varias)         |
 
-## bitlocker
+### bitlocker
 
 
 | Cmdlet PowerShell                                                                                                    | Ejecutable / CMD                                                             | Para qué sirve                                                                                            |
@@ -387,7 +387,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Enable-BitLockerAutoUnlock -MountPoint** _unidad_                                                                  | **manage-bde -autounlock -enable** _unidad_                                  | Activar el desbloqueo automático de una unidad de datos                                                   |
 | —                                                                                                                   | **manage-bde -forcerecovery** _unidad_                                       | **Con precaución:** elimina los protectores TPM y fuerza la recuperación en el siguiente arranque        |
 
-# windows server
+## windows server
 
 
 | **Cmdlet PowerShell**                                                                    | **Ejecutable / CMD** | **Para qué sirve**                                                        |
@@ -396,7 +396,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **klist get** _spn_                                                                     | —                   | Pide un ticket para un servicio concreto (p. ej.,`cifs/`_dc1.dominio.lab_) |
 | **repadmin /replicate** _destino_ _origen__DC=dominio,DC=lab_                          | —                   | Fuerza la replicación de una partición entre dos DC                      |
 
-## active directory
+### active directory
 
 
 | Cmdlet PowerShell                                                                                                                                            | Ejecutable / CMD                                                      | Para qué sirve                                                                  |
@@ -426,7 +426,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 > Una cuenta de AD con accountExpires en 9223372036854775807 significa que nunca expira
 
-## Dominio y relación de confianza
+### Dominio y relación de confianza
 
 
 | Comando                                                           | Para qué sirve                                                                                           |
@@ -437,7 +437,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **nltest /dsregdns**                                              | En el DC, vuelve a registrar sus SRV en el DNS                                                            |
 | **Restart-Service netlogon**                                      | En el DC, vuelve a registrar sus SRV en el DNS (alternativa a nltest /dsregdns)                           |
 
-## Kerberos
+### Kerberos
 
 
 | Comando             | Para qué sirve                                                                                                          |
@@ -448,7 +448,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **klist purge**     | Borra los tickets de la sesión y obliga a pedir otros nuevos, por ejemplo tras añadir al usuario a un grupo            |
 | **klist sessions**  | Lista las sesiones de inicio abiertas en el equipo, con su LogonId                                                       |
 
-## GPO
+### GPO
 
 
 | Comando                                                                                       | Para qué sirve                                                                                                                                |
@@ -459,7 +459,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **gpresult /v**                                                                               | Detalle verbose en la consola (ajustes que ganaron)                                                                                            |
 | **gpresult /z**                                                                               | Detalle super-verbose en la consola (ajustes que ganaron y los que perdieron)                                                                  |
 
-## LAPS
+### LAPS
 
 
 | Comando                                                                                       | Para qué sirve                                                                                        |
@@ -472,7 +472,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Reset-LapsPassword**                                                                        | Rota la contraseña al momento, haya caducado o no. Se ejecuta en el cliente, como administrador local |
 | **Set-LapsADPasswordExpirationTime -Identity** _equipo_                                       | Marca la contraseña como caducada en AD, igual que_Expire now_                                        |
 
-## Salud del DC
+### Salud del DC
 
 | Comando                                                           | Para qué sirve                                                        |
 | ----------------------------------------------------------------- | ---------------------------------------------------------------------- |
@@ -480,7 +480,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **dcdiag /q**                                                     | Diagnóstico del DC mostrando solo errores                             |
 | **dcdiag /test:**{**dns** \| **replications** \| **sysvolcheck**} | Diagnosticar una parte concreta del DC (**dns** = prueba DNS completa) |
 
-## Replicación de AD
+### Replicación de AD
 
 | Comando                                                         | Para qué sirve                                       |
 | --------------------------------------------------------------- | ----------------------------------------------------- |

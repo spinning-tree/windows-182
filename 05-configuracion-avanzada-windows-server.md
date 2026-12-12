@@ -1,8 +1,8 @@
-# configuración avanzada
+## configuración avanzada
 
 > Previamente es necesario [configurar windows server](configuracion-basica-windows-server.md)
 
-## glosario básico
+### glosario básico
 
 - **AGDLP** es la convención de Microsoft para dar acceso a recursos: los usuarios (Accounts) se meten en grupos **globales** que representan quiénes son (G_Economía), esos grupos se meten en grupos **locales de dominio**, uno por recurso y nivel de acceso (DL_Economía_Modificar, DL_Economía_Lectura), y los **permisos** se dan solo a los DL. Así, tras configurar los permisos una vez, las altas, bajas y cambios se gestionan moviendo usuarios entre grupos, sin volver a tocar las ACLs.
 - **SMB (permisos de recurso compartido)**: solo se aplican al acceder por la red (\servidor\carpeta). Hay tres niveles: Lectura, Cambiar y Control total. Se configuran en Propiedades → Compartir → Uso compartido avanzado → Permisos. La práctica habitual es dejarlos abiertos (Usuarios autenticados → Control total) y controlar el acceso en NTFS.
@@ -27,7 +27,7 @@
 - **mDNS**: al igual que **LLMNR** son servicios de DNS por multicast (misma red local) a la `224.0.0.252`. NetBIOS hace lo mismo por broadcast. mDNS añade el sufijo `.local`. Es un riesgo de seguridad.
 - **SRV**: es un tipo de registro DNS que indica **qué servidor ofrece un servicio concreto en un dominio, y por qué puerto**. Ejemplo: `_ldap._tcp.dc._msdcs.november.lab` es un SRV que anuncia un servicio en dc por tcp para ldap en el dominio november.lab.
 
-## gpos
+### gpos
 
 Las GPO's son paquetes de configuraciones que se definen en el DC y se almacenan en la carpeta SYSVOL que los clientes descargan. Se linkean a una OU (afecta a todos los equipos/usuarios de esa OU)
 
@@ -38,7 +38,7 @@ Otra cosa:
 > En las GPOS, te encontrarás dos secciones:
 > - **Directivas**: se imponen. El usuario ve la opción en gris y no puede cambiarla, y si quitas la GPO, el ajuste desaparece.
 >- **Preferencias**: escriben el ajuste como si lo hubiera configurado el usuario, así que puede cambiarlo. Por defecto se vuelven a aplicar en cada actualización de directivas, salvo que marques “Aplicar una vez”. Si quitas la GPO, el ajuste se queda, salvo que marques “Quitar este elemento cuando ya no se aplique”.
-### gpos de usuarios
+#### gpos de usuarios
 
 1. Abrir **gpmc.msc** en DC -> OU del dominio -> click derecho en Usuarios -> _Create a GPO in this domain, and Link it here_ → nombrarla
 
@@ -77,7 +77,7 @@ Otra cosa:
 
 
 > **Delegation** contiene todos los permisos de una GPO, **Security Filtering** saca de esos permisos quién tiene *Read* and *Apply* (es decir quién puede leer la GPO y se le aplica al mimo tiempo). **Es obligatorio que los Authenticated Users tengan permiso de lectura.**
-### gpos de grupos
+#### gpos de grupos
 
 1. **Creamos el grupo.** En dsa.msc, clic derecho en la OU **Grupos** → _New → Group_ → *nombre del grupo*, ámbito **Global**, tipo **Security**.
 
@@ -94,9 +94,9 @@ Otra cosa:
 
 3. **Comprobar.** Cerrar la sesión los usuarios y volver a entrar (el token tiene que recoger el grupo nuevo).
 
-### gpos de equipos
+#### gpos de equipos
 
-#### mensaje de bienvenida
+##### mensaje de bienvenida
 
 1. **Crear la GPO:** En gpmc.msc, clic derecho en **Equipos** → _Create a GPO in this domain, and Link it here_ → nombre -> *mensaje*
 
@@ -116,7 +116,7 @@ Otra cosa:
 
 ![](https://imgur.com/0Gt3AVg.png)
 
-#### habilitar conexiones remotas desde dc
+##### habilitar conexiones remotas desde dc
 
 1. **Crear y vincular la GPO.** En la GPMC, clic derecho en la OU de equipos, _Crear un GPO en este dominio y vincularlo aquí_, con el nombre `EQ - Firewall - Admin remota`.
 2. **Abrir el nodo del firewall.** Editar la GPO y luego: _Configuración del equipo → Directivas → Configuración de Windows → Configuración de seguridad → Firewall de Windows Defender con seguridad avanzada → Reglas de entrada_.
@@ -139,7 +139,7 @@ Otra cosa:
     - `ping PC-01`
     - `\\PC-01\c$` en el Explorador, con una cuenta que sea admin local del equipo.
 
-#### Group Policy Update
+##### Group Policy Update
 En este caso, habilitaremos una GPO para actualizar las propias GPOS que creemos en el DC, desde el propio `gpmc.msc`(esto es para evitar tener que realizar `gpupdate /force` máquina por máquina)
 
 - Creas la GPO en Equipos, y editar: _Computer Configuration > Policies > Windows Settings > Security Settings > Windows Defender Firewall with Advanced Security > Inbound Rules_.
@@ -162,24 +162,24 @@ En este caso, habilitaremos una GPO para actualizar las propias GPOS que creemos
 5. **OK**, `gpupdate /force` en un cliente y comprobar con `net localgroup "Remote Desktop Users"` que aparece el grupo.
 
 > Un detalle importante: usa **Update** y no **Replace**. Replace borra todos los miembros actuales del grupo local y deja solo los que pongas en la GPO. Con _Administrators_, ese error te puede dejar sin acceso.
-### configuración avanzada gpos
+#### configuración avanzada gpos
 
-#### Herencia
+##### Herencia
 Si creas una sub-OU dentro de Equipos y modificas la misma GPO, el equipo hereda la de Equipos pero gana la que está más cerca del equipo, la de la sub-OU.
 
 ![](https://imgur.com/6Sbfs1U.png)
 
-#### Block Inheritance
+##### Block Inheritance
 Se pone en una OU y corta todas las GPOs que vienen de arriba, menos las que están en _Enforced_. En este ejemplo, la sub-OU portátiles, no heredará las GPOs de la OU Equipos que la contiene.
 
 ![](https://imgur.com/WobfoyP.png)
 
-#### Enforced
+##### Enforced
 Se pone en el vínculo de una GPO (no en la OU), y gana a lo que digan las GPOs de las sub-OUs que haya debajo. Aunque la sub-OU tenga block inheritance, esta sí se impone.
 
 ![](https://imgur.com/TcY3E6Q.png)
 
-#### Loopback processing
+##### Loopback processing
 Generalmente, las GPOs de usuario dependen de la OU del usuario. Con loopback que dependan solamente del equipo en el que inicia sesión, o del equipo más el usuario. 
 
 > Tiene dos modos: **Merge**, el usuario recibe sus GPOS y las del equipo (si hay contradicción, gana el equipo). **Replace**, el usuario recibe las OUs del equipo e ignora las suyas.
@@ -192,7 +192,7 @@ Generalmente, las GPOs de usuario dependen de la OU del usuario. Con loopback qu
 
 ![](https://imgur.com/bH6iVqz.png)
 
-#### DDP/FGPP
+##### DDP/FGPP
 En la Default Domain Policy (Una GPO que afecta a todo el dominio) se definen generalmente las políticas de contraseña y bloqueo, etc. 
 
 1. En GPMC, clic derecho en **Default Domain Policy** > **Editar**
@@ -237,7 +237,7 @@ Para **FGPP** (*Fine-Grained Password Policies*), definimos una política más r
 
 7. Verificar:
     - En ADAC, clic derecho en un usuario Domain Admin > **Ver configuración de contraseña resultante**.
-# SMB + NTFS
+## SMB + NTFS
 
 Microsoft utiliza una convención para dar acceso a recursos llamada AGDLP ((Accounts → Global → Domain Local → Permissions). Básicamente defines Grupos Globales (agupan usuarios por departamento, ej. Economía) y Grupos locales de dominio (DL) por cada recurso y nivel de acceso (quién puede hacer qué sobre qué), ejemplo: DL_Economía_Modificar, DL_Economía_Lectura, DL_Impresora_Imprimir, etc.
 
@@ -283,7 +283,7 @@ LAB
 
 ![](https://imgur.com/fA2k7Rc.png)
 
-## abe
+### abe
 Access-Based Enumeration (ABE) permite que los usuarios solo vean la carpeta y archivos a los que tienen acceso. Se activa en el recurso compartido, no en NTFS:
 
 1. **Server Manager** → **File and Storage Services** → **Shares**.
@@ -294,7 +294,7 @@ Access-Based Enumeration (ABE) permite que los usuarios solo vean la carpeta y a
 
 ![](https://imgur.com/QXV8al5.png)
 
-## gpp
+### gpp
 
 El siguiente escenario es crear una gpp para que cada usuario tenga una unidad de red mapeada a la carpeta de su departamento, además de una segunda unidad de red **recursos** donde todos pueden acceder, pero solo rh puede modificar. Para este ejemplo, hemos creado la siguiente estructura:
 
@@ -331,7 +331,7 @@ C:\RECURSOS → \\DC1\RECURSOS (ABE)
 
 5. Repetir los pasos 3 y 4 para `\\DC1\RH` (S:, G_RH) y `\\DC1\OPS` (S:, G_Operaciones).
 6. Una última unidad para `\\DC1\RECURSOS`, letra **R:**, **sin** item-level targeting.
-## redirección de carpetas
+### redirección de carpetas
 
 Consiste en que Documentos y Escritorio de cada usuario no se guarden en el disco del PC, sino en una carpeta suya del servidor, aunque el usuario las siga viendo en el sitio de siempre. 
 
@@ -362,7 +362,7 @@ Consiste en que Documentos y Escritorio de cada usuario no se guarden en el disc
 
 ![](https://imgur.com/Q40U9zo.png)
 
-# RSAT 
+## RSAT 
 Es importante tener en cuenta que la contraseña Administrator no debe usarse para el día. Lo ideal es crear una cuenta separada para cada admin (trazabilidad) y que el DC pueda gestionarse desde una estación a través de RSAT.
 
 En este ejemplo, utilizaremos el usuario `cesar` y la cuenta `adm-cesar`

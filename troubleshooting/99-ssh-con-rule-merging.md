@@ -1,6 +1,6 @@
-# Regla local ssh de firewall habilitada que no se aplica (rule merging)
+## Regla local ssh de firewall habilitada que no se aplica (rule merging)
 
-## Resumen
+### Resumen
 
 |Campo|Valor|
 |---|---|
@@ -14,7 +14,7 @@
 
 Un usuario con permisos de administrador local instala el servidor OpenSSH en su equipo. El instalador crea una regla local de entrada para el TCP 22, pero no es posible conectarse desde otro equipo. Hay dos causas encadenadas: la regla se crea por defecto para el perfil Private solamente, y la GPO del dominio impide aplicar reglas locales (_rule merging_ desactivado). La solución es crear la regla en una GPO, limitada al equipo y al origen autorizados.
 
-## Entorno
+### Entorno
 
 | Elemento             | Detalle                                                                                                                                                                        |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -26,17 +26,17 @@ Un usuario con permisos de administrador local instala el servidor OpenSSH en su
 | Cuentas usadas       | Administrador (elevación en pc01), usuario de dominio en pc02                                                                                                                  |
 | Requisito previo     | El usuario tiene permisos de administrador local en pc01                                                                                                                       |
 
-## Síntoma
+### Síntoma
 
 "Soy desarrollador, tengo permisos de administrador en mi equipo. He activado el servidor SSH para conectarme desde otro equipo y no funciona."
 
-## Contexto previo
+### Contexto previo
 
 - El usuario instala la característica OpenSSH Server en pc01 desde una consola elevada.
 - El instalador crea la regla local de entrada `OpenSSH SSH Server (sshd)` (TCP 22, _Allow_), pero solo para el perfil **Private**.
 - pc01 está en el perfil **Domain**.
 
-## Diagnóstico paso a paso
+### Diagnóstico paso a paso
 
 1. **Primer intento de solución (técnico).** Como pc01 está en Domain, se añade el perfil Domain a la regla local. La regla queda con `Profile: Domain, Private`. Sigue sin funcionar.
 
@@ -83,7 +83,7 @@ Un usuario con permisos de administrador local instala el servidor OpenSSH en su
 
 
 > Resultado: `AllowLocalFirewallRules: False` en Domain, Private y Public. La GPO tiene el _rule merging_ desactivado en los tres perfiles.
-## Causa raíz
+### Causa raíz
 
 Dos causas encadenadas:
 
@@ -92,7 +92,7 @@ Dos causas encadenadas:
 
 > Sin ninguna regla de permiso aplicada, el tráfico entrante al TCP 22 cae en la acción por defecto del perfil: bloquear.
 
-## Solución
+### Solución
 
 Crear una GPO limitada al equipo de destino y al origen autorizado.
 
@@ -125,7 +125,7 @@ Crear una GPO limitada al equipo de destino y al origen autorizado.
 
 5. **Actualizar la directiva y la pertenencia al grupo en pc01:** `gpupdate /force` y reinicio del equipo. El reinicio renueva el ticket Kerberos de la cuenta del equipo, que pasa a incluir el nuevo grupo. Sin reiniciar, se consigue lo mismo con `klist purge -li 0x3e7` antes del `gpupdate /force`.
 
-## Verificación
+### Verificación
 
 - En pc01, la regla de la GPO aparece en la directiva efectiva y se aplica:
 
@@ -140,7 +140,7 @@ Crear una GPO limitada al equipo de destino y al origen autorizado.
 - Inicio de sesión por SSH desde pc02 a pc01 correcto.
 
 ![](https://imgur.com/S4ETRUw.png)
-## Prevención y lecciones aprendidas
+### Prevención y lecciones aprendidas
 
 - **`Enabled: True` no significa que la regla funcione.** Lo que importa es `PrimaryStatus` y `EnforcementStatus` en el ActiveStore. `EnforcementStatus` indica la causa exacta (`LocalFirewallRulesNotAllowed`, `ProfileInactive`).
 - **PersistentStore y ActiveStore no son lo mismo.** El primero contiene solo las reglas locales guardadas en el equipo. El segundo es la directiva efectiva: GPO, reglas locales y temporales.

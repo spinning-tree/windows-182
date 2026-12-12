@@ -1,5 +1,5 @@
-# Hora y zona horaria incorrectas en el dominio
-## Resumen
+## Hora y zona horaria incorrectas en el dominio
+### Resumen
 
 |Campo|Valor|
 |---|---|
@@ -18,7 +18,7 @@ Las horas de modificación de los archivos y de la sincronización aparecen 9 ho
 
 Se corrigió la fuente de hora del PDC con NTP público y la zona horaria de los clientes mediante GPO.
 
-## Entorno
+### Entorno
 
 - Dominio: `november.lab`
 - DC1 (10.10.10.10): emulador de PDC, AD DS, DNS, DHCP y servidor de archivos. VM 102 en Proxmox VE.
@@ -26,18 +26,18 @@ Se corrigió la fuente de hora del PDC con NTP público y la zona horaria de los
 - Salida a Internet del lab: NAT de Proxmox (vmbr1 → vmbr0).
 - Todas las VMs se crearon a partir de plantillas.
 
-## Síntoma
+### Síntoma
 
 - El Centro de sincronización muestra las horas de modificación de los archivos 9 horas por detrás de la hora real.
 - `w32tm /query /status` en el cliente muestra _Last Successful Sync Time: 3:19 AM_ cuando en Madrid son las 12:19.
 - El reloj de la barra de tareas también está mal. No se notó antes porque las VMs se usan por consola.
 
-## Contexto previo
+### Contexto previo
 
 - Las plantillas se instalaron con la zona horaria por defecto (Pacific Standard Time), y todas las VMs creadas a partir de ellas la heredaron.
 - Desde que se promovió, DC1 nunca se ha configurado con una fuente NTP externa.
 
-## Diagnóstico paso a paso
+### Diagnóstico paso a paso
 
 1. **¿Es la hora o la zona horaria?** La diferencia es de exactamente 9 horas, que es la que hay entre UTC-8 (Pacífico) y UTC+1 (Madrid). Eso apunta a la zona horaria, no a un reloj desfasado.
 2. **Fuente de hora del cliente:**
@@ -53,14 +53,14 @@ Se corrigió la fuente de hora del PDC con NTP público y la zona horaria de los
     - En PC-01, como administrador: `w32tm /resync` y después `w32tm /query /status`.
     - Resultado: **Stratum 2**. El 4 era un valor de una sincronización anterior.
 
-## Causa raíz
+### Causa raíz
 
 - **Zona horaria:** es una configuración local de cada equipo y no se sincroniza por el dominio. Las plantillas tenían Pacific Standard Time y todas las VMs la heredaron.
 - **Fuente de hora:** el emulador de PDC es la raíz de la jerarquía de hora del dominio. Sin una fuente externa configurada, todo el dominio depende del reloj de una sola máquina, que en este caso es una VM.
 
 > NTP y Kerberos trabajan en UTC, así que una zona horaria mal configurada no rompe la autenticación. Sí la rompe un desfase de hora real superior a 5 minutos entre cliente y DC.
 
-## Solución
+### Solución
 
 **1. NTP externo en el PDC (DC1)**
 
@@ -107,7 +107,7 @@ Romance Standard Time. Se ajustó en DC1:
 
 ![](https://imgur.com/I31GycC.png)
 
-## Prevención y lecciones aprendidas
+### Prevención y lecciones aprendidas
 
 - **La hora se sincroniza; la zona horaria no.** NTP iguala la UTC de todos los equipos, pero cada uno muestra esa hora según su zona horaria local.
 - Configurar la zona horaria **en la plantilla**, antes de clonar, y mantenerla además por GPO para corregir cambios manuales.

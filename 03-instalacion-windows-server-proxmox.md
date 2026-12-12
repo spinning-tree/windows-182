@@ -1,6 +1,6 @@
-# instalación de windows server
-
 ## instalación de windows server
+
+### instalación de windows server
 
 1. La instalación de windows server sigue los mismos pasos que para [instalar windows](02-instalacion-windows-proxmox.md) 
 

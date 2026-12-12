@@ -1,4 +1,4 @@
-# Credenciales incorrectas al promocionar un DC adicional
+## Credenciales incorrectas al promocionar un DC adicional
 
 | Campo              | Valor                               |
 | ------------------ | ----------------------------------- |
@@ -9,7 +9,7 @@
 | Prioridad          | Media                               |
 | Estado             | Resuelto                            |
 | Abierto / Resuelto | 16/11/2026 22:28 / 16/11/2026 23:34 |
-## Resumen
+### Resumen
 
 Al promocionar DC2 como controlador de dominio adicional de _november.lab_, el asistente de AD DS rechazaba las credenciales de _NOVEMBER\Administrator_ con el mensaje de usuario o contraseña incorrectos, aunque la contraseña era correcta.
 
@@ -17,7 +17,7 @@ Al promocionar DC2 como controlador de dominio adicional de _november.lab_, el a
 
 **Solución:** usar el formato UPN, _administrator@november.lab_.
 
-## Entorno
+### Entorno
 
 |Elemento|Detalle|
 |---|---|
@@ -26,16 +26,16 @@ Al promocionar DC2 como controlador de dominio adicional de _november.lab_, el a
 |DC1|10.0.0.10, AD DS + DNS + DHCP, todos los roles FSMO|
 |DC2|10.0.0.11, clonado de una plantilla de Windows Server generalizada con sysprep, en grupo de trabajo, DNS apuntando a DC1|
 |Operación|Add a domain controller to an existing domain|
-## Síntoma
+### Síntoma
 
 - El asistente de promoción rechaza las credenciales _NOVEMBER\Administrator_ con el aviso de que son incorrectas.
 - La contraseña se comprobó escribiéndola en el Bloc de notas de ambos DC, e incluso se cambió por la misma. El fallo persistía.
 - Desde DC2, el acceso a \dc1\sysvol también fallaba.
-## Diagnóstico
+### Diagnóstico
 
 El método fue descartar capas de abajo arriba: red, DNS, hora, identidad del equipo, credenciales, autenticación y autorización.
 
-### Red y DNS: descartados
+#### Red y DNS: descartados
 
 ```
 PS C:\> nslookup november.lab
@@ -48,7 +48,7 @@ Address:  10.0.0.10
 
 DC2 resuelve el dominio a través de DC1 y tiene conectividad con él y con Internet.
 
-### Hora: descartada
+#### Hora: descartada
 
 Al principio **Get-Date** mostraba 9 horas de diferencia entre DC1 y DC2:
 
@@ -70,7 +70,7 @@ PS C:\> w32tm /stripchart /computer:dc1.november.lab /samples:3 /dataonly
 
 > Medio segundo, muy por debajo del límite de 5 minutos de Kerberos.
 
-### SID duplicado: descartado
+#### SID duplicado: descartado
 
 Un clon sin sysprep tendría el mismo SID de máquina que DC1, y por tanto el mismo SID que el dominio, lo que rompe la autenticación.
 
@@ -81,13 +81,13 @@ DC2 - SID local (whoami /user) : S-1-5-21-1952344775-1730565551-2401558512-500
 
 Son distintos: el sysprep de la plantilla funcionó.
 
-### Puertos: descartados
+#### Puertos: descartados
 
 **Test-NetConnection** desde DC2 hacia DC1: los puertos 88 (Kerberos), 389 (LDAP) y 445 (SMB) responden con **TcpTestSucceeded: True**.
 
 > _dc1_ se resolvía a una IPv6 de enlace local (fe80::). Como DC2 estaba en un grupo de trabajo, no tenía sufijo DNS; el nombre corto no lo resolvía el DNS sino **LLMNR**, y Windows prefiere IPv6. No era la causa, pero era una pista de que los nombres cortos no pasaban por el DNS.
 
-### Credenciales: válidas
+#### Credenciales: válidas
 
 La directiva de auditoría de DC1 solo registraba los **éxitos** en _Credential Validation_ y _Kerberos Authentication Service_, así que los fallos no dejaban rastro. Se activó la auditoría de fallos:
 
@@ -107,7 +107,7 @@ Error Code:          0x0
 
 **Error Code 0x0 = validación correcta.** La contraseña estaba bien y DC1 la aceptaba.
 
-### Autenticación: correcta, pero con NTLM
+#### Autenticación: correcta, pero con NTLM
 
 ```
 PS C:\> net use \\dc1.november.lab\sysvol /user:november\Administrator
@@ -132,7 +132,7 @@ Package Name:            NTLM V2
 
 La sesión se crea, pero **con NTLM, no con Kerberos**. Además, **klist** en DC2 mostraba 0 tickets.
 
-### Autorización: el fallo solo afecta a SYSVOL y NETLOGON
+#### Autorización: el fallo solo afecta a SYSVOL y NETLOGON
 
 |Recurso|Resultado|
 |---|---|
@@ -141,13 +141,13 @@ La sesión se crea, pero **con NTLM, no con Kerberos**. Además, **klist** en DC
 |\dc1.november.lab\sysvol|Acceso denegado|
 
 Las GPO del dominio quedaron descartadas: estaban vinculadas a la OU _Equipos_, no a _Domain Controllers_, y DC2 aún no estaba en el dominio.
-## Causa raíz
+### Causa raíz
 
 - **Hardened UNC Paths.** Desde Windows 10 y Server 2016, el cliente exige por defecto **autenticación mutua e integridad** para \*\SYSVOL y \*\NETLOGON. Con NTLM el servidor no demuestra su identidad, así que el cliente rechaza la conexión aunque la sesión sea válida. Por eso C$ funcionaba y SYSVOL no.
 - **¿Por qué NTLM?** El reino de Kerberos es el nombre DNS del dominio (NOVEMBER.LAB), y el KDC se localiza por DNS con el registro SRV **_kerberos._tcp.november.lab**. Un equipo unido al dominio sabe que NOVEMBER equivale a november.lab. Un equipo en grupo de trabajo no. Con NOVEMBER\Administrator, DC2 no encontraba el KDC y recurría a NTLM.
 - **El asistente de AD DS** necesita acceder a SYSVOL y chocaba con lo mismo, pero lo mostraba como "credenciales incorrectas".
 
-## Solución
+### Solución
 
 Usar el formato **UPN**:
 
@@ -157,7 +157,7 @@ net use \\dc1.november.lab\sysvol /user:administrator@november.lab *
 
 El acceso a SYSVOL funcionó y **klist** ya mostraba tickets de Kerberos. En el asistente se pulsó **Change...**, se usaron las credenciales _administrator@november.lab_ y la promoción terminó sin errores.
 
-## Verificación posterior
+### Verificación posterior
 
 ```
 PS C:\> repadmin /replsummary
@@ -171,7 +171,7 @@ dc1.november.lab
 
 Replicación de las 5 particiones sin errores, DC2 marcado como GC (IS_GC) y tomando la hora de DC1.
 
-## Lecciones aprendidas
+### Lecciones aprendidas
 
 - **Desde un equipo que no está en el dominio, usar UPN** (_usuario@dominio.fqdn_) **o FQDN**, nunca el nombre NetBIOS.
 - **"Credenciales incorrectas" no siempre significa contraseña incorrecta.** Distinguir el mensaje real: _password is invalid_ frente a _access denied_ (error 5).

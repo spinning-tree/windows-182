@@ -1,4 +1,4 @@
-# RDP falla desde el Mac tras reiniciar: ruta estática no persistente
+## RDP falla desde el Mac tras reiniciar: ruta estática no persistente
 
 | Campo              | Valor                             |
 | ------------------ | --------------------------------- |
@@ -10,11 +10,11 @@
 | Estado             | Cerrado                           |
 | Abierto / Resuelto | 2016-10-7 10:10 / 2016-10-7 10:43 |
 
-## Resumen
+### Resumen
 
 Tras reiniciar el mac, falla la conexión RDP con la VM de proxmox. La ruta estática configurada se borró durante el reinicio. Se solucionó instalando una ruta persistente.
 
-## Entorno
+### Entorno
 
 En proxmox la interfaz vmbr0 es la predeterminada, y la que conecta con la LAN doméstica. Sin embargo, existe una segunda interfaz (bridge) vmbr1 dentro de proxmox para las vms. En proxmox se configuró una regla NAT para darle salida a las vms a través de vmbr0
 
@@ -35,14 +35,14 @@ Las interfaces quedan detalladas a continuación:
 En el t480:
 
 ```
-root@november:~# ip a | grep vmbr1
+root@november:~## ip a | grep vmbr1
 5: vmbr1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
     inet 10.10.10.1/24 scope global vmbr1
 28: fwpr102p0@fwln102i0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue master vmbr1 state UP group default qlen 1000
 ```
 
 ```
-root@november:~# ip a | grep vmbr0
+root@november:~## ip a | grep vmbr0
 2: nic0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel master vmbr0 state UP group default qlen 1000
 4: vmbr0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
     inet 192.168.1.99/24 scope global vmbr0
@@ -63,7 +63,7 @@ media: autoselect
 status: active
 cesar@cesars-Mac-mini ~ %
 ```
-## Síntoma
+### Síntoma
 
 1. Se conecta el cable ethernet al t480
 
@@ -72,7 +72,7 @@ cesar@cesars-Mac-mini ~ %
 2. Se inicia la vm y se comprueba su operatividad
 
 ```bash
-root@november:~# qm list
+root@november:~## qm list
       VMID NAME                 STATUS     MEM(MB)    BOOTDISK(GB) PID       
        100 win11-template       stopped    4096              64.00 0         
        101 deb13-01             stopped    1024              22.00 0         
@@ -80,9 +80,9 @@ root@november:~# qm list
       9000 debian13-template    stopped    1024              22.00 0         
      10000 win-server-template  stopped    4096              64.00 0         
 root@november:~#
-root@november:~# qm start 102
+root@november:~## qm start 102
 swtpm_setup: Not overwriting existing state file.
-root@november:~# qm status 102
+root@november:~## qm status 102
 status: running
 root@november:~#
 ```
@@ -91,7 +91,7 @@ root@november:~#
 
 ![](https://imgur.com/2Yus0Ch.png)
 
-## Contexto previo
+### Contexto previo
 
 Durante la implementación de la red, se estableció una ruta no persistente en el mac mediante el siguiente comando:
 
@@ -105,7 +105,7 @@ El día anterior la conexión se realizaba sin problemas. La última acción rea
 
 Adicionalmente, tras un comportamiento errático del mac-mini (no respondía la barra de búsqueda Spotlight Search), se decidió reiniciar el mac-mini.
 
-## Diagnóstico paso a paso
+### Diagnóstico paso a paso
 
 1. El primer paso consiste en comprobar la conectividad desde el mac mini hacia el puerto 3389 de RDP
 
@@ -169,11 +169,11 @@ cesar@cesars-Mac-mini ~ %
 
 7. Efectivamente, el mac-mini ha perdido la ruta no persistente que tenía para llegar a la red 10.10.10.0/24 tras el reinicio.
 
-## Causa raíz
+### Causa raíz
 
 El mac-mini perdió la ruta no persistente hacia la red interna de proxmox (vmbr1) a causa de un reinicio del sistema.
 
-## Solución
+### Solución
 
 1. El primer paso para aplicar una ruta persistente es determinar el nombre exacto de las interfaces
 
@@ -193,7 +193,7 @@ cesar@cesars-Mac-mini ~ % sudo networksetup -setadditionalroutes "Wi-Fi" 10.10.1
 ```
 
 > `-setadditionalroutes` sobrescribe las rutas existentes para el servicio Wi-Fi. Es buena práctica consultar (`-getadditionalroutes`) las rutas que ya existían y añadirlas también con el comando `-setadditionalroutes`
-## Verificación
+### Verificación
 
 1. Reiniciamos el mac mini y verificamos que la ruta, efectivamente, ha quedado instalada de forma persistente y que la ruta está activa en la tabla de rutas.
 
@@ -244,7 +244,7 @@ cesar@cesars-Mac-mini ~ %
 
 ![](https://imgur.com/0wGpcYZ.png)
 
-## Prevención y lecciones aprendidas
+### Prevención y lecciones aprendidas
 
 1. Instalar rutas persistentes que sobrevivan a un reinicio para garantizar la operatividad del servicio
 2. Comenzar el diagnóstico desde el equipo que falla. Diagnosticar de abajo arriba cada capa del modelo OSI. En el punto 2 del **diagnóstico paso a paso** comencé revisando Remote Desktop (capa 7), cuando debí comenzar por capa 3.

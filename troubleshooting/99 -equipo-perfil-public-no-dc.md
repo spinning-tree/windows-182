@@ -1,6 +1,6 @@
-# Equipo sin red al arrancar con el DC apagado
+## Equipo sin red al arrancar con el DC apagado
 
-## Resumen
+### Resumen
 
 | Campo              | Valor                            |
 | ------------------ | -------------------------------- |
@@ -14,7 +14,7 @@
 
 El usuario enciende su equipo mientras DC1, el único DC disponible, está apagado. Como DC1 también es el servidor DHCP, el equipo arranca con una dirección APIPA y se queda sin red. Al restablecer la conectividad, el equipo queda en el perfil de firewall Public y no vuelve a Domain aunque DC1 esté de nuevo en línea, hasta que se fuerza una nueva detección de la red.
 
-## Entorno
+### Entorno
 
 | Elemento                 | Detalle                                                                                                                                                                                           |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -28,18 +28,18 @@ El usuario enciende su equipo mientras DC1, el único DC disponible, está apaga
 | Cuentas usadas           | Administrador del dominio (elevación en pc01)                                                                                                                                                     |
 | Requisito previo         | El usuario de dominio ha iniciado sesión antes en pc01, por lo que tiene credenciales en caché                                                                                                    |
 
-## Síntoma
+### Síntoma
 
 > "He encendido el ordenador y no tengo Internet."
 
 El usuario inicia sesión con credenciales en caché, pero el equipo no tiene red.
 
-## Contexto previo
+### Contexto previo
 
 - DC1 amaneció apagado. La causa no se ha determinado; una posibilidad es un reinicio por actualizaciones. DC2 también estaba apagado.
 - Antes de la incidencia, pc01 tenía una concesión DHCP vigente (10.0.0.100), el perfil `DomainAuthenticated` y la administración remota desde DC1 funcionando (ping, RDP, `Enter-PSSession` y `\\pc01\c$`).
 
-## Diagnóstico paso a paso
+### Diagnóstico paso a paso
 
 1. **Comprobar la configuración IP del cliente:**
 
@@ -80,7 +80,7 @@ El usuario inicia sesión con credenciales en caché, pero el equipo no tiene re
 
 ![](https://imgur.com/x5o5mot.png)
 
-## Causa raíz
+### Causa raíz
 
 Hay dos causas encadenadas:
 
@@ -90,7 +90,7 @@ Hay dos causas encadenadas:
 
 2. **NLA no vuelve a evaluar la red cuando el DC regresa.** NLA determina el perfil cuando detecta un cambio en la red, y para asignar el perfil Domain necesita autenticarse contra un DC. Sin DC disponible, la red quedó como Public. Cuando DC1 volvió, para el cliente no había cambiado nada en la red, así que NLA no repitió la detección y el equipo siguió en Public, con las reglas de la GPO sin aplicarse.
 
-## Solución
+### Solución
 
 1. Encender DC1 y comprobar que los servicios DHCP y DNS están en ejecución.
 2. Forzar una nueva detección de red en el cliente. De menor a mayor impacto:
@@ -100,14 +100,14 @@ Hay dos causas encadenadas:
 
 > En el lab solo se comprobó la desconexión y reconexión del adaptador. El reinicio del servicio NLA no se probó.
 
-## Verificación
+### Verificación
 
 - `Get-NetConnectionProfile` devuelve `DomainAuthenticated`, `Ldap` y `november.lab`.
 - Con el adaptador de nuevo en DHCP, el equipo obtiene una concesión de DC1 (10.0.0.104).
 
 ![](https://imgur.com/sz8sLAL.png)
 
-## Prevención y lecciones aprendidas
+### Prevención y lecciones aprendidas
 
 - **No apagar nunca todos los DC a la vez.** El parcheo de los DC se hace de forma escalonada (anillos de parches).
 - **Concentrar DHCP, DNS y AD en un único servidor es un punto único de fallo.** El DHCP failover solo protege si el servidor socio está encendido.

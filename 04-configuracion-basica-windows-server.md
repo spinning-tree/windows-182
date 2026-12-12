@@ -1,8 +1,8 @@
-# configuración de windows server
+## configuración de windows server
 
 > Previamente hay que [instalar windows server](03-instalacion-windows-server-proxmox.md)
 
-## glosario básico
+### glosario básico
 
 - **SYSVOL**: carpeta compartida de cada DC donde se guardan las GPO y los scripts. Se replica entre DCs para que todos tengan lo mismo.
 - **NETLOGON**: es un recurso compartido dentro de SYSVOL donde van los scripts de inicio de sesión, y también el servicio que autentica a usuarios y equipos y registra en DNS los registros del DC.
@@ -15,7 +15,7 @@
 - **Registros SRV**: son las entradas DNS que dicen dónde está el DC, por ejemplo “LDAP de november.lab está en dc1, puerto 389”. Los clientes los consultan para encontrar el DC al unirse al dominio o iniciar sesión. El servicio Netlogon los crea en DNS al arrancar.
 - **UNC** (_Universal Naming Convention_) es el formato Windows para escribir la ruta de un recurso de red: `\\servidor\recurso\archivo`. Aquí _servidor_ puede ser un nombre corto, un FQDN o una IP y _recurso_ es el nombre del recurso compartido, no la carpeta física del disco. Las **Hardened UNC Paths** son reglas que el cliente aplica a ciertas rutas UNC concretas, como `\\*\SYSVOL` y `\\*\NETLOGON`, exigiendo autenticación mutua para conectarse a ellas.
 
-## primeros pasos
+### primeros pasos
 
 1. Definir un nombre de host en Server Manager -> Local Server -> Computer name
 
@@ -94,12 +94,12 @@ w32tm /config /manualpeerlist:"hora.roa.es pool.ntp.org" /syncfromflags:manual /
 Restart-Service w32time
 w32tm /query /status
 
-# si falla forzar la sincronización
+## si falla forzar la sincronización
 w32tm /resync /rediscover
 w32tm /query /status
 ```
 
-## configuración de DHCP
+### configuración de DHCP
 
 1. **Instalar el rol:** Server Manager → Manage → Add Roles and Features → Role-based → DC1 → marcar **DHCP Server** (aceptar añadir las herramientas) → Next hasta Install.
 
@@ -127,7 +127,7 @@ w32tm /query /status
 
 > Verificar en la consola DHCP, IPv4 debe tener el icono verde (autorizado y activo). Si sale una flecha roja, clic derecho en dc1 → **Authorize** y luego refrescar.
 
-## configuración OUs
+### configuración OUs
 En Server Manager -> Tools -> Active Directory Users and Computers:
 1. Clic derecho en **november.lab** → New → Organizational Unit → **LAB** → OK.
 2. Clic derecho en **LAB** → New → Organizational Unit, y repetir para cada una: **Equipos**, **Servidores**, **Usuarios**, **Grupos**.
@@ -144,7 +144,7 @@ PS C:\WINDOWS\system32>
 
 ![](https://imgur.com/WyhwApt.png)
 
-### Delegación de control
+#### Delegación de control
 En vez de hacer Domain Admin a todo el que tenga que resetear contraseñas, es buena práctica crear un grupo con  permisos (resetear contraseñas, desbloquear cuentas), y solo sobre una OU concreta. 
 
 > El asistente de delegación añade automáticamente entradas a la ACL de esa OU.
@@ -170,7 +170,7 @@ En vez de hacer Domain Admin a todo el que tenga que resetear contraseñas, es b
 > Para comprobar, en ADUC -> **Ver > Características avanzadas**. En LAB/Usuarios -> Propiedades -> **Seguridad** -> **Opciones avanzadas**. Aparecerán las entradas de G_Helpdesk.
 
 
-## Unir equipo al dominio
+### Unir equipo al dominio
 
 > Antes de unir un equipo al dominio, conviene crear una cuenta de usuario en AD. 
 

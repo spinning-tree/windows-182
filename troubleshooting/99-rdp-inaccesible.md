@@ -1,4 +1,4 @@
-# Escritorio Remoto (RDP) inaccesible por múltiples bloqueos de configuración
+## Escritorio Remoto (RDP) inaccesible por múltiples bloqueos de configuración
 
 | Campo     | Valor                                |
 | --------- | ------------------------------------ |
@@ -9,11 +9,11 @@
 | Estado    | Resuelto                             |
 | Fecha     | 2026-11-28                           |
 
-## Resumen
+### Resumen
 
 Al intentar conectar por Escritorio Remoto (RDP) desde macOS (`192.168.1.100`) con Windows App hacia un equipo Windows 10 Enterprise LTSC (`192.168.1.141`), la conexión falla por *timeout* en el puerto 3389. La conectividad de red básica y el acceso remoto administrativo por SSH (puerto 22) funcionan con normalidad. El bloqueo responde a tres capas deshabilitadas de forma independiente en el destino: las reglas de entrada del Firewall de Windows, los servicios del sistema detenidos y el interruptor lógico `fDenyTSConnections` bloqueado en el Registro de Windows. Se resuelve habilitando las reglas TCP/UDP en el perfil Privado, levantando los servicios asociados y estableciendo `fDenyTSConnections` a `0`.
 
-## Entorno
+### Entorno
 
 | Elemento      | Detalle                                                    |
 | ------------- | ---------------------------------------------------------- |
@@ -22,7 +22,7 @@ Al intentar conectar por Escritorio Remoto (RDP) desde macOS (`192.168.1.100`) c
 | Cliente       | Mac mini (`192.168.1.100`) — macOS con cliente Windows App |
 | Acceso aux.   | OpenSSH Server activo en puerto `22/TCP` (sesión elevada)  |
 
-## Síntoma
+### Síntoma
 
 | Prueba                                      | Resultado                                                                                   |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------- |
@@ -30,13 +30,13 @@ Al intentar conectar por Escritorio Remoto (RDP) desde macOS (`192.168.1.100`) c
 | `nc -vz 192.168.1.141 3389` (desde macOS)   | Falla: _`nc: connectx to 192.168.1.141 port 3389 (tcp) failed: Operation timed out`_        |
 | `nc -vz 192.168.1.141 22` (desde macOS)     | Funciona: _`Connection to 192.168.1.141 port 22 [tcp/ssh] succeeded!`_                      |
 
-## Contexto previo
+### Contexto previo
 
 El equipo remoto con Windows Enterprise LTSC dispone de soporte nativo para servidor RDP, pero viene con la característica de Escritorio Remoto completamente desactivada por defecto (servicios detenidos, firewall cerrado y clave del registro en estado de denegación). 
 
 Antes de diagnosticar por consola, se intentan habilitar manualmente las reglas en el Firewall de Windows (`TCP-In` y `UDP-In` en perfil Privado) y arrancar los servicios desde `services.msc`, pero el cliente sigue sin poder conectar.
 
-## Diagnóstico paso a paso
+### Diagnóstico paso a paso
 
 1. **Comprobación de conectividad en capa 4 y estado de escucha del puerto:**
    Desde el cliente macOS se lanza un escaneo de puertos con `netcat` para descartar un corte total de red y confirmar que el host responde en otros servicios:
@@ -63,7 +63,7 @@ Antes de diagnosticar por consola, se intentan habilitar manualmente las reglas 
 
 > El valor `fDenyTSConnections` está en `1` (conexiones denegadas). Por diseño, `TermService` puede estar en ejecución (`Running`), pero no abrirá el puerto `3389` mientras esta clave valga `1`.
 
-## Causa raíz
+### Causa raíz
 
 El acceso por Escritorio Remoto estaba bloqueado en tres niveles distintos que deben estar operativos de forma simultánea:
 
@@ -73,7 +73,7 @@ El acceso por Escritorio Remoto estaba bloqueado en tres niveles distintos que d
     
 3. **Firewall de Windows:** Las reglas de entrada para el puerto `3389` (`Escritorio remoto - Modo de usuario (TCP-In)` y `(UDP-In)`) estaban deshabilitadas para el perfil de red Privado.
 
-## Solución
+### Solución
 
 Se aplican los cambios en las tres capas desde una consola elevada (PowerShell como Administrador vía SSH):
 
@@ -91,7 +91,7 @@ Se aplican los cambios en las tres capas desde una consola elevada (PowerShell c
 
 > En la consola gráfica: habilitar únicamente `TCP-In` y `UDP-In` en el perfil Privado; descartar `TCP-WS-In`, `WSS-In` y `Shadow`
 
-## Verificación
+### Verificación
 
 1. **Comprobación del puerto en escucha en Windows:** Al ejecutar `netstat -ano | findstr :3389`, el sistema ya muestra el proceso escuchando tanto en TCP como en UDP
 
@@ -105,7 +105,7 @@ Se aplican los cambios en las tres capas desde una consola elevada (PowerShell c
 
 ![](https://imgur.com/fdTcGqD.png)
 
-## Prevención y lecciones aprendidas
+### Prevención y lecciones aprendidas
 
 - **Activar RDP desde la interfaz gráfica (`sysdm.cpl`) ahorra pasos:** al marcar la casilla en la GUI, Windows modifica automáticamente `fDenyTSConnections = 0`, arranca los servicios y abre el grupo de reglas en el firewall. Si se configura por script o consola, hay que tocar las tres cosas.
 - **Un servicio en estado `Running` no garantiza que haya un puerto abierto:** `TermService` lee el registro antes de enlazar el socket; comprobar siempre con `netstat -ano | findstr :3389` o `Get-NetTCPConnection -LocalPort 3389`.
