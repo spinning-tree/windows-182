@@ -7,30 +7,28 @@ Un pipeline es una cadena de montaje: el símbolo "|" pasa la salida de un coman
 | Cmdlet PowerShell                                                                                               | Para qué sirve                                   |
 | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
 | **Get-Service** \| **Where-Object** { $_.**Status** **-eq** '_Stopped_' }                            | Filtrar por una condición                        |
-| **Get-Process** \| **Sort-Object** **CPU** **-Descending**                                           | Ordenar por tiempo de CPU acumulado (no % de uso) |
+| **Get-Process** \| **Sort-Object** **CPU** **-Descending**                                           | Ordenar por campo |
 | **Get-Process** \| **Select-Object** **-First** _5_ **Name**, **Id**                                 | Elegir objetos y propiedades                      |
 | **Get-Service** \| **Measure-Object**                                                                | Contar objetos                                    |
 | **Get-Service** \| **ForEach-Object** { $_.**Name** }                                                | Ejecutar algo por cada objeto                     |
 | **Get-Service** **-Name** _Spooler_ \| **Restart-Service** **-WhatIf**                               | Simular una acción sin ejecutarla                |
-| **Search-ADAccount** **-LockedOut** **-UsersOnly** \| **Select-Object** **Name**, **SamAccountName** | Listar usuarios bloqueados                        |
-| **Get-ADUser** **-Filter** 'Enabled -eq $false' \| **Select-Object** **Name**, **SamAccountName**    | Listar usuarios deshabilitados                    |
 | **Get-Service** \| **Export-Csv** **-Path** _ruta_ **-NoTypeInformation**                            | Exportar a CSV                                    |
 | **Select-Object @{Name=**'*columna*'**; Expression={** *cálculo con $_* **}}**  | Columna calculada |
-| **[math]::Round(** *valor*, *decimales* **)** |   Redondear |
-| **Format-Table** { **-AutoSize** \| **-Wrap** } |   Ajustar columnas o mostrar el texto completo |
-| **Write-Host** *texto* [**-ForegroundColor** *color*] [**-BackgroundColor** *color*] | Mostrar en pantalla (no va al pipeline) |
-| **[pscustomobject]@{** *propiedad* **=** *valor* **}** |  Crear un objeto con columnas propias |
-| *objetos* \| **Export-Csv** *ruta* **-NoTypeInformation -Append** |  Añadir filas a un CSV existente |
+| **[math]::Round(**_valor, decimales_**)** |   Redondear |
+| **Format-Table** { **-AutoSize** \| **-Wrap** } |   Organiza la salida en columnas horizontales.  (PowerShell lo hace automático hasta cuatro columnas).  |
+| **Format-List** -Property *                                                | Muestra una propiedad por línea                                                                                                       |
+| [**Format-List \| Format-Table**] **-GroupBy** *propiedad*                                                                            | Agrupa por propiedad (Imprescindible  organizar con `Sort-Object` primero)                                                                                                                                      |
+| **Write-Host** *texto*   | Mostrar en pantalla (no va al pipeline) |
+| **[pscustomobject]@{**_propiedad_ **=** *valor* **}** |  Crear un objeto con columnas propias |
+| *objetos* \| **Export-Csv** *ruta* **-NoTypeInformation -Append -Encoding UTF8** |  Exportar  Csv (**-Append** añade) |
 | **Import-Csv** *ruta* |   Leer un CSV como objetos |
-| **@( comando ).Count**	|	Contar resultados aunque haya solo uno |
+| **@(**_comando_**).Count**	|	Contar resultados aunque haya solo uno |
 | **Where-Object { -not $_.atributo }** | Filtra por atributo vacío
 | *comando* ... **-ErrorAction [Stop\|Continue\|SilentlyContinue]** | Convierte los errores no terminantes en terminantes (puedes capturarlos con **try/catch**);muestra el error y sigue; sigue sin mostrar nada |
 | **Write-Warning** *texto* | Mostrar un aviso sin detener el script |
 
 - **Filtra a la izquierda:** si el primer comando permite filtrar (**-Name**, **-Filter**), úsalo antes que **Where-Object**; suele ser más eficiente.
-- **Format-Table y Format-List van al final:** devuelven objetos de formato, así que no los pongas antes de **Export-Csv**.
 - **No todo encadena:** el segundo comando debe aceptar la entrada, por valor (tipo de objeto) o por nombre de propiedad. Compruébalo con **Get-Help** _cmdlet_ **-Full**.
-- **Antes de modificar:** ejecuta primero sin la acción para ver qué objetos salen y después usa **-WhatIf**, si el cmdlet lo admite.
 
 ## scripting básico
 
@@ -93,19 +91,15 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | Cmdlet PowerShell                                                                               | Para qué sirve                                                                                                                                                                          |
 | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **function** _Verbo-Sustantivo_ **{** _código_ **}**                                    | Crear una función con nombre estándar de PowerShell                                                                                                                                    |
-| **param (** [**\[**_tipo_**\]**] **$**_Nombre_ [**=** _valor_] **)**                     | Definir las entradas, con tipo y valor por defecto opcionales                                                                                                                            |
-| **\[**_tipo_**\[\]\]$**_Nombre_                                                          | El parámetro admite una lista de valores                                                                                                                                                |
-| **\[Parameter(Mandatory=$true)\]**                                                       | Obligar a pasar el parámetro (lo pide si falta)                                                                                                                                         |
-| **\[Parameter(ValueFromPipeline=$true)\]**                                               | Recibir objetos encadenados con\|                                                                                                                                                        |
-| **\[Parameter(Mandatory=$true, ValueFromPipeline=$true)\]**                              | Exigir el parámetro y permitir recibirlo por pipeline                                                                                                                                   |
+|  **function** _Verbo-Sustantivo_ **{<br>**param (** [**\[**_tipo_**\]**] **$**_Nombre_ [**=** _valor_] **)**<br>_código_ **}**                     | Definir las entradas, con tipo y valor por defecto opcionales                                                                                                                            |
+| **\[**_tipo_**\[\]\]$**_Nombre_                                                          | El parámetro puede admitir una lista de valores                                                                                                                                                |
+| **function** _Verbo-Sustantivo_ **{<br>**\[Parameter(Mandatory \| ValueFromPipeline)\]**<br>param (** [**\[**_tipo_**\]**] **$**_Nombre_ [**=** _valor_] **)**<br>_código_ **}**                                                       | Obligar a pasar el parámetro (lo pide si falta) \| especificar que recibe objetos por pipeline                                                                                                                                          |
 | **\[Parameter(ValueFromPipelineByPropertyName=$true)\]**                                 | Tomar del objeto del pipeline la propiedad que se llame como el parámetro                                                                                                               |
-| **{** _código_ **}**                                                                    | Sin**begin**/**process**/**end**, se ejecuta una vez por llamada; con pipeline process se repite por cada elemento que llega mientras begin y end corren una sola vez (antes y después) |
-| [**begin {** _preparar_ **}**] **process {** _procesar_ **}** [**end {** _cerrar_ **}**] | Para pipeline:**process** se repite por cada elemento; **begin** y **end** se ejecutan una vez, antes y después                                                                         |
-| [**return**] _valor_                                                                     | Enviar a la salida (sale todo lo no capturado).**return** solo hace falta para salir antes del final                                                                                     |
+| **{** _código_ **}**                                                                    | Sin **begin**/**process**/**end**, se ejecuta una vez por llamada; con pipeline process se repite por cada elemento que llega mientras begin y end corren una sola vez (antes y después) |
+| [**begin {** _preparar_ **}**] **process {** _procesar_ **}** [**end {** _cerrar_ **}**] | Para pipeline: **process** se repite por cada elemento; **begin** y **end** se ejecutan una vez, antes y después.<br>Para colecciones: Se entrega el array completo; hay que usar foreach en el process.                                                                          |
+| [**return**] _valor_                                                                     | Enviar a la salida (sale todo lo no capturado). **return** solo hace falta para salir antes del final                                                                                     |
 | _Verbo-Sustantivo_ **-**_Nombre_ _valor_                                                 | Ejecutar pasando parámetros por nombre; más claro y permite cambiar el orden                                                                                                           |
-| _Verbo-Sustantivo_ _valor1_ [_valor2_]                                                   | Ejecutar pasando parámetros por posición, en el orden de**param** y sin comas                                                                                                          |
-
-> Las líneas **\[Parameter()\]** van dentro de **param ( )**, justo antes del parámetro al que afectan.
+| _Verbo-Sustantivo_ _valor1_ [_valor2_]                                                   | Ejecutar pasando parámetros por posición, en el orden de **param** y sin comas                                                                                                          |
 
 
 ## comandos
@@ -398,33 +392,52 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 ### active directory
 
+#### Consulta y búsqueda de usuarios y equipos
 
-| Cmdlet PowerShell                                                                                                                                            | Ejecutable / CMD                                                      | Para qué sirve                                                                  |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| **Get-ADComputer -Identity** _equipo_ [**-Properties** _propiedades_]                                                                                     | —                                                                    | Consulta en qué OU está el equipo, si está habilitado o su última conexión  |
-| **Get-ADUser -Identity** _usuario_ [**-Properties** [_propiedades_ \| * ]                                                                              | **net user** _usuario_ **/domain**                                    | Ver un usuario de AD;**LastLogonDate** es aproximado                             |
-| **Get-ADUser -Filter "Name -like '***texto****'"**      |                                                                                              —                                                                    | Buscar usuarios AD por nombre                                                    |
-| **Get-ADUser -Filter** { *LastLogonDate* **-lt** *$fecha* } |  | Filtrar en AD con un bloque de script, sin problemas de comillas ni fechas |
-| **Search-ADAccount** {**-LockedOut** \| **-AccountDisabled** \| **-PasswordExpired** \| **-AccountInactive** [**-TimeSpan** _90.00:00:00_]} [**-UsersOnly**] | —                                                                    | Buscar cuentas bloqueadas, deshabilitadas, caducadas por contraseña o inactivas |
-| **Unlock-ADAccount -Identity** _usuario_                                                                                                                     | —                                                                    | Desbloquear una cuenta AD                                                        |
-| **Set-ADAccountPassword -Identity** _usuario_ **-Reset -NewPassword (Read-Host -AsSecureString)**                                                            | **net user** _usuario_ *** /domain**                                  | Restablecer la contraseña sin mostrarla                                         |
-| **Set-ADUser -Identity** _usuario_ **-ChangePasswordAtLogon $true**                                                                                          | —                                                                    | Obligar a cambiarla en el próximo inicio de sesión                             |
-| {**Enable-ADAccount** \| **Disable-ADAccount**} **-Identity** _usuario_                                                                                      | **net user** _usuario_ **/active:**{**yes** \| **no**} **/domain**    | Habilitar o deshabilitar una cuenta AD                                           |
-| **Get-ADGroup -Filter ***                                                                                                                                    | **net group /domain**                                                 | Listar grupos AD                                                                 |
-| **Get-ADPrincipalGroupMembership -Identity** _usuario_                                                                                                       | **net user** _usuario_ **/domain**                                    | Ver los grupos directos de un usuario                                            |
-| **Get-ADGroupMember -Identity** _grupo_ [**-Recursive**]                                                                                                     | **net group** _grupo_ **/domain**                                     | Ver miembros;**-Recursive** recorre grupos anidados                              |
-| {**Add-ADGroupMember** \| **Remove-ADGroupMember**} **-Identity** _grupo_ **-Members** _usuario_                                                             | **net group** _grupo_ _usuario_ {**/add** \| **/delete**} **/domain** | Añadir o quitar miembros AD                                                     |
-| **Get-ADDefaultDomainPasswordPolicy**                                                                                                                        | **net accounts /domain**                                              | Ver la directiva predeterminada del dominio                                      |
-| **Get-ADUserResultantPasswordPolicy -Identity** _usuario_                                                                                                    | —                                                                    | Ver la FGPP resultante; si no devuelve nada, se aplica la directiva del dominio  |
-| **Get-ADUser -Identity** *usuario* **-Properties msDS-UserPasswordExpiryTimeComputed** | — | Computa cuándo caduca la contraseña de un usuario | 
-| **Get-ADUser -Filter** *filtro* [**-SearchBase** *ruta*] [**-SearchScope** { **Base** \| **OneLevel** \| **Subtree** }] | — | Busca usuarios limitando el alcance de la búsqueda (objeto \| hijos \| todo lo que cuelga). También se pueden emplear números (0,1,2) |
-| **New-ADUser -SamAccountName** *usuario* **-Path** *"OU=Usuarios,OU=NOVEMBER,DC=november,DC=lab"* **-AccountPassword** (**Read-Host -AsSecureString**) **-Enabled** **$true**  | - | Crea un usuario con los parámetros mínimos necesarios |
-| **Move-ADObject -Identity** *DN_o_GUID* **-TargetPath** *DN_de_la_OU* || Mover un objeto de AD a otra OU |
-| **Get-ADObject -Identity** *DN_o_GUID* | Leer cualquier objeto de AD; no acepta SamAccountName |
-| **Set-ADObject -Identity** *DN_o_GUID* **-Replace @{** *atributo* **=** *valor* **}** | Cambiar atributos genéricos de cualquier objeto |
-| **Get-ADOrganizationalUnit -Filter** "Name -like '\*bajas\*'" | Comprobar que una OU existe antes de mover |
+| Cmdlet PowerShell | Ejecutable / CMD | Para qué sirve |
+| :--- | :--- | :--- |
+| **Get-ADUser -Identity** _usuario_ [**-Properties** [_propiedades_ \| **\***]] | **net user** _usuario_ **/domain** | Ver un usuario de AD; **LastLogonDate** es aproximado |
+| **Get-ADUser -Filter "Name -like '**_texto_**'"** | — | Buscar usuarios AD por nombre |
+| **Get-ADUser -Filter** { *LastLogonDate* **-lt** *$fecha* } | — | Filtrar en AD con un bloque de script, sin problemas de comillas ni fechas |
+| **Get-ADUser -Filter** *filtro* [**-SearchBase** *ruta*] [**-SearchScope** { **Base** \| **OneLevel** \| **Subtree** }] | — | Busca usuarios limitando el alcance (objeto \| hijos \| todo el árbol, o `0`, `1`, `2`) |
+| **Search-ADAccount** {**-LockedOut** \| **-AccountDisabled** \| **-PasswordExpired** \| **-AccountInactive** [**-TimeSpan** _90.00:00:00_]} [**-UsersOnly**] | — | Buscar cuentas bloqueadas, deshabilitadas, caducadas o inactivas |
+| **Get-ADComputer -Identity** _equipo_ [**-Properties** _propiedades_] | — | Consulta en qué OU está el equipo, si está habilitado o su última conexión |
+| **Get-ADUser -Identity** *usuario* **-Properties msDS-UserPasswordExpiryTimeComputed** | — | Computa cuándo caduca la contraseña de un usuario |
+| **Get-ADDefaultDomainPasswordPolicy** | **net accounts /domain** | Ver la directiva predeterminada de contraseñas del dominio |
+| **Get-ADUserResultantPasswordPolicy -Identity** _usuario_ | — | Ver la FGPP resultante; si no devuelve nada, aplica la del dominio |
 
 > Una cuenta de AD con accountExpires en 9223372036854775807 significa que nunca expira
+
+> **\-Identity** **no admite** **\***. Utiliza **\-Filter \*** **y** **\-like** para listar objetos o filtrar por coincidencias parciales
+
+#### Gestión de cuentas y contraseñas
+
+| Cmdlet PowerShell | Ejecutable / CMD | Para qué sirve |
+| :--- | :--- | :--- |
+| **New-ADUser -Name** *"Nombre"* **-SamAccountName** *usuario* **-Path** *"OU=Usuarios,DC=dominio,DC=lab"* **-AccountPassword** (**Read-Host -AsSecureString**) **-Enabled** **$true** | — | Crea un usuario con los parámetros mínimos necesarios |
+| {**Enable-ADAccount** \| **Disable-ADAccount**} **-Identity** _usuario_ | **net user** _usuario_ **/active:**{**yes** \| **no**} **/domain** | Habilitar o deshabilitar una cuenta AD |
+| **Unlock-ADAccount -Identity** _usuario_ | — | Desbloquear una cuenta AD |
+| **Set-ADAccountPassword -Identity** _usuario_ **-Reset -NewPassword (Read-Host -AsSecureString)** | **net user** _usuario_ **\*** **/domain** | Restablecer la contraseña sin mostrarla |
+| **Set-ADUser -Identity** _usuario_ **-ChangePasswordAtLogon $true** | — | Obligar a cambiarla en el próximo inicio de sesión |
+
+#### Grupos y membresías
+
+| Cmdlet PowerShell | Ejecutable / CMD | Para qué sirve |
+| :--- | :--- | :--- |
+| **Get-ADGroup -Filter \*** | **net group /domain** | Listar grupos AD |
+| **Get-ADPrincipalGroupMembership -Identity** _usuario_ | **net user** _usuario_ **/domain** | Ver los grupos directos de un usuario |
+| **Get-ADGroupMember -Identity** _grupo_ [**-Recursive**] | **net group** _grupo_ **/domain** | Ver miembros; **-Recursive** recorre grupos anidados |
+| {**Add-ADGroupMember** \| **Remove-ADGroupMember**} **-Identity** _grupo_ **-Members** _usuario_ | **net group** _grupo_ _usuario_ {**/add** \| **/delete**} **/domain** | Añadir o quitar miembros AD |
+
+#### Objetos genéricos y Unidades Organizativas (OU)
+
+| Cmdlet PowerShell | Ejecutable / CMD | Para qué sirve |
+| :--- | :--- | :--- |
+| **Get-ADObject -Identity** *DN_o_GUID* | — | Leer cualquier objeto de AD; no acepta SamAccountName |
+| **Set-ADObject -Identity** *DN_o_GUID* **-Replace @{** *atributo* **=** *valor* **}** | — | Cambiar atributos genéricos de cualquier objeto |
+| **Move-ADObject -Identity** *DN_o_GUID* **-TargetPath** *DN_de_la_OU* | — | Mover un objeto de AD a otra OU |
+| **Get-ADOrganizationalUnit -Filter** "Name -like '\*bajas\*'" | — | Comprobar que una OU existe antes de mover |
+
 
 ### Dominio y relación de confianza
 
@@ -464,13 +477,13 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 | Comando                                                                                       | Para qué sirve                                                                                        |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| **Update-LapsADSchema** [**-Confirm:$false**]                                                 | Añade los atributos de LAPS al esquema de AD. Requiere Schema Admins                                  |
+| **Update-LapsADSchema** [**-Confirm:$false**]                                                 | Añade los atributos de LAPS al esquema de AD. Requiere cuenta Schema Admins                                  |
 | **Set-LapsADComputerSelfPermission -Identity** _DN-OU_                                        | Deja que los equipos de la OU escriban su contraseña en AD                                            |
 | **Set-LapsADReadPasswordPermission -Identity** _DN-OU_ **-AllowedPrincipals** _DOMINIO\grupo_ | Da a un grupo permiso para leer el atributo de la contraseña                                          |
 | **Get-LapsADPassword -Identity** _equipo_ [**-AsPlainText**]                                  | Muestra la contraseña de LAPS de un equipo                                                            |
-| **Invoke-LapsPolicyProcessing**                                                               | Fuerza ahora la revisión de LAPS: aplica la directiva y rota la contraseña**solo** si ha caducado    |
-| **Reset-LapsPassword**                                                                        | Rota la contraseña al momento, haya caducado o no. Se ejecuta en el cliente, como administrador local |
-| **Set-LapsADPasswordExpirationTime -Identity** _equipo_                                       | Marca la contraseña como caducada en AD, igual que_Expire now_                                        |
+| **Invoke-LapsPolicyProcessing**                                                               | En cliente, fuerza ahora la revisión de LAPS: aplica la directiva y rota la contraseña **solo** si ha caducado    |
+| **Reset-LapsPassword**                                                                        | En cliente, rota la contraseña al momento, haya caducado o no.  |
+| **Set-LapsADPasswordExpirationTime -Identity** _equipo_                                       | En DC, marca la contraseña como caducada en AD, igual que_Expire now_                                        |
 
 ### Salud del DC
 
