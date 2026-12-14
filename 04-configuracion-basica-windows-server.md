@@ -57,7 +57,7 @@
 
 ![](https://imgur.com/IBY6e8G.png)
 
-6. **Ajustar DNS**
+### Configuración de DNS
 	- Durante la promoción a DC, el asistente configura la 127.0.0.1 como dns preferido, hay que cambiar esto y poner la ip del DC como preferida: Config -> Red -> tarjeta Ethernet -> DNS server assignment -> Edit -> preferido: ip del DC / alternativo: 127.0.0.1
 	- Además, hay que configurar un dns de internet (el dc solo responde consultas de su dominio `november.lan`. Para consultas externas hay que pasarle un dns de internet): Server Manager -> Tools -> DNS -> click derecho en DC1 -> Properties -> Forwarders -> Edit -> 1.1.1.1 
 
@@ -105,6 +105,39 @@ w32tm /query /status
 w32tm /resync /rediscover
 w32tm /query /status
 ```
+
+### Configurar NTP
+
+1. Comprobar que resuelve nombres externos:
+
+```powershell
+Resolve-DnsName 0.es.pool.ntp.org
+```
+
+2. Configurar los servidores externos:
+
+```cmd
+w32tm /config /manualpeerlist:"0.es.pool.ntp.org,0x8 1.es.pool.ntp.org,0x8 2.es.pool.ntp.org,0x8 3.es.pool.ntp.org,0x8" /syncfromflags:manual /reliable:yes /update
+```
+
+`/manualpeerlist` son los servidores (`0x8` = modo cliente), `/syncfromflags:manual` obliga a usar esa lista, `/reliable:yes` lo anuncia como fuente fiable y `/update` aplica los cambios.
+
+3. Forzar la sincronización:
+
+```cmd
+w32tm /resync /rediscover
+```
+
+`/resync` sincroniza ya y `/rediscover` vuelve a detectar las fuentes.
+
+4. Verificar:
+
+```cmd
+w32tm /query /source
+w32tm /query /status
+```
+
+`/source` debe mostrar un `pool.ntp.org`; `/status` muestra además la última sincronización.
 
 ### configuración de DHCP
 
