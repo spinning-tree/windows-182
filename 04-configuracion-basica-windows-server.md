@@ -68,7 +68,7 @@
 
 	- Una vez configurada la zona directa (los servidores dns traducirán nombres a ip). La zona inversa hace lo contrario (asocia una ip a un nombre). Sirve para que `nslookup` muestre el nombre del servidor en vez de “UnKnown”; logs, herramientas y algunos servicios muestren nombres en lugar de IPs, etc.
 	- En Server Manager -> Tools -> DNS -> Reverse Lookup Zones -> New Zone
-	- Primary Zone (con "Store the zone in Active Directory" marcado) -> IPv4 Reverse Lookup Zone -> Network ID: 10.10.10 (creará la zona `10.10.10.in-addr.arpa`) -> Dynamic updates: Allow only secure dynamic updates -> Finish
+	- Primary Zone (con "Store the zone in Active Directory" marcado) -> To all DNS servers running on domain controllers in this domain -> IPv4 Reverse Lookup Zone -> Network ID: 10.10.10 (creará la zona `10.10.10.in-addr.arpa`) -> Dynamic updates: Allow only secure dynamic updates -> Finish
 	- Comprobar:
 
 ```powershell

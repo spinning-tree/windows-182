@@ -147,9 +147,10 @@ root@november:~#
 ![](https://i.imgur.com/YHpWX9F.png)
 
 
+5. Cuando reinicie, poner "i don't have internet", configurar un nombre de usuario, contraseña, etc.
+
 > En versiones recientes, si pide conexión y solo queremos usuario local: `start ms-cxh:localonly` abre directamente la creación de una cuenta local, sin reiniciar.`OOBE\BYPASSNRO` funciona en versiones anteriores a 2025
 
-5. Cuando reinicie, poner "i don't have internet", configurar un nombre de usuario, contraseña, etc.
 6. Una vez en el escritorio de windows, ejecutar el `virtio-win-guest-tools.exe` 
 
 ![](https://i.imgur.com/ZQPMnsx.png)
