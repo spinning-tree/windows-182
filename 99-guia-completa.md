@@ -2,7 +2,7 @@
 
 Guía completa del repo
 
-Fecha última actualización: 14/12/2026 12:38
+Fecha última actualización: 14/12/2026 13:25
 
 
 ---
@@ -261,7 +261,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | —                                    | **icacls** _ruta_ **/grant:r "**_dominio\usuario:[(OI)(CI)] M\|F\|RX\|R\|W_**" | Sustituir los permisos explícitos concedidos a ese usuario                                                                |
 | —                                    | **icacls** _ruta_ **/remove:g** _usuario_                                      | Quitar sus permisos explícitos de tipo Permitir                                                                           |
 | —                                    | **icacls** _ruta_ **/inheritance:**{**e** \| **d** \| **r**}                   | Herencia:**e** habilita; **d** deshabilita copiando los heredados; **r** los elimina                                       |
-| —                                    | **icacls** _ruta_ **/remove**_usuario_                                         | Quita todos los permisos explícitos (Permitir y Denegar) del usuario                                                      |
+| —                                    | **icacls** _ruta_ **/remove** _usuario_                                         | Quita todos los permisos explícitos (Permitir y Denegar) del usuario                                                      |
 | —                                    | **icacls** _ruta_ **/reset** [**/t**]                                          | Reemplazar las ACL por las heredadas;**/t** incluye todo el contenido (se pierden permisos personalizados)                 |
 | —                                    | **takeown /f** _ruta_                                                          | Tomar posesión cuando se ha perdido el acceso; requiere derechos suficientes y no concede por sí solo todos los permisos |
 
@@ -289,12 +289,11 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 | Cmdlet PowerShell                                                                                                    | Ejecutable / CMD                                                                        | Para qué sirve                                                                                             |
 | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Get-DnsClientServerAddress**                                                                                                                                                                                                  | **ipconfig /all**                                                                                          | Ver DNS configurados                                                                                                           |
 | **Clear-DnsClientCache**                                                                                             | **ipconfig /flushdns**                                                                  | Vaciar la caché DNS                                                                                        |
 | **Get-DnsClientCache**                                                                                               | **ipconfig /displaydns**                                                                | Ver la caché DNS                                                                                           |
 | **Register-DnsClient**                                                                                               | **ipconfig /registerdns**                                                               | Volver a registrar el equipo en DNS (elevado)                                                               |
-| **Resolve-DnsName** _nombre_ [**-Server** _servidor_dns_] [**-Type** _tipo_] [**-DnsOnly**] [**-NoHostsFile**]       | **nslookup** [**-type=**_tipo_] _nombre_ [_servidor_dns_]                               | Resolver un nombre;**-DnsOnly** evita LLMNR y NetBIOS; **nslookup** consulta directamente a un servidor DNS |
-| **Resolve-DnsName \_ldap.\_tcp.dc.\_msdcs.**_dominio_ **-Type SRV**                                                  | **nslookup -type=SRV \_ldap.\_tcp.dc.\_msdcs.**_dominio_                                | Ver los DC que anuncian LDAP en DNS                                                                         |
-| **Get-DnsClientServerAddress**                                                                                       | **ipconfig /all**                                                                       | Ver los servidores DNS configurados                                                                         |
+| **Resolve-DnsName** _nombre_ [**-Server** _servidor_dns_] [**-Type** _tipo_] [**-DnsOnly**] [**-NoHostsFile**]       | **nslookup** [**-type=**_tipo_] _nombre_                               | En el **type** pones el registro (A,MX;PTR,SRV) . Si es para consultar un DC, nombre completo (-type=SRV _ldap._tcp.dc._msdcs.november.lab, -type=SRV _ldap._tcp.pdc._msdcs.november.lab) |
 | **Set-DnsClientServerAddress -InterfaceAlias** _"interfaz"_ {**-ServerAddresses** _ip_ \| **-ResetServerAddresses**} | **netsh interface ipv4 set dnsservers name=**_"interfaz"_ {**static** _ip_ \| **dhcp**} | Fijar un DNS o volver al automático (elevado)                                                              |
 
 ### fecha y hora
@@ -302,17 +301,14 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 | Cmdlet PowerShell               | Ejecutable / CMD                                                                                                                                                        | Para qué sirve                                                                                                 |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| **Get-Date**                    | {**date /t** \| **time /t**}                                                                                                                                            | Ver la fecha y hora                                                                                             |
 | —                              | **w32tm /query /status**                                                                                                                                                | Ver la fuente y el estado de sincronización                                                                    |
-| —                              | **w32tm /query /peers**                                                                                                                                                 | Ver el estado de los servidores configurados                                                                    |
 | —                              | **w32tm /stripchart /computer:**_servidor_ **/samples:**_5_ **/dataonly**                                                                                               | Medir el desfase con otro servidor (en Kerberos, el margen predeterminado es de 5 minutos)                      |
 | —                              | **w32tm /resync** [**/nowait**] [**/rediscover**]                                                                                                                       | Forzar la sincronización (elevado);**/rediscover** vuelve a detectar fuentes                                   |
-| —                              | **w32tm /config /manualpeerlist:"0.es.pool.ntp.org,0x8 1.es.pool.ntp.org,0x8 2.es.pool.ntp.org,0x8 3.es.pool.ntp.org,0x8" /syncfromflags:manual /reliable:yes /update** | **PDC Emulator:** sincronizar con servidores externos en modo cliente (**0x8**) y anunciarse como fuente fiable |
 | **Get-TimeZone**                | **tzutil /g**                                                                                                                                                           | Ver la zona horaria actual                                                                                      |
 | **Get-TimeZone -ListAvailable** | **tzutil /l**                                                                                                                                                           | Listar las zonas horarias y sus ID                                                                              |
 | **Set-TimeZone -Id** _"id"_     | **tzutil /s** _"id"_                                                                                                                                                    | Cambiar la zona horaria                                                                                         |
 | **[DateTime]::FromFileTime(** *valor* **)**    |    | Castear a fecha un valor de tipo FileTime |
-| **(Get-Date).AddDays(** *n* **)** |	| Calcular una fecha (en negativo calcula hacia atrás) | 
+| **(Get-Date).AddDays(** *n* **)** |	| Calcular una fecha añadiendo/quitando días, horas, minutos (en negativo calcula hacia atrás) | 
 | **((Get-Date)** - *fecha* **).TotalHours** | | Horas transcurridas desde una fecha (también TotalDays, minutes, seconds) | 
 
 ### visor de eventos
@@ -323,12 +319,8 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | —                                                                                                                              | **eventvwr.msc**                                                                       | Abrir el Visor de eventos                                   |
 | **Get-WinEvent -ListLog** _patrón_                                                                                             | **wevtutil el**                                                                        | Listar registros; el cmdlet permite buscar (p. ej.,`*SMB*`) |
 | **Get-WinEvent -LogName** _"registro"_ [**-MaxEvents** _n_]                                                                     | **wevtutil qe** _"registro"_ [**/c:**_n_] **/rd:true /f:text**                         | Ver eventos, del más reciente al más antiguo              |
-| **Get-WinEvent -FilterHashtable @{LogName=**_"registro"_**; Id=**_id1,id2_**}**                                               | **wevtutil qe** _"registro"_ **/q:"[System[(EventID=** *id* **)]]" /rd:true /f:text**  | Filtrar por ID (el ejemplo clásico, por uno)               |
-| **Get-WinEvent -FilterHashtable @{LogName=**_"registro"_**; Id=** *id* **; StartTime=(Get-Date).AddMinutes(-** *minutos* **)}** | —                                                                                     | Filtrar por ID y tiempo                                     |
-| **Get-WinEvent -FilterHashtable @{LogName=**_"registro"_**; Level=** *nivel* **}**                                              | **wevtutil qe** _"registro"_ **/q:"[System[(Level=** *nivel* **)]]" /rd:true /f:text** | Filtrar por nivel: 1 crítico, 2 error, 3 advertencia       |
+| **Get-WinEvent [-ComputerName _equipo_] -FilterHashtable  @{LogName=**_"registro"_**; Id=** *id* **; StartTime=(Get-Date).AddMinutes(-** *minutos* **); **Level=** _nivel_}** | —                                                                                     | Filtrar por logname, id, tiempo, nivel                                     |
 | **Get-WinEvent** ... **\| Where-Object Message -like "***_texto_***"**                                                          | —                                                                                     | Filtrar por texto del mensaje (p. ej., una IP)              |
-| **Get-WinEvent** ... **\| Format-List ***                                                                                       | —                                                                                     | Ver todos los campos                                        |
-| **Get-WinEvent** ... **-ComputerName** _equipo_                                                                                 | **wevtutil qe** ... **/r:**_equipo_                                                    | Consultar otro equipo (requiere permisos y acceso remoto)   |
 
 > Ejemplos de _registro_: `Security`, `System`, `Microsoft-Windows-SMBServer/Security` y `DFS Replication`.
 
@@ -347,7 +339,6 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | Cmdlet PowerShell                                                             | Ejecutable / CMD                | Para qué sirve                                                                                                                                    |
 | ----------------------------------------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | —                                                                            | **mstsc /v:**_equipo_           | Conectar por Escritorio remoto                                                                                                                     |
-| —                                                                            | **msra /offerra** [_equipo_]    | Ofrecer Asistencia remota para ver o controlar la sesión del usuario, con su consentimiento (requiere configuración previa, normalmente por GPO) |
 | —                                                                            | **ssh** _usuario_**@**_equipo_  | Abrir una consola remota por SSH                                                                                                                   |
 | **Test-WSMan** _equipo_                                                       | **winrm id -r:**_equipo_        | Comprobar que responde WinRM (va un paso más allá de testear la conexión  al 5985: comprueba que WinRM funciona)                                                                                                                       |
 | **Enter-PSSession -ComputerName** _equipo_                                    | **winrs -r:**_equipo_ **cmd**   | Abrir una consola remota por WinRM (OJO: usar el nombre del equipo)                                                                                                                |
@@ -381,15 +372,15 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 | Cmdlet PowerShell                                                                                                    | Ejecutable / CMD                                                             | Para qué sirve                                                                                            |
 | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| **Get-Tpm**                                                                                                          | **tpmtool getdeviceinformation**                                             | Ver si hay TPM y su estado;**tpmtool** muestra además versión y fabricante                               |
+| **Get-Tpm**                                                                                                          | **tpmtool getdeviceinformation**                                             | Ver si hay TPM y su estado; **tpmtool** muestra además versión y fabricante                               |
 | **Get-BitLockerVolume** [**-MountPoint** _unidad_]                                                                   | **manage-bde -status** [_unidad_]                                            | Ver cifrado, protección y protectores                                                                     |
 | **(Get-BitLockerVolume** _unidad_**).KeyProtector**                                                                  | **manage-bde -protectors -get** _unidad_                                     | Ver protectores, ID y clave de recuperación                                                               |
 | **Enable-BitLocker -MountPoint** _unidad_ {**-TpmProtector** \| **-RecoveryPasswordProtector**} [**-UsedSpaceOnly**] | **manage-bde -on** _unidad_ [**-RecoveryPassword**] [**-UsedSpaceOnly**]     | Activar BitLocker; el protector TPM es para la unidad del sistema                                          |
-| **Disable-BitLocker -MountPoint** _unidad_                                                                           | **manage-bde -off** _unidad_                                                 | Desactivarlo y**descifrar** la unidad                                                                      |
+| **Disable-BitLocker -MountPoint** _unidad_                                                                           | **manage-bde -off** _unidad_                                                 | Desactivarlo y **descifrar** la unidad                                                                      |
 | **Add-BitLockerKeyProtector -MountPoint** _unidad_ {**-TpmProtector** \| **-RecoveryPasswordProtector**}             | **manage-bde -protectors -add** _unidad_ {**-tpm** \| **-RecoveryPassword**} | Añadir un protector                                                                                       |
 | **Remove-BitLockerKeyProtector -MountPoint** _unidad_ **-KeyProtectorId "{_**ID**_}"**                               | **manage-bde -protectors -delete** _unidad_ **-id "{_**ID**_}"**             | Borrar un protector concreto                                                                               |
 | **Backup-BitLockerKeyProtector -MountPoint** _unidad_ **-KeyProtectorId "{_**ID**_}"**                               | **manage-bde -protectors -adbackup** _unidad_ **-id "{_**ID**_}"**           | Guardar en AD el protector de contraseña de recuperación (AD debe estar preparado)                       |
-| **Suspend-BitLocker -MountPoint** _unidad_ [**-RebootCount** _n_]                                                    | **manage-bde -protectors -disable** _unidad_ [**-RebootCount** _n_]          | Suspender la protección sin descifrar; en la unidad del sistema,**0** la deja suspendida hasta reanudarla |
+| **Suspend-BitLocker -MountPoint** _unidad_ [**-RebootCount** _n_]                                                    | **manage-bde -protectors -disable** _unidad_ [**-RebootCount** _n_]          | Suspender la protección sin descifrar; en la unidad del sistema, **0** la deja suspendida hasta reanudarla |
 | **Resume-BitLocker -MountPoint** _unidad_                                                                            | **manage-bde -protectors -enable** _unidad_                                  | Reanudar la protección                                                                                    |
 | **Unlock-BitLocker -MountPoint** _unidad_ **-RecoveryPassword** _clave_                                              | **manage-bde -unlock** _unidad_ **-RecoveryPassword** _clave_                | Desbloquear con la clave de recuperación                                                                  |
 | **Enable-BitLockerAutoUnlock -MountPoint** _unidad_                                                                  | **manage-bde -autounlock -enable** _unidad_                                  | Activar el desbloqueo automático de una unidad de datos                                                   |
@@ -451,11 +442,11 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 | Comando                                                           | Para qué sirve                                                                                           |
 | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| **nltest /dsgetdc:**_dominio_ [**/force**]                        | Localiza un DC del dominio como lo haría Netlogon;**/force** ignora la caché y obliga a buscar de nuevo |
+| **nltest /dsgetdc:**_dominio_ [**/force**] [**/pdc**]                        | Localiza un DC del dominio como lo haría Netlogon; **/force** ignora la caché y obliga a buscar de nuevo. **/pdc** localiza el pdc específicamente.  |
 | **Test-ComputerSecureChannel**                                    | Verifica la relación de confianza equipo ↔ DC                                                           |
 | **Test-ComputerSecureChannel -Repair -Credential** _DOMINIO\user_ | Repara la relación de confianza                                                                          |
-| **nltest /dsregdns**                                              | En el DC, vuelve a registrar sus SRV en el DNS                                                            |
-| **Restart-Service netlogon**                                      | En el DC, vuelve a registrar sus SRV en el DNS (alternativa a nltest /dsregdns)                           |
+
+> nslookup solo lee lo que hay apuntado en el DNS; nltest /dsgetdc:november.lab /pdc además contacta con ese DC y solo te lo da si responde. Si nslookup lo muestra y nltest falla, el DNS está bien y el problema es llegar al DC.
 
 ### Kerberos
 
@@ -463,10 +454,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | Comando             | Para qué sirve                                                                                                          |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | **klist**           | Lista los tickets de la sesión actual                                                                                   |
-| **klist tgt**       | Muestra solo el TGT, con más detalle                                                                                    |
-| **klist get** _spn_ | Pide un ticket para un servicio concreto, para comprobar si Kerberos funciona contra él (p. ej._cifs/dc1.november.lab_) |
 | **klist purge**     | Borra los tickets de la sesión y obliga a pedir otros nuevos, por ejemplo tras añadir al usuario a un grupo            |
-| **klist sessions**  | Lista las sesiones de inicio abiertas en el equipo, con su LogonId                                                       |
 
 ### GPO
 
@@ -918,7 +906,7 @@ C:\Windows\System32\Sysprep\sysprep.exe /generalize /oobe /shutdown
 
 ![](https://imgur.com/IBY6e8G.png)
 
-6. **Ajustar DNS**
+### Configuración de DNS
 	- Durante la promoción a DC, el asistente configura la 127.0.0.1 como dns preferido, hay que cambiar esto y poner la ip del DC como preferida: Config -> Red -> tarjeta Ethernet -> DNS server assignment -> Edit -> preferido: ip del DC / alternativo: 127.0.0.1
 	- Además, hay que configurar un dns de internet (el dc solo responde consultas de su dominio `november.lan`. Para consultas externas hay que pasarle un dns de internet): Server Manager -> Tools -> DNS -> click derecho en DC1 -> Properties -> Forwarders -> Edit -> 1.1.1.1 
 
@@ -966,6 +954,39 @@ w32tm /query /status
 w32tm /resync /rediscover
 w32tm /query /status
 ```
+
+### Configurar NTP
+
+1. Comprobar que resuelve nombres externos:
+
+```powershell
+Resolve-DnsName 0.es.pool.ntp.org
+```
+
+2. Configurar los servidores externos:
+
+```cmd
+w32tm /config /manualpeerlist:"0.es.pool.ntp.org,0x8 1.es.pool.ntp.org,0x8 2.es.pool.ntp.org,0x8 3.es.pool.ntp.org,0x8" /syncfromflags:manual /reliable:yes /update
+```
+
+`/manualpeerlist` son los servidores (`0x8` = modo cliente), `/syncfromflags:manual` obliga a usar esa lista, `/reliable:yes` lo anuncia como fuente fiable y `/update` aplica los cambios.
+
+3. Forzar la sincronización:
+
+```cmd
+w32tm /resync /rediscover
+```
+
+`/resync` sincroniza ya y `/rediscover` vuelve a detectar las fuentes.
+
+4. Verificar:
+
+```cmd
+w32tm /query /source
+w32tm /query /status
+```
+
+`/source` debe mostrar un `pool.ntp.org`; `/status` muestra además la última sincronización.
 
 ### configuración de DHCP
 
