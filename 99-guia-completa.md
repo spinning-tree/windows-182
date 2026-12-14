@@ -2,7 +2,7 @@
 
 Guía completa del repo
 
-Fecha última actualización: 14/12/2026 16:30
+Fecha última actualización: 14/12/2026 19:47
 
 
 ---
@@ -728,9 +728,10 @@ root@november:~#
 ![](https://i.imgur.com/YHpWX9F.png)
 
 
+5. Cuando reinicie, poner "i don't have internet", configurar un nombre de usuario, contraseña, etc.
+
 > En versiones recientes, si pide conexión y solo queremos usuario local: `start ms-cxh:localonly` abre directamente la creación de una cuenta local, sin reiniciar.`OOBE\BYPASSNRO` funciona en versiones anteriores a 2025
 
-5. Cuando reinicie, poner "i don't have internet", configurar un nombre de usuario, contraseña, etc.
 6. Una vez en el escritorio de windows, ejecutar el `virtio-win-guest-tools.exe` 
 
 ![](https://i.imgur.com/ZQPMnsx.png)
@@ -907,7 +908,7 @@ C:\Windows\System32\Sysprep\sysprep.exe /generalize /oobe /shutdown
 
 	- Una vez configurada la zona directa (los servidores dns traducirán nombres a ip). La zona inversa hace lo contrario (asocia una ip a un nombre). Sirve para que `nslookup` muestre el nombre del servidor en vez de “UnKnown”; logs, herramientas y algunos servicios muestren nombres en lugar de IPs, etc.
 	- En Server Manager -> Tools -> DNS -> Reverse Lookup Zones -> New Zone
-	- Primary Zone (con "Store the zone in Active Directory" marcado) -> IPv4 Reverse Lookup Zone -> Network ID: 10.10.10 (creará la zona `10.10.10.in-addr.arpa`) -> Dynamic updates: Allow only secure dynamic updates -> Finish
+	- Primary Zone (con "Store the zone in Active Directory" marcado) -> To all DNS servers running on domain controllers in this domain -> IPv4 Reverse Lookup Zone -> Network ID: 10.10.10 (creará la zona `10.10.10.in-addr.arpa`) -> Dynamic updates: Allow only secure dynamic updates -> Finish
 	- Comprobar:
 
 ```powershell
@@ -2370,6 +2371,12 @@ Para este caso, configuraremos el bloqueo por inactividad, un mensaje de bienven
 - Comprobar en cliente con `gpupdate /force`
 
 ![](https://imgur.com/CniXG4b.png)
+
+
+
+---
+
+# Archivo: 07-GLPI.md
 
 
 
