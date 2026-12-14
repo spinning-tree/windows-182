@@ -2,7 +2,7 @@
 
 Guía completa del repo
 
-Fecha última actualización: 14/12/2026 13:31
+Fecha última actualización: 14/12/2026 16:30
 
 
 ---
@@ -293,7 +293,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Clear-DnsClientCache**                                                                                             | **ipconfig /flushdns**                                                                  | Vaciar la caché DNS                                                                                        |
 | **Get-DnsClientCache**                                                                                               | **ipconfig /displaydns**                                                                | Ver la caché DNS                                                                                           |
 | **Register-DnsClient**                                                                                               | **ipconfig /registerdns**                                                               | Volver a registrar el equipo en DNS (elevado)                                                               |
-| **Resolve-DnsName** _nombre_ [**-Server** _servidor_dns_] [**-Type** _tipo_] [**-DnsOnly**] [**-NoHostsFile**]       | **nslookup [-type=**_tipo_**]** _nombre [servidor_dns]_                               | En el **type** pones el registro (A,MX;PTR,SRV) . Si es para consultar un DC, nombre completo (-type=SRV _ldap._tcp.dc._msdcs.november.lab, -type=SRV _ldap._tcp.pdc._msdcs.november.lab) |
+| **Resolve-DnsName** _nombre_ [**-Server** _servidor_dns_] [**-Type** _tipo_] [**-DnsOnly**] [**-NoHostsFile**]       | **nslookup [-type=**_tipo_**]** _nombre [servidor_dns]_                               | En el **type** pones el registro (A,MX;PTR,SRV) . Si es para consultar un DC, nombre completo (-type=SRV _ldap._tcp.dc._msdcs.november.lab) |
 | **Set-DnsClientServerAddress -InterfaceAlias** _"interfaz"_ {**-ServerAddresses** _ip_ \| **-ResetServerAddresses**} | **netsh interface ipv4 set dnsservers name=**_"interfaz"_ {**static** _ip_ \| **dhcp**} | Fijar un DNS o volver al automático (elevado)                                                              |
 
 ### fecha y hora
@@ -555,17 +555,15 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 |**cat** _/etc/pve/qemu-server/vmid.conf_|Archivo de configuración de la VM|
 |**qm start** _vmid_|Arrancar|
 |**qm shutdown** _vmid_|Apagado ordenado (ACPI)|
-|**qm stop** _vmid_|Apagado forzado (como quitar corriente)|
+|**qm stop** _vmid_|Apagado forzado (NO RECOMENDADO)|
 |**qm reboot** _vmid_|Reiniciar|
 |**qm set** _vmid_ **--name** _nombre_|Cambiar nombre|
 |**qm set** _vmid_ **--memory** _MB_|Cambiar RAM (MB)|
 |**qm set** _vmid_ **--cores** _n_|Cambiar núcleos|
 |**qm set** _vmid_ **--onboot 1**|Arranque automático con el nodo|
-|**qm clone** _vmid_ _nuevo_id_ **--name** _nombre_|Clonar VM|
+|**qm clone** _vmid_ _nuevo_id_ **--name** _nombre_ **[--full]**|Clonar VM (linked por defecto)|
 |**qm template** _vmid_|Convertir en plantilla|
 |**qm destroy** _vmid_ **--purge**|Borrar VM y sus discos|
-|**qm unlock** _vmid_|Quitar bloqueo (tras backup/snapshot fallido)|
-|**qm terminal** _vmid_|Consola serie (si está configurada)|
 
 ### snapshots
 
@@ -575,14 +573,6 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 |**qm listsnapshot** _vmid_|Listar snapshots|
 |**qm rollback** _vmid_ _snapshot_name_|Volver a un snapshot|
 |**qm delsnapshot** _vmid_ _snapshot_name_|Borrar snapshot|
-
-### backups y restauración
-
-|Comando|Qué hace|
-|---|---|
-|**vzdump** _vmid_ **--storage local --mode snapshot --compress zstd**|Backup en caliente|
-|**vzdump --all --storage local**|Backup de todo|
-|**qmrestore** _archivo.vma.zst_ _vmid_|Restaurar VM|
 
 
 ---
@@ -877,7 +867,7 @@ C:\Windows\System32\Sysprep\sysprep.exe /generalize /oobe /shutdown
 
 ![](https://imgur.com/8PpSjwx.png)
 
-2. Definir IP: Local Server -> Ethernet -> Properties -> IPV4
+2. Definir IP: Local Server -> Ethernet -> Properties -> IPV4 (ncpa.cpl)
 
 ![](https://imgur.com/qVBOIoz.png)
 
@@ -890,25 +880,24 @@ C:\Windows\System32\Sysprep\sysprep.exe /generalize /oobe /shutdown
 4. Promover a DC. Pulsar la bandeja de aviso -> **Promote this server to a domain controller**
 
 ![](https://imgur.com/r7Dmg5q.png)
+- **Deployment:** _Add a new forest_.
+- **Root domain name:** evitar `.local` e `.internal` (reservado para uso privado)
+- **Niveles funcionales:** Windows Server 2025.
+- Dejar marcados **DNS server** y **Global Catalog** (el DC hará de DNS Server, lo recomendado. Además, el primer DC debe tener activado el catálogo global: es la guía telefónica de todo el bosque, sabe quién está en cada dominio sin tener que preguntarle a cada uno)
+- **RODC** queda desmarcado (esto se utiliza para crear DC con una copia de AD de solo lectura, ideal en entornos de poca seguridad)
+- **Contraseña DSRM:** sirve para la recuperación de AD.
+- **Create DNS Delegation** desmarcado (solo sirve cuando ya existe una zona DNS padre en otro servidor que deba delegar en el nuevo DC)
+- Ignorar el aviso de delegación DNS, el nombre NetBIOS sugerido y las rutas por defecto.
+- Install. Se reinicia solo.
+
 > Esperar al reinicio posterior a la promoción y unos 10-15 minutos, para que DNS, Netlogon y SYSVOL terminen de inicializarse y registrarse, luego ejecutar `dcdiag /q` para verificar que no haya errores.
-
-5. **Configurar el asistente**
-	- **Deployment:** _Add a new forest_.
-	- **Root domain name:** evitar `.local` e `.internal` (reservado para uso privado)
-	- **Niveles funcionales:** Windows Server 2025.
-	- Dejar marcados **DNS server** y **Global Catalog** (el DC hará de DNS Server, lo recomendado. Además, el primer DC debe tener activado el catálogo global: es la guía telefónica de todo el bosque, sabe quién está en cada dominio sin tener que preguntarle a cada uno)
-	- **RODC** queda desmarcado (esto se utiliza para crear DC con una copia de AD de solo lectura, ideal en entornos de poca seguridad)
-	- **Contraseña DSRM:** sirve para la recuperación de AD.
-	- Ignorar el aviso de delegación DNS, el nombre NetBIOS sugerido y las rutas por defecto.
-	- Install. Se reinicia solo.
-
-> Sobre DNS delegation: Sirve para que el DNS de la zona padre (`lab` en este ejemplo) redirija las consultas de `november.lab` hacia el DC. Como nadie gestiona `lab`, no hay dónde crear esa delegación, y por eso sale el aviso.
 
 ![](https://imgur.com/IBY6e8G.png)
 
 ### Configuración de DNS
-	- Durante la promoción a DC, el asistente configura la 127.0.0.1 como dns preferido, hay que cambiar esto y poner la ip del DC como preferida: Config -> Red -> tarjeta Ethernet -> DNS server assignment -> Edit -> preferido: ip del DC / alternativo: 127.0.0.1
-	- Además, hay que configurar un dns de internet (el dc solo responde consultas de su dominio `november.lan`. Para consultas externas hay que pasarle un dns de internet): Server Manager -> Tools -> DNS -> click derecho en DC1 -> Properties -> Forwarders -> Edit -> 1.1.1.1 
+
+- Durante la promoción a DC, el asistente configura la 127.0.0.1 como dns preferido, hay que cambiar esto y poner la ip del DC como preferida: Config -> Red -> tarjeta Ethernet -> DNS server assignment -> Edit -> preferido: ip del DC / alternativo: 127.0.0.1
+- Además, hay que configurar un dns de internet (el dc solo responde consultas de su dominio `november.lan`. Para consultas externas hay que pasarle un dns de internet): Server Manager -> Tools -> DNS -> click derecho en DC1 -> Properties -> Forwarders -> Edit -> 1.1.1.1 
 
 > Comprobamos con `nslookup dc1.november.lab` y luego `nslookup google.com`
 
@@ -916,10 +905,10 @@ C:\Windows\System32\Sysprep\sysprep.exe /generalize /oobe /shutdown
 
 7. **Ajustar la zona de búsqueda inversa**
 
-	- ya tienes la zona directa configurada (tus servidores dns traducirán nombres a ip). La zona inversa hace lo contrario (asocia una ip a un nombre). Sirve para que `nslookup` muestre el nombre del servidor en vez de “UnKnown”; logs, herramientas y algunos servicios muestren nombres en lugar de IPs, etc.
+	- Una vez configurada la zona directa (los servidores dns traducirán nombres a ip). La zona inversa hace lo contrario (asocia una ip a un nombre). Sirve para que `nslookup` muestre el nombre del servidor en vez de “UnKnown”; logs, herramientas y algunos servicios muestren nombres en lugar de IPs, etc.
 	- En Server Manager -> Tools -> DNS -> Reverse Lookup Zones -> New Zone
 	- Primary Zone (con "Store the zone in Active Directory" marcado) -> IPv4 Reverse Lookup Zone -> Network ID: 10.10.10 (creará la zona `10.10.10.in-addr.arpa`) -> Dynamic updates: Allow only secure dynamic updates -> Finish
-	- Comprobamos:
+	- Comprobar:
 
 ```powershell
 PS C:\WINDOWS\system32> nslookup 10.10.10.10
@@ -942,19 +931,6 @@ Address:  10.10.10.10
 PS C:\WINDOWS\system32>
 ```
 
-8. **Configurar NTP**
-Es buena práctica configurar un servidor NTP externo
-
-```powershell
-w32tm /config /manualpeerlist:"hora.roa.es pool.ntp.org" /syncfromflags:manual /reliable:yes /update
-Restart-Service w32time
-w32tm /query /status
-
-## si falla forzar la sincronización
-w32tm /resync /rediscover
-w32tm /query /status
-```
-
 ### Configurar NTP
 
 1. Comprobar que resuelve nombres externos:
@@ -967,9 +943,13 @@ Resolve-DnsName 0.es.pool.ntp.org
 
 ```cmd
 w32tm /config /manualpeerlist:"0.es.pool.ntp.org,0x8 1.es.pool.ntp.org,0x8 2.es.pool.ntp.org,0x8 3.es.pool.ntp.org,0x8" /syncfromflags:manual /reliable:yes /update
+
+# comprobar
+Restart-Service w32time
+w32tm /query /status
 ```
 
-`/manualpeerlist` son los servidores (`0x8` = modo cliente), `/syncfromflags:manual` obliga a usar esa lista, `/reliable:yes` lo anuncia como fuente fiable y `/update` aplica los cambios.
+> `/manualpeerlist` son los servidores (`0x8` = modo cliente), `/syncfromflags:manual` obliga a usar esa lista, `/reliable:yes` lo anuncia como fuente fiable y `/update` aplica los cambios.
 
 3. Forzar la sincronización:
 
@@ -977,7 +957,7 @@ w32tm /config /manualpeerlist:"0.es.pool.ntp.org,0x8 1.es.pool.ntp.org,0x8 2.es.
 w32tm /resync /rediscover
 ```
 
-`/resync` sincroniza ya y `/rediscover` vuelve a detectar las fuentes.
+> `/resync` sincroniza ya y `/rediscover` vuelve a detectar las fuentes.
 
 4. Verificar:
 
@@ -986,7 +966,7 @@ w32tm /query /source
 w32tm /query /status
 ```
 
-`/source` debe mostrar un `pool.ntp.org`; `/status` muestra además la última sincronización.
+> `/source` debe mostrar un `pool.ntp.org`; `/status` muestra además la última sincronización.
 
 ### configuración de DHCP
 
