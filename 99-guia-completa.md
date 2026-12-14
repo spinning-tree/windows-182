@@ -2,7 +2,7 @@
 
 Guía completa del repo
 
-Fecha última actualización: 14/12/2026 12:32
+Fecha última actualización: 14/12/2026 12:38
 
 
 ---
@@ -259,9 +259,9 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Get-Acl** _ruta_ \| **Format-List** | **icacls** _ruta_                                                              | Ver los permisos (el cmdlet muestra además el propietario)                                                                |
 | —                                    | **icacls** _ruta_ **/grant "**_dominio\usuario:[(OI)(CI)] M\|F\|RX\|R\|W_**"** | Añadir un permiso a una carpeta, heredable por subcarpetas y archivos                                                     |
 | —                                    | **icacls** _ruta_ **/grant:r "**_dominio\usuario:[(OI)(CI)] M\|F\|RX\|R\|W_**" | Sustituir los permisos explícitos concedidos a ese usuario                                                                |
-| —                                    | **icacls** _ruta_ **/remove: g** _usuario_                                      | Quitar sus permisos explícitos de tipo Permitir                                                                           |
+| —                                    | **icacls** _ruta_ **/remove:g** _usuario_                                      | Quitar sus permisos explícitos de tipo Permitir                                                                           |
 | —                                    | **icacls** _ruta_ **/inheritance:**{**e** \| **d** \| **r**}                   | Herencia:**e** habilita; **d** deshabilita copiando los heredados; **r** los elimina                                       |
-| —                                    | **icacls** _ruta_**/remove**_usuario_                                         | Quita todos los permisos explícitos (Permitir y Denegar) del usuario                                                      |
+| —                                    | **icacls** _ruta_ **/remove**_usuario_                                         | Quita todos los permisos explícitos (Permitir y Denegar) del usuario                                                      |
 | —                                    | **icacls** _ruta_ **/reset** [**/t**]                                          | Reemplazar las ACL por las heredadas;**/t** incluye todo el contenido (se pierden permisos personalizados)                 |
 | —                                    | **takeown /f** _ruta_                                                          | Tomar posesión cuando se ha perdido el acceso; requiere derechos suficientes y no concede por sí solo todos los permisos |
 
@@ -484,13 +484,8 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 | Comando                                                                                       | Para qué sirve                                                                                        |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| **Update-LapsADSchema** [**-Confirm:$false**]                                                 | Añade los atributos de LAPS al esquema de AD. Requiere cuenta Schema Admins                                  |
-| **Set-LapsADComputerSelfPermission -Identity** _DN-OU_                                        | Deja que los equipos de la OU escriban su contraseña en AD                                            |
-| **Set-LapsADReadPasswordPermission -Identity** _DN-OU_ **-AllowedPrincipals** _DOMINIO\grupo_ | Da a un grupo permiso para leer el atributo de la contraseña                                          |
-| **Get-LapsADPassword -Identity** _equipo_ [**-AsPlainText**]                                  | Muestra la contraseña de LAPS de un equipo                                                            |
-| **Invoke-LapsPolicyProcessing**                                                               | En cliente, fuerza ahora la revisión de LAPS: aplica la directiva y rota la contraseña **solo** si ha caducado    |
+| **Get-LapsADPassword -Identity** _equipo_ [**-AsPlainText**]                                  | En DC, muestra la contraseña de LAPS de un equipo                                                            |
 | **Reset-LapsPassword**                                                                        | En cliente, rota la contraseña al momento, haya caducado o no.  |
-| **Set-LapsADPasswordExpirationTime -Identity** _equipo_                                       | En DC, marca la contraseña como caducada en AD, igual que_Expire now_                                        |
 
 ### Salud del DC
 
@@ -505,7 +500,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | Comando                                                         | Para qué sirve                                       |
 | --------------------------------------------------------------- | ----------------------------------------------------- |
 | **repadmin /replsummary**                                       | Resumen de la replicación: deltas y fallos           |
-| **repadmin /syncall** [**/AdeP**]                               | Forzar la replicación con todos los socios (Con /P va en un solo sentido. Para cubrir ambos sentidos, ejecútalo dos veces, con y sin /P)           |
+| **repadmin /syncall** [**/AdeP**]                               | Forzar la replicación con todos los socios (Con /P empuja los cambios; sin /P los trae. Para ambos sentidos, primero sin /P y luego con /P)           |
 
 
 ---
