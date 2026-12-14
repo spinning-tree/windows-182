@@ -28,7 +28,7 @@
 
 ![](https://imgur.com/8PpSjwx.png)
 
-2. Definir IP: Local Server -> Ethernet -> Properties -> IPV4
+2. Definir IP: Local Server -> Ethernet -> Properties -> IPV4 (ncpa.cpl)
 
 ![](https://imgur.com/qVBOIoz.png)
 
@@ -41,25 +41,24 @@
 4. Promover a DC. Pulsar la bandeja de aviso -> **Promote this server to a domain controller**
 
 ![](https://imgur.com/r7Dmg5q.png)
+- **Deployment:** _Add a new forest_.
+- **Root domain name:** evitar `.local` e `.internal` (reservado para uso privado)
+- **Niveles funcionales:** Windows Server 2025.
+- Dejar marcados **DNS server** y **Global Catalog** (el DC hará de DNS Server, lo recomendado. Además, el primer DC debe tener activado el catálogo global: es la guía telefónica de todo el bosque, sabe quién está en cada dominio sin tener que preguntarle a cada uno)
+- **RODC** queda desmarcado (esto se utiliza para crear DC con una copia de AD de solo lectura, ideal en entornos de poca seguridad)
+- **Contraseña DSRM:** sirve para la recuperación de AD.
+- **Create DNS Delegation** desmarcado (solo sirve cuando ya existe una zona DNS padre en otro servidor que deba delegar en el nuevo DC)
+- Ignorar el aviso de delegación DNS, el nombre NetBIOS sugerido y las rutas por defecto.
+- Install. Se reinicia solo.
+
 > Esperar al reinicio posterior a la promoción y unos 10-15 minutos, para que DNS, Netlogon y SYSVOL terminen de inicializarse y registrarse, luego ejecutar `dcdiag /q` para verificar que no haya errores.
-
-5. **Configurar el asistente**
-	- **Deployment:** _Add a new forest_.
-	- **Root domain name:** evitar `.local` e `.internal` (reservado para uso privado)
-	- **Niveles funcionales:** Windows Server 2025.
-	- Dejar marcados **DNS server** y **Global Catalog** (el DC hará de DNS Server, lo recomendado. Además, el primer DC debe tener activado el catálogo global: es la guía telefónica de todo el bosque, sabe quién está en cada dominio sin tener que preguntarle a cada uno)
-	- **RODC** queda desmarcado (esto se utiliza para crear DC con una copia de AD de solo lectura, ideal en entornos de poca seguridad)
-	- **Contraseña DSRM:** sirve para la recuperación de AD.
-	- Ignorar el aviso de delegación DNS, el nombre NetBIOS sugerido y las rutas por defecto.
-	- Install. Se reinicia solo.
-
-> Sobre DNS delegation: Sirve para que el DNS de la zona padre (`lab` en este ejemplo) redirija las consultas de `november.lab` hacia el DC. Como nadie gestiona `lab`, no hay dónde crear esa delegación, y por eso sale el aviso.
 
 ![](https://imgur.com/IBY6e8G.png)
 
 ### Configuración de DNS
-	- Durante la promoción a DC, el asistente configura la 127.0.0.1 como dns preferido, hay que cambiar esto y poner la ip del DC como preferida: Config -> Red -> tarjeta Ethernet -> DNS server assignment -> Edit -> preferido: ip del DC / alternativo: 127.0.0.1
-	- Además, hay que configurar un dns de internet (el dc solo responde consultas de su dominio `november.lan`. Para consultas externas hay que pasarle un dns de internet): Server Manager -> Tools -> DNS -> click derecho en DC1 -> Properties -> Forwarders -> Edit -> 1.1.1.1 
+
+- Durante la promoción a DC, el asistente configura la 127.0.0.1 como dns preferido, hay que cambiar esto y poner la ip del DC como preferida: Config -> Red -> tarjeta Ethernet -> DNS server assignment -> Edit -> preferido: ip del DC / alternativo: 127.0.0.1
+- Además, hay que configurar un dns de internet (el dc solo responde consultas de su dominio `november.lan`. Para consultas externas hay que pasarle un dns de internet): Server Manager -> Tools -> DNS -> click derecho en DC1 -> Properties -> Forwarders -> Edit -> 1.1.1.1 
 
 > Comprobamos con `nslookup dc1.november.lab` y luego `nslookup google.com`
 
@@ -67,10 +66,10 @@
 
 7. **Ajustar la zona de búsqueda inversa**
 
-	- ya tienes la zona directa configurada (tus servidores dns traducirán nombres a ip). La zona inversa hace lo contrario (asocia una ip a un nombre). Sirve para que `nslookup` muestre el nombre del servidor en vez de “UnKnown”; logs, herramientas y algunos servicios muestren nombres en lugar de IPs, etc.
+	- Una vez configurada la zona directa (los servidores dns traducirán nombres a ip). La zona inversa hace lo contrario (asocia una ip a un nombre). Sirve para que `nslookup` muestre el nombre del servidor en vez de “UnKnown”; logs, herramientas y algunos servicios muestren nombres en lugar de IPs, etc.
 	- En Server Manager -> Tools -> DNS -> Reverse Lookup Zones -> New Zone
 	- Primary Zone (con "Store the zone in Active Directory" marcado) -> IPv4 Reverse Lookup Zone -> Network ID: 10.10.10 (creará la zona `10.10.10.in-addr.arpa`) -> Dynamic updates: Allow only secure dynamic updates -> Finish
-	- Comprobamos:
+	- Comprobar:
 
 ```powershell
 PS C:\WINDOWS\system32> nslookup 10.10.10.10
@@ -93,19 +92,6 @@ Address:  10.10.10.10
 PS C:\WINDOWS\system32>
 ```
 
-8. **Configurar NTP**
-Es buena práctica configurar un servidor NTP externo
-
-```powershell
-w32tm /config /manualpeerlist:"hora.roa.es pool.ntp.org" /syncfromflags:manual /reliable:yes /update
-Restart-Service w32time
-w32tm /query /status
-
-## si falla forzar la sincronización
-w32tm /resync /rediscover
-w32tm /query /status
-```
-
 ### Configurar NTP
 
 1. Comprobar que resuelve nombres externos:
@@ -118,9 +104,13 @@ Resolve-DnsName 0.es.pool.ntp.org
 
 ```cmd
 w32tm /config /manualpeerlist:"0.es.pool.ntp.org,0x8 1.es.pool.ntp.org,0x8 2.es.pool.ntp.org,0x8 3.es.pool.ntp.org,0x8" /syncfromflags:manual /reliable:yes /update
+
+# comprobar
+Restart-Service w32time
+w32tm /query /status
 ```
 
-`/manualpeerlist` son los servidores (`0x8` = modo cliente), `/syncfromflags:manual` obliga a usar esa lista, `/reliable:yes` lo anuncia como fuente fiable y `/update` aplica los cambios.
+> `/manualpeerlist` son los servidores (`0x8` = modo cliente), `/syncfromflags:manual` obliga a usar esa lista, `/reliable:yes` lo anuncia como fuente fiable y `/update` aplica los cambios.
 
 3. Forzar la sincronización:
 
@@ -128,7 +118,7 @@ w32tm /config /manualpeerlist:"0.es.pool.ntp.org,0x8 1.es.pool.ntp.org,0x8 2.es.
 w32tm /resync /rediscover
 ```
 
-`/resync` sincroniza ya y `/rediscover` vuelve a detectar las fuentes.
+> `/resync` sincroniza ya y `/rediscover` vuelve a detectar las fuentes.
 
 4. Verificar:
 
@@ -137,7 +127,7 @@ w32tm /query /source
 w32tm /query /status
 ```
 
-`/source` debe mostrar un `pool.ntp.org`; `/status` muestra además la última sincronización.
+> `/source` debe mostrar un `pool.ntp.org`; `/status` muestra además la última sincronización.
 
 ### configuración de DHCP
 

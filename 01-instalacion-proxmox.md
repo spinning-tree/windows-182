@@ -58,17 +58,15 @@
 |**cat** _/etc/pve/qemu-server/vmid.conf_|Archivo de configuración de la VM|
 |**qm start** _vmid_|Arrancar|
 |**qm shutdown** _vmid_|Apagado ordenado (ACPI)|
-|**qm stop** _vmid_|Apagado forzado (como quitar corriente)|
+|**qm stop** _vmid_|Apagado forzado (NO RECOMENDADO)|
 |**qm reboot** _vmid_|Reiniciar|
 |**qm set** _vmid_ **--name** _nombre_|Cambiar nombre|
 |**qm set** _vmid_ **--memory** _MB_|Cambiar RAM (MB)|
 |**qm set** _vmid_ **--cores** _n_|Cambiar núcleos|
 |**qm set** _vmid_ **--onboot 1**|Arranque automático con el nodo|
-|**qm clone** _vmid_ _nuevo_id_ **--name** _nombre_|Clonar VM|
+|**qm clone** _vmid_ _nuevo_id_ **--name** _nombre_ **[--full]**|Clonar VM (linked por defecto)|
 |**qm template** _vmid_|Convertir en plantilla|
 |**qm destroy** _vmid_ **--purge**|Borrar VM y sus discos|
-|**qm unlock** _vmid_|Quitar bloqueo (tras backup/snapshot fallido)|
-|**qm terminal** _vmid_|Consola serie (si está configurada)|
 
 ### snapshots
 
@@ -78,11 +76,3 @@
 |**qm listsnapshot** _vmid_|Listar snapshots|
 |**qm rollback** _vmid_ _snapshot_name_|Volver a un snapshot|
 |**qm delsnapshot** _vmid_ _snapshot_name_|Borrar snapshot|
-
-### backups y restauración
-
-|Comando|Qué hace|
-|---|---|
-|**vzdump** _vmid_ **--storage local --mode snapshot --compress zstd**|Backup en caliente|
-|**vzdump --all --storage local**|Backup de todo|
-|**qmrestore** _archivo.vma.zst_ _vmid_|Restaurar VM|
