@@ -128,7 +128,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | —                                                                         | **shutdown /a** [**/m** **\\\\**_equipo_]                        | Cancela un reinicio o apagado pendiente durante el retardo                                                       |
 | —                                                                         | **quser** [**/server:**_equipo_]                                 | Lista quién tiene sesión de escritorio en el equipo                                                            |
 | —                                                                         | **logoff** _id_ [**/server:**_equipo_]                           | Cierra una sesión concreta (el_id_ sale de quser)                                                               |
-| -                                                                          | **cmdkey /list**                                                                 | Muestrra credenciales del usuario guardadas en Windows (un RDP, una unidad conectada)                                                                                                                |
+| -                                                                          | **cmdkey /list**                                                                 | Muestra credenciales del usuario guardadas en Windows (un RDP, una unidad conectada)                                                                                                                |
 | **Start-Process** _programa_ **-Verb RunAs**                               | —                                                               | Lanza el programa elevado; UAC pide confirmación a un admin o credenciales a un usuario estándar               |
 | **Start-Process** _programa_ **-Credential** _dominio\usuario_             | **runas /user:**_dominio\usuario_ _programa_                     | Lanza el programa como otro usuario, sin elevarlo                                                                |
 
@@ -248,7 +248,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Get-Acl** _ruta_ \| **Format-List** | **icacls** _ruta_                                                              | Ver los permisos (el cmdlet muestra además el propietario)                                                                |
 | —                                    | **icacls** _ruta_ **/grant "**_dominio\usuario:[(OI)(CI)] M\|F\|RX\|R\|W_**"** | Añadir un permiso a una carpeta, heredable por subcarpetas y archivos                                                     |
 | —                                    | **icacls** _ruta_ **/grant:r "**_dominio\usuario:[(OI)(CI)] M\|F\|RX\|R\|W_**" | Sustituir los permisos explícitos concedidos a ese usuario                                                                |
-| —                                    | **icacls** _ruta_ **/remove:g** _usuario_                                      | Quitar sus permisos explícitos de tipo Permitir                                                                           |
+| —                                    | **icacls** _ruta_ **/remove: g** _usuario_                                      | Quitar sus permisos explícitos de tipo Permitir                                                                           |
 | —                                    | **icacls** _ruta_ **/inheritance:**{**e** \| **d** \| **r**}                   | Herencia:**e** habilita; **d** deshabilita copiando los heredados; **r** los elimina                                       |
 | —                                    | **icacls** _ruta_**/remove**_usuario_                                         | Quita todos los permisos explícitos (Permitir y Denegar) del usuario                                                      |
 | —                                    | **icacls** _ruta_ **/reset** [**/t**]                                          | Reemplazar las ACL por las heredadas;**/t** incluye todo el contenido (se pierden permisos personalizados)                 |
@@ -312,7 +312,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | —                                                                                                                              | **eventvwr.msc**                                                                       | Abrir el Visor de eventos                                   |
 | **Get-WinEvent -ListLog** _patrón_                                                                                             | **wevtutil el**                                                                        | Listar registros; el cmdlet permite buscar (p. ej.,`*SMB*`) |
 | **Get-WinEvent -LogName** _"registro"_ [**-MaxEvents** _n_]                                                                     | **wevtutil qe** _"registro"_ [**/c:**_n_] **/rd:true /f:text**                         | Ver eventos, del más reciente al más antiguo              |
-| ****Get-WinEvent -FilterHashtable @{LogName=**_"registro"_**; Id=**_id1,id2_**}**                                               | **wevtutil qe** _"registro"_ **/q:"[System[(EventID=** *id* **)]]" /rd:true /f:text**  | Filtrar por ID (el ejemplo clásico, por uno)               |
+| **Get-WinEvent -FilterHashtable @{LogName=**_"registro"_**; Id=**_id1,id2_**}**                                               | **wevtutil qe** _"registro"_ **/q:"[System[(EventID=** *id* **)]]" /rd:true /f:text**  | Filtrar por ID (el ejemplo clásico, por uno)               |
 | **Get-WinEvent -FilterHashtable @{LogName=**_"registro"_**; Id=** *id* **; StartTime=(Get-Date).AddMinutes(-** *minutos* **)}** | —                                                                                     | Filtrar por ID y tiempo                                     |
 | **Get-WinEvent -FilterHashtable @{LogName=**_"registro"_**; Level=** *nivel* **}**                                              | **wevtutil qe** _"registro"_ **/q:"[System[(Level=** *nivel* **)]]" /rd:true /f:text** | Filtrar por nivel: 1 crítico, 2 error, 3 advertencia       |
 | **Get-WinEvent** ... **\| Where-Object Message -like "***_texto_***"**                                                          | —                                                                                     | Filtrar por texto del mensaje (p. ej., una IP)              |
@@ -493,14 +493,5 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 | Comando                                                         | Para qué sirve                                       |
 | --------------------------------------------------------------- | ----------------------------------------------------- |
-| **netdom query fsmo**                                           | Ver qué DC tiene cada rol FSMO                       |
-| **Get-ADDomain**                                                | Ver los roles de dominio (PDC, RID, Infraestructura)  |
 | **repadmin /replsummary**                                       | Resumen de la replicación: deltas y fallos           |
-| **repadmin /showrepl** [_DC_] [**/errorsonly**]                 | Estado de la replicación de entrada por partición   |
-| **repadmin /queue**                                             | Ver las replicaciones pendientes                      |
-| **repadmin /syncall** [**/AdeP**]                               | Forzar la replicación con todos los socios           |
-| **repadmin /replicate** _destino_ _origen_ _DC=november,DC=lab_ | Forzar la replicación de una partición entre dos DC |
-| **repadmin /showobjmeta** _DC_ "_DN-del-objeto_"                | Ver qué DC hizo cada cambio en un objeto y cuándo   |
-| **repadmin /kcc**                                               | Recalcular la topología de replicación              |
-| **Get-ADReplicationPartnerMetadata -Target** _DC2_              | Ver los socios y la última replicación (PowerShell) |
-| **Get-ADReplicationFailure -Target** _DC2_                      | Ver los fallos de replicación (PowerShell)           |
+| **repadmin /syncall** [**/AdeP**]                               | Forzar la replicación con todos los socios (Con /P va en un solo sentido. Para cubrir ambos sentidos, ejecútalo dos veces, con y sin /P)           |

@@ -14,6 +14,13 @@
 - **RODC (Read-Only Domain Controller)**: un DC de solo lectura, pensado para sitios poco seguros como una sucursal pequeña. Tiene una copia de AD que no se puede modificar ahí; los cambios se hacen en un DC normal y le llegan replicados. Por defecto no guarda las contraseñas de los usuarios, solo las de quienes autorices. 
 - **Registros SRV**: son las entradas DNS que dicen dónde está el DC, por ejemplo “LDAP de november.lab está en dc1, puerto 389”. Los clientes los consultan para encontrar el DC al unirse al dominio o iniciar sesión. El servicio Netlogon los crea en DNS al arrancar.
 - **UNC** (_Universal Naming Convention_) es el formato Windows para escribir la ruta de un recurso de red: `\\servidor\recurso\archivo`. Aquí _servidor_ puede ser un nombre corto, un FQDN o una IP y _recurso_ es el nombre del recurso compartido, no la carpeta física del disco. Las **Hardened UNC Paths** son reglas que el cliente aplica a ciertas rutas UNC concretas, como `\\*\SYSVOL` y `\\*\NETLOGON`, exigiendo autenticación mutua para conectarse a ellas.
+- **FSMO** son las tareas (roles) que solo puede hacer un DC a la vez, para evitar conflictos
+  - **PDC**: Es el rol FSMO del DC que recibe al momento los cambios de contraseña y centraliza los bloqueos de cuenta; es la referencia horaria del dominio; es el DC que usa por defecto Group Policy Management al editar GPO.
+  - **RID Master**: cada usuario o equipo necesita un número único. Este DC reparte a cada DC un lote de números, para que dos no asignen el mismo.
+  - **Infrastructure Master**: si un grupo tiene un miembro de otro dominio y a ese usuario le cambian el nombre, se encarga de actualizarlo en el grupo. Con un solo dominio no hace nada apreciable.
+  - **Schema Master**: es la plantilla de AD: qué datos puede tener un usuario, un equipo, etc. Solo este DC puede cambiarla, por ejemplo al instalar LAPS o Exchange
+  - **Domain Naming Master**: controla la lista de dominios del bosque. Solo actúa cuando se crea o se elimina uno.
+
 
 ### primeros pasos
 
