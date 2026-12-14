@@ -282,7 +282,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Clear-DnsClientCache**                                                                                             | **ipconfig /flushdns**                                                                  | Vaciar la caché DNS                                                                                        |
 | **Get-DnsClientCache**                                                                                               | **ipconfig /displaydns**                                                                | Ver la caché DNS                                                                                           |
 | **Register-DnsClient**                                                                                               | **ipconfig /registerdns**                                                               | Volver a registrar el equipo en DNS (elevado)                                                               |
-| **Resolve-DnsName** _nombre_ [**-Server** _servidor_dns_] [**-Type** _tipo_] [**-DnsOnly**] [**-NoHostsFile**]       | **nslookup** [**-type=**_tipo_] _nombre_                               | En el **type** pones el registro (A,MX;PTR,SRV) . Si es para consultar un DC, nombre completo (-type=SRV _ldap._tcp.dc._msdcs.november.lab, -type=SRV _ldap._tcp.pdc._msdcs.november.lab) |
+| **Resolve-DnsName** _nombre_ [**-Server** _servidor_dns_] [**-Type** _tipo_] [**-DnsOnly**] [**-NoHostsFile**]       | **nslookup [-type=**_tipo_**]** _nombre [servidor_dns]_                               | En el **type** pones el registro (A,MX;PTR,SRV) . Si es para consultar un DC, nombre completo (-type=SRV _ldap._tcp.dc._msdcs.november.lab, -type=SRV _ldap._tcp.pdc._msdcs.november.lab) |
 | **Set-DnsClientServerAddress -InterfaceAlias** _"interfaz"_ {**-ServerAddresses** _ip_ \| **-ResetServerAddresses**} | **netsh interface ipv4 set dnsservers name=**_"interfaz"_ {**static** _ip_ \| **dhcp**} | Fijar un DNS o volver al automático (elevado)                                                              |
 
 ### fecha y hora
@@ -308,7 +308,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | —                                                                                                                              | **eventvwr.msc**                                                                       | Abrir el Visor de eventos                                   |
 | **Get-WinEvent -ListLog** _patrón_                                                                                             | **wevtutil el**                                                                        | Listar registros; el cmdlet permite buscar (p. ej.,`*SMB*`) |
 | **Get-WinEvent -LogName** _"registro"_ [**-MaxEvents** _n_]                                                                     | **wevtutil qe** _"registro"_ [**/c:**_n_] **/rd:true /f:text**                         | Ver eventos, del más reciente al más antiguo              |
-| **Get-WinEvent [-ComputerName _equipo_] -FilterHashtable  @{LogName=**_"registro"_**; Id=** *id* **; StartTime=(Get-Date).AddMinutes(-** *minutos* **); **Level=** _nivel_}** | —                                                                                     | Filtrar por logname, id, tiempo, nivel                                     |
+| **Get-WinEvent [-ComputerName _equipo_] -FilterHashtable  @{LogName=**_"registro"_**; [Id=**_id_**; StartTime=(Get-Date).AddMinutes(-**_minutos_**); Level=** _nivel_**]}** | —                                                                                     | Filtrar por logname, id, tiempo, nivel                                     |
 | **Get-WinEvent** ... **\| Where-Object Message -like "***_texto_***"**                                                          | —                                                                                     | Filtrar por texto del mensaje (p. ej., una IP)              |
 
 > Ejemplos de _registro_: `Security`, `System`, `Microsoft-Windows-SMBServer/Security` y `DFS Replication`.
@@ -435,7 +435,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 | **Test-ComputerSecureChannel**                                    | Verifica la relación de confianza equipo ↔ DC                                                           |
 | **Test-ComputerSecureChannel -Repair -Credential** _DOMINIO\user_ | Repara la relación de confianza                                                                          |
 
-> nslookup solo lee lo que hay apuntado en el DNS; nltest /dsgetdc:november.lab /pdc además contacta con ese DC y solo te lo da si responde. Si nslookup lo muestra y nltest falla, el DNS está bien y el problema es llegar al DC.
+>` nslookup` solo lee lo que hay apuntado en el DNS; `nltest /dsgetdc:november.lab /pdc /force` además contacta con ese DC y solo te lo da si responde. Si nslookup lo muestra y nltest falla, el DNS está bien y el problema es llegar al DC.
 
 ### Kerberos
 
@@ -461,7 +461,7 @@ Un script es un archivo **.ps1** con comandos que se ejecutan en orden.
 
 | Comando                                                                                       | Para qué sirve                                                                                        |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| **Get-LapsADPassword -Identity** _equipo_ [**-AsPlainText**]                                  | En DC, muestra la contraseña de LAPS de un equipo                                                            |
+| **Get-LapsADPassword -Identity** _equipo_ [**-AsPlainText**]                                  | En DC (o RSAT), muestra la contraseña de LAPS de un equipo                                                            |
 | **Reset-LapsPassword**                                                                        | En cliente, rota la contraseña al momento, haya caducado o no.  |
 
 ### Salud del DC
