@@ -2,7 +2,7 @@
 
 Guía completa del repo
 
-Fecha última actualización: 15/12/2026 13:11
+Fecha última actualización: 15/12/2026 13:12
 
 
 ---
@@ -11,7 +11,7 @@ Fecha última actualización: 15/12/2026 13:11
 
 ## pipelines
 
-Un pipeline es una cadena de montaje: el símbolo "|" pasa la salida de un comando (objetos) al siguiente.
+Un pipeline es una cadena de montaje: el símbolo "|" pasa la salida de un comando (objetos) al siguiente. 
 
 > **esquema habitual:** obtener → filtrar → ordenar → seleccionar → mostrar, exportar o actuar.
 
