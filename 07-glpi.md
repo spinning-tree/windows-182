@@ -209,6 +209,19 @@ echo 'network: {config: disabled}' | sudo tee /etc/cloud/cloud.cfg.d/99-disable-
 
 
 
+Nombre,Apellido,Sam,Grupo
+Lucia,Fernandez,lfernandez,GG_Economia
+Carlos,Ortega,cortega,GG_Economia
+Ana,Prieto,aprieto,GG_Operaciones
+Jorge,Navarro,jnavarro,GG_Operaciones
+Elena,Campos,ecampos,GG_RRHH
+Raul,Molina,rmolina,GG_RRHH
+Sara,Vidal,svidal,GG_RRHH
+Laura,Gil,n1.laura,Helpdesk-N1
+Pedro,Ramos,n1.pedro,Helpdesk-N1
+Marta,Soto,n2.marta,Helpdesk-N2
+
+
 
 
 
