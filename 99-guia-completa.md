@@ -2,7 +2,7 @@
 
 Guía completa del repo
 
-Fecha última actualización: 15/12/2026 13:12
+Fecha última actualización: 15/12/2026 13:13
 
 
 ---
@@ -2376,7 +2376,7 @@ Para este caso, configuraremos el bloqueo por inactividad, un mensaje de bienven
 
 ---
 
-# Archivo: 07-GLPI.md
+# Archivo: 07-glpi.md
 
 ## Instalación de GLPI
 
