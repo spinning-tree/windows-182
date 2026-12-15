@@ -1,6 +1,6 @@
 ## pipelines
 
-Un pipeline es una cadena de montaje: el símbolo "|" pasa la salida de un comando (objetos) al siguiente.
+Un pipeline es una cadena de montaje: el símbolo "|" pasa la salida de un comando (objetos) al siguiente. 
 
 > **esquema habitual:** obtener → filtrar → ordenar → seleccionar → mostrar, exportar o actuar.
 
