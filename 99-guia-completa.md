@@ -2,7 +2,7 @@
 
 Guía completa del repo
 
-Fecha última actualización: 14/12/2026 23:48
+Fecha última actualización: 15/12/2026 13:11
 
 
 ---
@@ -2492,6 +2492,99 @@ msiexec /i "\\DC01\apps\glpi-agent.msi" /quiet SERVER="http://glpi.december.lab/
 
 ## Conectar GLPI con AD
 
+- Crear un usuario de servicio para que glpi (Domain User) pueda consultar la base de datos de AD
+
+```
+New-ADUser -Name serv-glpi -SamAccountName serv-glpi -UserPrincipalName serv-glpi@december.lab -AccountPassword (Read-Host -AsSecureString) -PasswordNeverExpires $true -Enabled $true
+```
+
+- En el dashboard de GLPI -> Setup > Authentication > LDAP directories > Add
+  - Preconfiguration: Active Directory.
+  - Name: december.lab.
+  - RootDN: Usar el UPN de la cuenta de servcio (serv-glpi@december.lab)
+  - Active: Yes
+  - Server: dc1.december.lab, puerto 389.
+  - BaseDN: DC=december,DC=lab.
+  - BindDN: serv-glpi@december.lab y su contraseña.
+  - Marcar Default server y finalmente Save.
+  - Pestaña Test para comprobar la conexión
+  - Administration > Users > LDAP directory link -> Import new users -> Search -> marcar usuarios a importar
+
+
+![foto](https://imgur.com/UafGmuo.png)
+
+
+![foto](https://imgur.com/4QqWL6s.png)
+
+
+**Ajustar DNS en el servidor GLPI**
+
+  - Editar Netplan (`sudo nano /etc/netplan/50-cloud-init.yaml`) con lo siguiente (ip de servidor dns y dominio)
+  
+  
+```
+nameservers:
+  addresses:
+  - 10.0.0.10
+  search:
+  - december.lab
+```
+
+- Aplicar y comprobar
+
+```
+sudo netplan apply
+resolvectl status
+resolvectl query dc1.december.lab
+```
+
+- Configurar el cambio para que sobreviva a reinicio
+
+``` 
+echo 'network: {config: disabled}' | sudo tee /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
+```
+
+**GPO para aceptar LDAP sin TLS**
+
+- Group Policy Management -> Default Domain Controllers Policy -> Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options.
+  - Domain controller: LDAP server signing requirements en **None**
+  - Domain controller: LDAP server signing requirements Enforcement en **Disabled**
+
+
+![foto](https://imgur.com/gXry7wk.png)
+
+> Si todo sale bien, probar a entrar con usuario del dominio para generar los primeros tickets
+
+![foto](https://imgur.com/uDOjVE1.png)
+
+**[opcional] Crear categorías y grupo**
+
+- Para crear grupos: Administration -> Groups -> Add -> Name (por ejemplo Economia) -> marcar Requester (departamento de usuarios) o Assigned to (equipo de soporte) -> Guardar-> Abrir el grupo -> Users -> añadir usuarios.
+- Para categorías ITIL: Setup -> Dropdowns -> Assistance -> ITIL Categories -> Add -> Name -> Marcar Visible in the simplified interface, Visible for an incident y Visible for a request -> Add (Para anidar una categoría, usa As child of)
+- Solution Type: Setup > Dropdowns > Assistance > Solution Types, por ejemplo Resuelto por el usuario
+
+## ciclo de vida de un ticket
+
+- Entrar como usuario regular del dominio -> Report an issue o Request a service -> Rellenar con Category, Title, Description -> Submit
+
+![foto](https://imgur.com/fatCEdi.png)
+
+- IT recibe el ticket: Assistance > Tickets -> El ticket aparece con Status: New.
+- Triaje: En el panel derecho revisar Category y Urgency, y ajustar Impact. Priority se calcula sola -> Assigned To: añade  usuario it (el Status pasa a Processing - assigned) -> Items: asociar el equipo afectado -> Save.
+- Comunicación y trabajo: Answer (abajo a la izquierda) para hablar con el usuario, con Private para notas internas;  Create a task para registrar trabajo; Add a document para adjuntar archivos.
+
+![foto](https://imgur.com/ufivly8.png)
+
+
+> El trabajo técnico se hace fuera de GLPI (acceso remoto, DC, etc.). El ticket lo documenta.
+
+- Resolución: Desplegable junto a Answer > Add a solution -> Elegir Solution type -> Escribir qué pasó y qué se hizo -> Add -> El Status pasa a Solved.
+- Cierre: El usuario puede aceptarla o rechazarla (si rechaza, vuelve a Processing) -> Closed: cierre definitivo, ya no se reabre. Se llega por aceptación del usuario o por cierre automático tras el plazo.
+
+![foto](https://imgur.com/G5GODup.png)
+
+
+> El plazo es el tiempo que GLPI espera tras un ticket en Solved antes de cerrarlo solo: Setup > General > Assistance -> Automatic ticket closing delay (en días). Si se pone 0, el cierre automático está desactivado y el ticket se queda en Solved hasta que alguien lo cierre.
 
 
 
@@ -2499,6 +2592,7 @@ msiexec /i "\\DC01\apps\glpi-agent.msi" /quiet SERVER="http://glpi.december.lab/
 
 
 
+    
 
 ---
 
