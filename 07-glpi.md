@@ -173,6 +173,9 @@ echo 'network: {config: disabled}' | sudo tee /etc/cloud/cloud.cfg.d/99-disable-
 
 ![foto](https://imgur.com/gXry7wk.png)
 
+> En un entorno de producción se recomienda implementar LDAPS. Es más seguro.
+
+
 > Si todo sale bien, probar a entrar con usuario del dominio para generar los primeros tickets
 
 ![foto](https://imgur.com/uDOjVE1.png)
