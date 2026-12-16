@@ -2,7 +2,7 @@
 
 Guía completa del repo
 
-Fecha última actualización: 16/12/2026 10:39
+Fecha última actualización: 16/12/2026 11:56
 
 
 ---
@@ -2589,7 +2589,7 @@ echo 'network: {config: disabled}' | sudo tee /etc/cloud/cloud.cfg.d/99-disable-
 
 > El plazo es el tiempo que GLPI espera tras un ticket en Solved antes de cerrarlo solo: Setup > General > Assistance -> Automatic ticket closing delay (en días). Si se pone 0, el cierre automático está desactivado y el ticket se queda en Solved hasta que alguien lo cierre.
 
-
+> En Setup -> General -> Assistance puedes cambiar la Priority Matrix (tabla que calcula la Priority a partir de la urgencia (la define el usuario) y el impacto (la define el técnico). Así la prioridad es un valor real de a cuánta gente o servicio afecta la incidencia, y no de lo mucho que insista quien llama.
 
 
 
