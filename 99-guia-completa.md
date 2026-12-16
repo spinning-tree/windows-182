@@ -2,7 +2,7 @@
 
 Guía completa del repo
 
-Fecha última actualización: 16/12/2026 10:38
+Fecha última actualización: 16/12/2026 10:39
 
 
 ---
