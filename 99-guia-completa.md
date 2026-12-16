@@ -2,7 +2,7 @@
 
 Guía completa del repo
 
-Fecha última actualización: 15/12/2026 15:51
+Fecha última actualización: 16/12/2026 10:38
 
 
 ---
@@ -2552,6 +2552,9 @@ echo 'network: {config: disabled}' | sudo tee /etc/cloud/cloud.cfg.d/99-disable-
 
 
 ![foto](https://imgur.com/gXry7wk.png)
+
+> En un entorno de producción se recomienda implementar LDAPS. Es más seguro.
+
 
 > Si todo sale bien, probar a entrar con usuario del dominio para generar los primeros tickets
 
