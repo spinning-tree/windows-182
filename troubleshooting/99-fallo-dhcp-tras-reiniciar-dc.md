@@ -57,7 +57,7 @@ Tras reiniciar DC1, pc01 no obtiene IP y cae en APIPA (169.254.x.x). En DC1 el s
 
 4. **Estado del servicio y autorización en AD** (`Get-Service DHCPServer; Get-DhcpServerInDC`):
 
-![](https://imgur.com/Z31HxDB.png)
+![](https://imgur.com/bCRgJ3K.png)
 
 > Resultado: el servicio está `Running` y dc1.december.lab (10.0.0.10) figura como servidor autorizado. Aun así, la consola lo da por no autorizado.
 
@@ -135,4 +135,4 @@ sc.exe config DHCPServer start= delayed-auto
 - **Si todos los clientes caen en APIPA, comprobar el servidor DHCP antes de tocar los clientes.** El cliente solo confirma el síntoma.
 - **Recoger la evidencia antes de reiniciar el servicio**: después ya no se puede reproducir.
 - **DHCP en el mismo servidor que AD DS depende de AD en cada arranque.** El arranque retrasado reduce el riesgo, no lo elimina.
-- **`Get-Service` no distingue el arranque retrasado en Windows PowerShell 5.1.** Comprobarlo en el registro o en `services.msc`.
+- **`Get-Service` no distingue el arranque retrasado en Windows PowerShell 5.1.** Comprobarlo en el registro o en `services.msc`.  
