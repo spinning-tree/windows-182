@@ -91,7 +91,7 @@ qm snapshot 9000 base
 ![foto](https://imgur.com/LzTdNba.png)
 
 - Descargar el agent: https://github.com/glpi-project/glpi-agent/releases/download/1.21/GLPI-Agent-1.21-x64.msi
-- Copiarlo a una carpeta compartida (Ej. C\:apps\glpi-agent.msi)
+- Copiarlo a una carpeta compartida (Ej. C:\apps\glpi-agent.msi)
 
 > La carpeta debe ir con Advanced Sharing -> Everyone -> Full Control. Luego en Security -> Advanced -> Quitar herencia -> Dejar solo SYSTEM y Administrators -> Domain Computers con Read & Execute.
 
@@ -128,7 +128,6 @@ New-ADUser -Name serv-glpi -SamAccountName serv-glpi -UserPrincipalName serv-glp
   - Active: Yes
   - Server: dc1.december.lab, puerto 389.
   - BaseDN: DC=december,DC=lab.
-  - BindDN: serv-glpi@december.lab y su contraseña.
   - Marcar Default server y finalmente Save.
   - Pestaña Test para comprobar la conexión
   - Administration > Users > LDAP directory link -> Import new users -> Search -> marcar usuarios a importar
@@ -222,7 +221,7 @@ En este ejemplo, veremos que N1 escala cuando no puede resolverlo con lo que tie
 
 ![foto](https://imgur.com/heWAP2h.png)
 
-- Añadir una `Task` marcada como `Private` con lo que N1 ya comprobó y por qué escala. El usuario no la ve, solo el equipo técnico.
+- Añadir un Followup y una `Task` marcada como `Private` con lo que N1 ya comprobó y por qué escala. El usuario no la ve, solo el equipo técnico.
 
 ![foto](https://imgur.com/8gwF0e2.png)
 
