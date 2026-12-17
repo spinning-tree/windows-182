@@ -209,10 +209,100 @@ echo 'network: {config: disabled}' | sudo tee /etc/cloud/cloud.cfg.d/99-disable-
 
 > El plazo es el tiempo que GLPI espera tras un ticket en Solved antes de cerrarlo solo: Setup > General > Assistance -> Automatic ticket closing delay (en días). Si se pone 0, el cierre automático está desactivado y el ticket se queda en Solved hasta que alguien lo cierre.
 
-> En Setup -> General -> Assistance puedes cambiar la Priority Matrix (tabla que calcula la Priority a partir de la urgencia (la define el usuario) y el impacto (la define el técnico). Así la prioridad es un valor real de a cuánta gente o servicio afecta la incidencia, y no de lo mucho que insista quien llama.
+
+## Escalado N2
+
+**Priority**
+En GLPI la `Priority` sale de cruzar `Urgency` (qué tan pronto hay que resolverlo) e `Impact` (a cuánta gente afecta). Si se cambia uno de los dos, la prioridad se recalcula sola.
+
+>La `Urgency` la puede cambiar el técnico dentro del ticket si el usuario la valoró mal. 
+
+>En Setup -> General -> Assistance puedes cambiar la Priority Matrix (tabla que calcula la Priority a partir de la urgencia (la define el usuario) y el impacto (la define el técnico). Así la prioridad es un valor real de a cuánta gente o servicio afecta la incidencia, y no de lo mucho que insista quien llama.
+
+![foto](https://imgur.com/4IXPD5E.png)
+
+En este ejemplo, veremos que N1 escala cuando no puede resolverlo con lo que tiene (permisos, acceso al servidor, causa fuera de su alcance).
+
+- Abrir el ticket (`Assistance > Tickets`). Puedes filtrar en la vista los tickets por estado, o los tickets asignados a tu grupo.
+
+![](https://imgur.com/uAd7qvS.png)
+
+- En el bloque `Actors`, en `Assigned to`, quitar el grupo `Soporte N1` y añadir `Soporte N2`.
+
+![foto](https://imgur.com/heWAP2h.png)
+
+- Añadir una `Task` marcada como `Private` con lo que N1 ya comprobó y por qué escala. El usuario no la ve, solo el equipo técnico.
+
+![foto](https://imgur.com/8gwF0e2.png)
+
+- Guardar con `Save`.
+
+> Para asignar un ticket a otro grupo o técnico, el perfil `Technician` necesita marcado `Assign` en `Tickets` (`Administration > Profiles > Technician > Assistance`).
+
+- En el ticket, pestaña `Solution`.
+
+![foto](https://imgur.com/UShdKZz.png)
+
+- Elegir el `Solution type`, escribir la solución y pulsar `Add`.
+- El ticket pasa a `Solved`. Si el usuario no responde, se cierra solo a los 5 días (cierre automático).
+
+![foto](https://imgur.com/5v1rDmU.png)
 
 
+## Altas/Bajas de usuario
 
+Para este caso, utilizaremos el ejemplo de dos usuarios que se incorporan a la empresa. La request se hace desde el dpto de RRHH. Se procede a crear los usuarios. 
 
+### Alta
 
+- RRHH (Elena Campos) abre un ticket (`Assistance > Tickets > Add`) con `Type: Request`, la `Category` de cuentas o accesos y una `Urgency` acorde a la fecha de incorporación.
+
+![foto](https://imgur.com/ysUK1hO.png)
+
+- En `Actors`, el `Requester` es el usuario de RRHH y en `Assigned to` va el grupo `Soporte N1` o un técnico concreto.
+
+![foto](https://imgur.com/PiIj3Iz.png)
+
+- El técnico se asigna el ticket y pasa a `Processing (assigned)`.
+- Antes de empezar, comprueba que el ticket trae lo imprescindible: nombre completo, departamento y fecha de incorporación. Si falta algo, lo pide con un `Followup`.
+- Se ejecuta el alta (se crea usuario en AD, se asigna al grupo correspondiente)
+
+![foto](https://imgur.com/Ceu7Y2q.png)
+
+- Se responde al solicitante con un `Followup` públicoy se deja una `Task` privada con lo que se hizo: OU, grupo del departamento, importación en GLPI y comprobación en el cliente.
+- El usuario está listo para utilizar su ordenador, y tendrá acceso solamente a su carpeta del dpto.
+
+![foto](https://imgur.com/eNXwEf8.png)
+
+- Se cierra con la pestaña `Solution`, `Solution type` y un texto breve con lo hecho. El ticket pasa a `Solved`.
+
+![foto](https://imgur.com/FBFxRlC.png)
+
+### Baja
+
+- RRHH abre un ticket `Request` con el nombre del empleado y la fecha de salida.
+
+![foto](https://imgur.com/ycrjUeO.png)
+
+- El técnico se lo asigna y valida que la solicitud viene de RRHH.
+
+![foto](https://imgur.com/kiHNBt4.png)
+
+- Se ejecuta la baja (ver sección de Active Directory). No se borra la cuenta: se deshabilita, se cambia la contraseña, se quitan los grupos y se mueve a la OU de deshabilitados.
+
+![foto](https://imgur.com/67RoBWk.png)
+
+- Se desactiva el usuario en GLPI.
+
+![foto](https://imgur.com/6U9C25l.png)
+
+- `Task` privada con lo hecho y la fecha.
+
+![foto](https://imgur.com/kiHNBt4.png)
+
+- `Solution` y paso a `Solved`.
+
+![foto](https://imgur.com/6xeOauT.png)
+
+> Nota: la contraseña inicial nunca va en el ticket ni en el `Followup`.
     
