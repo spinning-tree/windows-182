@@ -237,6 +237,7 @@ Para **FGPP** (*Fine-Grained Password Policies*), definimos una política más r
 
 7. Verificar:
     - En ADAC, clic derecho en un usuario Domain Admin > **Ver configuración de contraseña resultante**.
+
 ## SMB + NTFS
 
 Microsoft utiliza una convención para dar acceso a recursos llamada AGDLP ((Accounts → Global → Domain Local → Permissions). Básicamente defines Grupos Globales (agupan usuarios por departamento, ej. Economía) y Grupos locales de dominio (DL) por cada recurso y nivel de acceso (quién puede hacer qué sobre qué), ejemplo: DL_Economía_Modificar, DL_Economía_Lectura, DL_Impresora_Imprimir, etc.
