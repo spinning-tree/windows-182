@@ -2,7 +2,7 @@
 
 Guía completa del repo
 
-Fecha última actualización: 17/12/2026 12:45
+Fecha última actualización: 17/12/2026 12:54
 
 
 ---
@@ -2391,6 +2391,7 @@ apt install -y apache2 mariadb-server libapache2-mod-php php php-{mysql,curl,gd,
 
 ```
 sudo mysql
+CREATE DATABASE glpi CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER 'glpi'@'localhost' IDENTIFIED BY 'contraseña';
 GRANT ALL ON glpi.* TO 'glpi'@'localhost';
 ```
@@ -2403,7 +2404,7 @@ tar -xzf glpi-12.0.3.tgz -C /var/www/
 chown -R www-data:www-data /var/www/glpi
 ```
 
-- Configurar Apache para servir GLPI (crea un archivo .conf del sitio, lo activa y lo srive en el puerto 80)
+- Configurar Apache para servir GLPI (crea un archivo .conf del sitio, lo activa y lo sirve en el puerto 80)
 
 ```
 cat > /etc/apache2/sites-available/glpi.conf <<'EOF'
@@ -2430,7 +2431,7 @@ systemctl restart apache2
 > Es buena idea configurar un registro A para la web (glpi.december.lab)
 
 ![foto](https://imgur.com/nSOXswT.png)
->[](.png)
+
 
 ## Configuración inicial
 
@@ -2446,7 +2447,7 @@ systemctl restart apache2
 
 ![foto](https://imgur.com/qSj925d.png)
 
-- Cambiar contraseña a usuario GLPI (opcionalmente marcar como inactvios el resto de usuarios si no se van a utilizar. A excepción de glpi-system que es una cuenta interna del sistema).
+- Cambiar contraseña a usuario GLPI (opcionalmente marcar como inactivos el resto de usuarios si no se van a utilizar. A excepción de glpi-system que es una cuenta interna del sistema).
 
 ![foto](https://imgur.com/IxappCw.png)
 
@@ -2470,14 +2471,14 @@ qm snapshot 9000 base
 ![foto](https://imgur.com/LzTdNba.png)
 
 - Descargar el agent: https://github.com/glpi-project/glpi-agent/releases/download/1.21/GLPI-Agent-1.21-x64.msi
-- Copiarlo a una carpeta compartida (Ej. C\apps\glpi-agent.msi)
+- Copiarlo a una carpeta compartida (Ej. C\:apps\glpi-agent.msi)
 
 > La carpeta debe ir con Advanced Sharing -> Everyone -> Full Control. Luego en Security -> Advanced -> Quitar herencia -> Dejar solo SYSTEM y Administrators -> Domain Computers con Read & Execute.
 
 - Crear la GPO -> Computer Configuration > Policies > Windows Settings > Scripts -> Startup -> Show Files -> Creamos un .bat
 
 ```
-msiexec /i "\\DC01\apps\glpi-agent.msi" /quiet SERVER="http://glpi.december.lab/" USER="glpi" PASSWORD="password" RUNNOW=1
+msiexec /i "\\DC1\apps\glpi-agent.msi" /quiet SERVER="http://glpi.december.lab/" USER="glpi" PASSWORD="password" RUNNOW=1
 ```
 
 ![foto](https://imgur.com/JqfyMmf.png)
@@ -2489,6 +2490,8 @@ msiexec /i "\\DC01\apps\glpi-agent.msi" /quiet SERVER="http://glpi.december.lab/
 - En el dashboard de GLPI, comprobar que se ha registrado el ordenador
 
 ![foto](https://imgur.com/9HaVZqW.png)
+
+> USER y PASSWORD quedan en texto plano, legibles por cualquier usuario del dominio. Debe ser una contraseña distinta de la del admin de GLPI.
 
 ## Conectar GLPI con AD
 
@@ -2519,29 +2522,17 @@ New-ADUser -Name serv-glpi -SamAccountName serv-glpi -UserPrincipalName serv-glp
 
 **Ajustar DNS en el servidor GLPI**
 
-  - Editar Netplan (`sudo nano /etc/netplan/50-cloud-init.yaml`) con lo siguiente (ip de servidor dns y dominio)
-  
-  
-```
-nameservers:
-  addresses:
-  - 10.0.0.10
-  search:
-  - december.lab
-```
+Como la VM usa cloud-init, el DNS se fija desde Proxmox y no editando Netplan, porque cloud-init reescribe `/etc/netplan/50-cloud-init.yaml` en cada arranque.
 
-- Aplicar y comprobar
+- En Proxmox: VM `9000` > `Cloud-Init`:
+  - `DNS domain`: `december.lab`
+  - `DNS servers`: `10.0.0.10`
+- Pulsar `Regenerate Image` y reiniciar la VM.
+- Luego, comprobar en la VM:
 
 ```
-sudo netplan apply
 resolvectl status
 resolvectl query dc1.december.lab
-```
-
-- Configurar el cambio para que sobreviva a reinicio
-
-``` 
-echo 'network: {config: disabled}' | sudo tee /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
 ```
 
 **GPO para aceptar LDAP sin TLS**
@@ -2649,7 +2640,7 @@ Para este caso, utilizaremos el ejemplo de dos usuarios que se incorporan a la e
 
 ![foto](https://imgur.com/Ceu7Y2q.png)
 
-- Se responde al solicitante con un `Followup` públicoy se deja una `Task` privada con lo que se hizo: OU, grupo del departamento, importación en GLPI y comprobación en el cliente.
+- Se responde al solicitante con un `Followup` público y se deja una `Task` privada con lo que se hizo: OU, grupo del departamento, importación en GLPI y comprobación en el cliente.
 - El usuario está listo para utilizar su ordenador, y tendrá acceso solamente a su carpeta del dpto.
 
 ![foto](https://imgur.com/eNXwEf8.png)
@@ -2668,7 +2659,7 @@ Para este caso, utilizaremos el ejemplo de dos usuarios que se incorporan a la e
 
 ![foto](https://imgur.com/kiHNBt4.png)
 
-- Se ejecuta la baja (ver sección de Active Directory). No se borra la cuenta: se deshabilita, se cambia la contraseña, se quitan los grupos y se mueve a la OU de deshabilitados.
+- Se ejecuta la baja. No se borra la cuenta: se deshabilita, se cambia la contraseña, se quitan los grupos y se mueve a la OU de deshabilitados.
 
 ![foto](https://imgur.com/67RoBWk.png)
 
@@ -2677,9 +2668,6 @@ Para este caso, utilizaremos el ejemplo de dos usuarios que se incorporan a la e
 ![foto](https://imgur.com/6U9C25l.png)
 
 - `Task` privada con lo hecho y la fecha.
-
-![foto](https://imgur.com/kiHNBt4.png)
-
 - `Solution` y paso a `Solved`.
 
 ![foto](https://imgur.com/6xeOauT.png)
