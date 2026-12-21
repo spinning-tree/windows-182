@@ -2,7 +2,7 @@
 
 Guía completa del repo
 
-Fecha última actualización: 18/12/2026 13:56
+Fecha última actualización: 21/12/2026 13:47
 
 
 ---
@@ -2734,11 +2734,64 @@ Get-ADUser -Filter * -SearchBase "OU=Users,OU=December,DC=December,DC=lab" |
 >> ForEach-Object { Set-ADUser $_ -EmailAddress $_.UserPrincipalName }
 ```
 
-## Adquiriendo un tenant
+## Creación de tenant
 
-aadadd
+- Acceder a [Microsoft 365 Empresa Premium](https://www.microsoft.com/es-es/microsoft-365/business/microsoft-365-business-premium)
+- Seleccionar Probar gratis durante 1 mes.
+- Introducir tu correo electrónico de contacto y seguir los pasos del formulario
 
->Al momento de escribir esta guía, se puede comprobar manualmente si existe o no el dominio en m365. Ejemplo: (https://login.microsoftonline.com/getuserrealm.srf?login=test@decemberlab.onmicrosoft.com&json=1)
+> Microsoft 365 incorpora automáticamente Microsoft Entra ID Free. No hay que contratar previamente una suscripción de Azure ni disponer de un dominio propio
+
+> Al momento de escribir esta guía, se puede comprobar manualmente si existe o no el dominio en m365. Ejemplo: (https://login.microsoftonline.com/getuserrealm.srf?login=test@decemberlab.onmicrosoft.com&json=1)
+
+### Sincronización con Entra ID
+
+En este paso conectaremos Active Directory local con Microsoft Entra ID. Descargaremos Cloud Sync para sincronizar usuarios, grupos y hashes de contraseñas hacia la nube, permitiendo que los usuarios utilicen las mismas credenciales para acceder tanto a los recursos locales como a Microsoft 365, manteniendo Active Directory como origen de sus identidades.
+
+>Para este ejemplo hemos creado un tenant en admin.microsoft.con con el nombre coincidente decemberlab.onmicrosoft.com, y un usuario cloudamind
+
+**connect sync vs cloud sync**
+La principal diferencia es dónde reside la lógica de sincronización. Connect Sync (legacy) la ejecuta localmente, requiere SQL Server y ofrece mayor control y funcionalidades avanzadas, a costa de más recursos y mantenimiento. Cloud Sync utiliza un agente ligero en Windows Server y centraliza la configuración, las reglas y los filtros en Microsoft Entra ID, sin necesidad de una base de datos local.
+
+1. Entrar en el portal de [Entre Id](https://entra.microsoft.com) logueado con cloudadmin@decemberlab.onmicrosoft.com.
+2. Descargar el agente: Entra Connect > Cloud sync > Agents > Download on-premises agent.
+3. Instalar en DC: Iniciar sesión con cloudadmin@decemberlab.onmicrosoft.com -> Introducir las credenciales del administrador del dominio local  para que cree la cuenta de servicio administrada (gMSA) -> Exit
+4. Verificar que aparece registrado el agente en Entra Connect -> Cloyd sync .> Agents
+
+![foto](https://imgur.com/kBEG7r2.png)
+
+5. Crear la configuración en la nube: New configuration -> december.lab -> Create.
+5. Configurar el alcance: Add scoping filters -> Sync selected organizational units -> `OU=Users,OU=December,DC=december,DC=lab` y 
+`OU=Groups,OU=December,DC=december,DC=lab`
+
+> En este punto, se recomienda mover serv-glpi y cualquier otra cuenta de servicio a una OU diferente para evitar la sincronización de estas cuentas de servicio.
+
+![foto](https://imgur.com/Zvh6Fal.png)
+
+5. Probar la configuración: Overview -> Test your configuration → Provision on demand -> ingresar el DistinguishedName de un usuario aleatorio (ej. `CN=chachi manuel,OU=Users,OU=DECEMBER,DC=december,DC=lab`)
+
+![foto](https://imgur.com/zH6U22r.png)
+
+6. Activar la configuración: Overview -> Enable your configuration -> Enable
+7. Comprobar que aparecen los usuarios importados: Cloud Sync -> Audit logs, o bien Users en el panel lateral general.
+
+![foto](https://imgur.com/uZc3laN.png)
+
+### Contratar Microsoft 365 Business Premium
+
+1. Entrar en [Microsoft 365 Admin Center](https://admin.microsoft.com)
+2. Iniciar sesión con la cuenta de administrador del tenant.
+3. Acceder a Marketplace o, en la vista simplificada, a Facturación → Agregar más productos.
+2. Buscar Microsoft 365 Empresa Premium.
+3. Seguir el asistente.
+4. Microsoft 365 aparecerá como producto
+
+![foto](.png)
+
+## Asignar licencias
+
+
+
 
 
 
