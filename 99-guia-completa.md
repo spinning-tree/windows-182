@@ -2,7 +2,7 @@
 
 Guía completa del repo
 
-Fecha última actualización: 21/12/2026 13:47
+Fecha última actualización: 24/12/2026 23:12
 
 
 ---
@@ -2756,7 +2756,7 @@ La principal diferencia es dónde reside la lógica de sincronización. Connect 
 1. Entrar en el portal de [Entre Id](https://entra.microsoft.com) logueado con cloudadmin@decemberlab.onmicrosoft.com.
 2. Descargar el agente: Entra Connect > Cloud sync > Agents > Download on-premises agent.
 3. Instalar en DC: Iniciar sesión con cloudadmin@decemberlab.onmicrosoft.com -> Introducir las credenciales del administrador del dominio local  para que cree la cuenta de servicio administrada (gMSA) -> Exit
-4. Verificar que aparece registrado el agente en Entra Connect -> Cloyd sync .> Agents
+4. Verificar que aparece registrado el agente en Entra Connect -> Cloud sync -> Agents
 
 ![foto](https://imgur.com/kBEG7r2.png)
 
@@ -2786,20 +2786,123 @@ La principal diferencia es dónde reside la lógica de sincronización. Connect 
 3. Seguir el asistente.
 4. Microsoft 365 aparecerá como producto
 
-![foto](.png)
+## Alta/baja de usuario en la nube
+
+Los usuarios y grupos de AD que se sincronizan en la nube, no se pueden modificar desde el admin center: los miembros y atributos se cambian en dc1 (ADUC). Solo se gestionan en la nube sus licencias y buzón. En este caso crearemos un usuario en la nube y lo incluiremos en un grupo de seguridad en la nube
+
+> Un usuario creado en la nube no se sincroniza hacia dc1.
+
+>En la nube encontraremos dos tipos de grupo: Seguridad (aquí también van los grupos de AD sincronizados) y Microsoft 365 (para colaborar: buzón compartido, calendario, sitio de SharePoint).
+
+1. Alta: Usuarios > Usuarios activos > Agregar un usuario (sin licencia).
+
+![foto](https://imgur.com/T6IWC0m.png)
+
+2. Grupo: Equipos y grupos > grupo de seguridad > añadir miembro.
+
+![foto](https://imgur.com/VDO5CSm.png)
+
+3. Baja: primero Bloquear inicio de sesión, después eliminar.
+
+![foto](https://imgur.com/3zZxkiX.png)
+
+4. Restaurar: Usuarios > Usuarios eliminados > Restaurar usuario (30 días).
+
+![foto](https://imgur.com/ODwOdnK.png)
+
 
 ## Asignar licencias
 
+### Por usuario
+1. Usuarios > Usuarios activos > abrir el usuario.
+2. Licencias y aplicaciones.
+3. Elegir Ubicación de uso.
+4. Marcar la licencia (ej.: Microsoft 365 Business Premium).
+5. En Aplicaciones, desmarcar los servicios que no deba tener (sin Exchange Online no hay buzón).
+6. Guardar cambios.
+
+> Para quitarla: desmarcar la licencia y guardar.
+
+![foto](https://imgur.com/QiZcAAB.png)
 
 
+### Por grupo (lo habitual)
+1. Equipos y grupos > grupo de seguridad (cloud o sincronizado de AD).
+2. Licenses and apps > asignar la licencia.
+3. Comprobar en la ficha de un miembro que le llega por el grupo.
 
+![foto](https://imgur.com/MJEjlRd.png)
+## roles y mínimo privilegio
 
+En m365 los roles permite definir quién hace que. Un rol de admin da permisos sobre el tenant; mínimo privilegio es dar solo el que hace falta para la tarea.
 
+| Rol | Para qué |
+|---|---|
+| Administrador del servicio de asistencia (Helpdesk Administrator) | Reset de contraseñas y cierre de sesiones de usuarios sin rol |
+| Administrador de usuarios (User Administrator) | Altas, bajas y grupos |
+| Administrador de licencias (License Administrator) | Asignar y quitar licencias |
+| Administrador global (Global Administrator) | Todo; muy pocas cuentas |
 
+Para este caso, Laura Gil (Helpdesk-N1) pasará a ser Administrador del servicio de asistencia
 
+- En su ficha, Administrar roles, darle Administrador del departamento de soporte técnico.
 
+![](https://imgur.com/ZdSiMJD.png)
 
+- En una ventana privada, entrar en admin.microsoft.com como Laura y registrar MFA.
+- Restablecer la contraseña de Grisel: debería dejar.
 
+![](https://imgur.com/FO9ow5p.png)
+
+- Intentar asignarle una licencia: no debería.
+
+![](https://imgur.com/9Xk3MI4.png)
+
+## Office 365 apps
+
+Cuando un usuario tiene asignada una licencia m365, tiene varias formas de acceder a las apps del paquete: por la web (desde myaccount.microsoft.com -> Mis aplicaciones, o bien, descargando el paquete de office al ordenador.
+
+**Instalación local**
+
+Antes se descargaba un msi, ahora se descarga el OfficeSetup.exe que descarga la suite completa. 
+
+- Desde myaccounts.microsoft.com
+
+![foto](.png)
+
+- En la nueva página -> esquina superior derecha -> descargar -> en portal.office.com -> descargar Office
+
+![foto](.png)
+
+O bien, se puede configurar para instalar solamente las apps deseadas. 
+- En https://www.microsoft.com/en-us/download/details.aspx?id=49117 -> Download
+- Ejecutar el .exe y extraerlo en C:\ODT.
+- En la nueva carpeta, crear un XML `parameters.xml` con lo siguiente y quitar de ExcludedApp las apps que sí queremos instalar
+
+```xml
+<Configuration>
+  <Add OfficeClientEdition="64" Channel="Current">
+    <Product ID="O365BusinessRetail">
+      <Language ID="es-es" />
+      <ExcludeApp ID="Word" />
+      <ExcludeApp ID="Access" />
+      <ExcludeApp ID="Excel" />
+      <ExcludeApp ID="Groove" />
+      <ExcludeApp ID="Lync" />
+      <ExcludeApp ID="OneDrive" />
+      <ExcludeApp ID="OneNote" />
+      <ExcludeApp ID="Outlook" />
+      <ExcludeApp ID="OutlookForWindows" />
+      <ExcludeApp ID="PowerPoint" />
+      <ExcludeApp ID="Publisher" />
+      <ExcludeApp ID="Teams" />
+    </Product>
+  </Add>
+  <Display Level="Full" AcceptEULA="TRUE" />
+</Configuration>
+```
+- Ejeuctar en CMD: `setup.exe /configure parameters.xml`
+- Abrir las apps de office y abrir sesión.
 
 
 
