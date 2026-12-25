@@ -2,7 +2,7 @@
 
 Guía completa del repo
 
-Fecha última actualización: 25/12/2026 13:29
+Fecha última actualización: 25/12/2026 14:55
 
 
 ---
@@ -2944,6 +2944,96 @@ Es un buzón común que usan varias personas, cada una desde su propia cuenta. S
 ![foto](https://imgur.com/o3J8yCH.png)
 
 ### Alias
+
+Un alias es una dirección adicional del mismo buzón: lo que envíes a ayuda@ llega a soporte@, sin crear otro buzón ni gastar licencia. Tampoco sirve para iniciar sesión por sí mismo ni tiene contraseña propia.
+
+>Por defecto es para recibir: al responder, sale la dirección principal, salvo que se envíe expresamente desde el alias (Exchange Online lo permite si está activado en el tenant).
+
+En este caso crearemos un alias `ayuda@` y `soportetecnico@` para el buzón compartido de soporte:
+
+> OJO: si el objeto viene sincronizado desde AD, el alias se añade en proxyAddresses en dc1, no en la nube. En ADUC, con View > Advanced Features, abrir el usuario y en Attribute Editor > proxyAddresses añadir SMTP: con su dirección actual (principal) y smtp: con el alias (secundaria).
+
+- En el Exchange admin center: Recipients > Mailboxes > soporte > Manage email address types y añadir ayuda@decemberlab.onmicrosoft.com.
+
+![foto](https://imgur.com/S1voeTz.png)
+
+- En Settings > Mail flow, activar Turn on sending from aliases y guardar. Afecta a todo el tenant, así que en una empresa esto lo decide un admin, no N1/N2.
+
+![foto](https://imgur.com/PnkAC7B.png)
+
+- Esperar a que se propague; puede tardar unas horas.
+- Desde chachi, envíar un correo nuevo a ayuda@decemberlab.onmicrosoft.com.
+
+![foto](https://imgur.com/J45aPfm.png)
+
+- Como Laura, en Outlook on the web, abrir soporte y darle a Reply.
+
+![foto](https://imgur.com/OJ2ENcA.png)
+
+- En From (si no se ve, activarlo en Options > Show From), comprobar que pone ayuda@. Si pone soporte@, elegir Other email address y escribir el alias.
+
+![foto](https://imgur.com/1b4BifC.png)
+
+- En chachi, mirar la dirección del remitente en los detalles del mensaje, no solo el nombre, que puede seguir siendo el de soporte.
+
+![foto](.png)
+
+### Listas de distribución
+
+Una lista de distribución es una dirección que reparte una copia a cada miembro. No tiene buzón propio: a diferencia de soporte, cada uno recibe el correo en su Inbox y responde como él mismo.
+
+- En Exchange admin center: Recipients > Groups > Distribution list > Add a group.
+
+![foto](https://imgur.com/DxewGX4.png)
+
+- Ponerle nombre (Ej. Técnicos), con la dirección tecnicos@decemberlab.onmicrosoft.com y cloudadmin como owner.
+
+![foto](https://imgur.com/WRDKMsi.png)
+
+- Añadir a Laura, Pedro y Marta, y dejar sin marcar el acceso a remitentes externos.
+
+![foto](https://imgur.com/s8E6onr.png)
+
+- Desde chachi, envíar un correo a tecnicos@ y comprobar que le llega a laura.
+
+![foto](https://imgur.com/AzlMm77.png)
+
+- Envíar un correo desde correo externo (dirección gmail cualquiera por ejemplo): debería devolver un NDR de rechazo.
+
+![foto](https://imgur.com/y7YXOY0.png)
+
+- En la lista, en Settings, permitir remitentes externos y repetir el paso anterior.
+
+![foto](https://imgur.com/EF3KIPl.png)
+
+
+
+![](https://imgur.com/aApb0th.png)
+
+#### Mail-enabled security
+
+Si rellenamos en dc1 el atributo mail (o proxyAddresses) de un grupo., al sincronizar, un security group pasa a ser un mail-enabled security group. Los miembros se gestionan desde AD, así que sería automática en el sentido de que metes a alguien en el grupo y empieza a recibir el correo.
+
+En este ejemplo definiremos una dirección de correo para el grupo Operaciones.
+
+- En dc1, abrir Active Directory Users and Computers e ir a DECEMBER -> Groups -> GG_Operaciones -> pestaña General.
+- En E-mail, escribir operaciones@decemberlab.onmicrosoft.com -> OK.
+
+> OJO: si la dirección es @*.onmicrosoft.com, como en el lab, Exchange Online no la respeta y usa el nombre del grupo (GG_Operaciones@decemberlab.onmicrosoft.com). En producción, con dominio propio verificado, sí se aplica.
+
+![foto](https://imgur.com/Q0NUccq.png)
+
+- Esperar unos minutos a que sincronice Cloud Sync.
+- En el Exchange admin center, ir a Recipients > Groups > Mail-enabled security y actualizar la lista. Comprobar la dirección que le ha quedado y que los miembros son los de AD.
+
+![foto](https://imgur.com/snEJyJF.png)
+
+- Desde Laura, envíar un correo a esa dirección y comprueba que le llega a chachi.
+
+![foto](https://imgur.com/1waJCfF.png)
+
+### Send on behalf
+
 
 
 
