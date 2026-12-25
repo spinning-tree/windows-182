@@ -2,7 +2,7 @@
 
 Guía completa del repo
 
-Fecha última actualización: 24/12/2026 23:12
+Fecha última actualización: 25/12/2026 02:52
 
 
 ---
@@ -2786,7 +2786,9 @@ La principal diferencia es dónde reside la lógica de sincronización. Connect 
 3. Seguir el asistente.
 4. Microsoft 365 aparecerá como producto
 
-## Alta/baja de usuario en la nube
+## administración básica
+
+### Alta/baja de usuario en la nube
 
 Los usuarios y grupos de AD que se sincronizan en la nube, no se pueden modificar desde el admin center: los miembros y atributos se cambian en dc1 (ADUC). Solo se gestionan en la nube sus licencias y buzón. En este caso crearemos un usuario en la nube y lo incluiremos en un grupo de seguridad en la nube
 
@@ -2810,8 +2812,7 @@ Los usuarios y grupos de AD que se sincronizan en la nube, no se pueden modifica
 
 ![foto](https://imgur.com/ODwOdnK.png)
 
-
-## Asignar licencias
+### Asignar licencias
 
 ### Por usuario
 1. Usuarios > Usuarios activos > abrir el usuario.
@@ -2832,7 +2833,7 @@ Los usuarios y grupos de AD que se sincronizan en la nube, no se pueden modifica
 3. Comprobar en la ficha de un miembro que le llega por el grupo.
 
 ![foto](https://imgur.com/MJEjlRd.png)
-## roles y mínimo privilegio
+### roles y mínimo privilegio
 
 En m365 los roles permite definir quién hace que. Un rol de admin da permisos sobre el tenant; mínimo privilegio es dar solo el que hace falta para la tarea.
 
@@ -2858,7 +2859,7 @@ Para este caso, Laura Gil (Helpdesk-N1) pasará a ser Administrador del servicio
 
 ![](https://imgur.com/9Xk3MI4.png)
 
-## Office 365 apps
+### Office 365 apps
 
 Cuando un usuario tiene asignada una licencia m365, tiene varias formas de acceder a las apps del paquete: por la web (desde myaccount.microsoft.com -> Mis aplicaciones, o bien, descargando el paquete de office al ordenador.
 
@@ -2868,11 +2869,11 @@ Antes se descargaba un msi, ahora se descarga el OfficeSetup.exe que descarga la
 
 - Desde myaccounts.microsoft.com
 
-![foto](.png)
+![foto](https://imgur.com/yMlLBaj.png)
 
 - En la nueva página -> esquina superior derecha -> descargar -> en portal.office.com -> descargar Office
 
-![foto](.png)
+![foto](https://imgur.com/u0pyYbr.png)
 
 O bien, se puede configurar para instalar solamente las apps deseadas. 
 - En https://www.microsoft.com/en-us/download/details.aspx?id=49117 -> Download
@@ -2904,7 +2905,37 @@ O bien, se puede configurar para instalar solamente las apps deseadas.
 - Ejeuctar en CMD: `setup.exe /configure parameters.xml`
 - Abrir las apps de office y abrir sesión.
 
+![foto](https://imgur.com/P3vn4Nb.png)
 
+## Exchange
+
+Exchange es el servidor de correo y calendario de Microsoft: recibe, envía y guarda el correo, y gestiona calendarios, contactos y buzones compartidos. Se gestiona desde admin center -> panel izquierdo -> admin centers -> exchange
+
+![foto](https://imgur.com/A1odqHc.png)
+
+> Outlook es solo el cliente con el que el usuario accede a todo eso.
+
+### Buzones compartidos
+
+Es un buzón común que usan varias personas, cada una desde su propia cuenta. Sirve para direcciones de equipo como `soporte@` o `facturas@`: todos ven los mismos correos, saben qué está atendido y contestan con la misma dirección.
+
+- En Exchange admin center -> Recipients -> Mailboxes -> Add a shared mailbox
+
+![foto](https://imgur.com/MdoyYS6.png)
+
+- Configurar los permisos: Abrir el buzón > Delegation
+
+![foto](https://imgur.com/C1mTzoU.png)
+
+
+| Permiso | Permite |
+|---|---|
+| **Read and manage (Full Access)** | Abrir, leer y borrar. No enviar |
+| **Send as** | Enviar como `soporte`. No leer |
+
+> Los usuarios necesitan licencia; la shared mailbox no, hasta 50 GB.
+
+### Alias
 
 
 
