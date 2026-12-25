@@ -236,13 +236,13 @@ Exchange es el servidor de correo y calendario de Microsoft: recibe, envía y gu
 
 ### Buzones compartidos
 
-Es un buzón común que usan varias personas, cada una desde su propia cuenta. Sirve para direcciones de equipo como `soporte@` o `facturas@`: todos ven los mismos correos, saben qué está atendido y contestan con la misma dirección.
+Es un buzón común que usan varias personas, cada una desde su propia cuenta. Sirve para direcciones de equipo como `soporte@` o `facturas@`: todos ven los mismos correos, saben qué está atendido y contestan con la misma dirección. En este caso, agregaremos a todo el equipo de soporte a un buzón compartido.
 
 - En Exchange admin center -> Recipients -> Mailboxes -> Add a shared mailbox
 
 ![foto](https://imgur.com/MdoyYS6.png)
 
-- Configurar los permisos: Abrir el buzón > Delegation
+- Configurar los permisos: Abrir el buzón -> Delegation -> Configurar `Send As` y `Full Access` 
 
 ![foto](https://imgur.com/C1mTzoU.png)
 
@@ -253,6 +253,12 @@ Es un buzón común que usan varias personas, cada una desde su propia cuenta. S
 | **Send as** | Enviar como `soporte`. No leer |
 
 > Los usuarios necesitan licencia; la shared mailbox no, hasta 50 GB.
+
+- Abrir la cuenta de uuario de soporte y verificar que aparece el buzón compartido (automapping)
+
+![foto](.png)
+
+- En caso de que no funcione el automapping, añadirlo a mano: clic derecho sobre Folders (o Shared with me, según la vista), elige Add shared folder or mailbox y escribe soporte@decemberlab.onmicrosoft.com.
 
 ### Alias
 
