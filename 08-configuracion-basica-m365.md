@@ -256,9 +256,11 @@ Es un buzón común que usan varias personas, cada una desde su propia cuenta. S
 
 - Abrir la cuenta de uuario de soporte y verificar que aparece el buzón compartido (automapping)
 
-![foto](.png)
+![foto](https://imgur.com/FPT7ViW.png)
 
-- En caso de que no funcione el automapping, añadirlo a mano: clic derecho sobre Folders (o Shared with me, según la vista), elige Add shared folder or mailbox y escribe soporte@decemberlab.onmicrosoft.com.
+- En caso de que no funcione el automapping, añadirlo a mano: clic derecho sobre Inbox -> Add shared folder or mailbox y escribir soporte@decemberlab.onmicrosoft.com.
+
+![foto](https://imgur.com/o3J8yCH.png)
 
 ### Alias
 
