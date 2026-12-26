@@ -2,7 +2,7 @@
 
 Guía completa del repo
 
-Fecha última actualización: 25/12/2026 14:55
+Fecha última actualización: 26/12/2026 14:55
 
 
 ---
@@ -3033,6 +3033,170 @@ En este ejemplo definiremos una dirección de correo para el grupo Operaciones.
 ![foto](https://imgur.com/1waJCfF.png)
 
 ### Send on behalf
+
+Send on Behalf permite a alguien enviar correo en representación de un buzón dejando claro quién lo escribió: el destinatario ve "_usuario on behalf of grupo_".
+
+> Con Send As, en cambio, solo ve "soporte", como si lo enviara el propio buzón. Si un usuario tiene los dos, manda Send As.
+
+En este caso, configuraremos a Pedro (del buzón compartido soporte) como send on behalf
+- Quita a Pedro Ramos de Send as en la shared mailbox soporte.
+
+![foto](https://imgur.com/nrwVVnX.png)
+
+- En el Microsoft 365 admin center, ve a Teams & groups > Shared mailboxes > soporte > Send on behalf of permissions y añádelo.
+
+![foto](https://imgur.com/w0kM8EA.png)
+
+- Envía un correo de prueba en su nombre desde soporte.
+
+![foto](https://imgur.com/Qep9BUY.png)
+
+### Permisos de calendario
+
+Cada usuario decide quién ve o modifica su calendario, con independencia de su cargo. Existen dos niveles de permisos: Ver y Edit (con Delegate incluido que acepta invitaciones). 
+
+En este ejemplo, Pedro podrá modificar el de Laura, y Marta podrá ver los de ambos sin tocar nada.
+
+#### Can edit
+
+- Entrar en Outlook en la web como Laura -> Abrir **Calendar** -> clic derecho en su calendario -> elegir **Sharing and permissions**
+
+    > OJO: Can edit permite modificar, pero no aceptar invitaciones en nombre de Laura; eso es solo de Delegate
+
+  ![foto](https://imgur.com/q5KA32U.png)
+
+- Escribir `Pedro Ramos`, elegir **Can edit** y pulsar **Share**
+
+  ![foto](https://imgur.com/KcKVNWG.png)
+
+- Entrar como Pedro y aceptar la invitación del correo
+
+  ![foto](https://imgur.com/QG2JD7L.png)
+
+- Modificar una cita de Laura para comprobarlo
+
+  ![foto](https://imgur.com/4sJGYO2.png)
+
+#### Solo ver
+
+- Entrar como Laura y abrir **Calendar** -> clic derecho en su calendario -> Sharing and permissions -> Elegir Marta Soto -> Can view all details
+
+  ![foto](https://imgur.com/tcbLCt6.png)
+
+- Pulsar **Share**
+
+  ![foto](https://imgur.com/1ifDAey.png)
+
+- Entrar como Pedro y repetir el proceso -> Entrar como Marta y aceptar las dos invitaciones -> Abrir ambos calendarios e intentar mover una cita (no debe dejar)
+
+  ![foto](https://imgur.com/acCZ3v4.png)
+
+
+
+### Recuperación de correos
+
+Para recuperar un correo eliminado, tanto eliminado (enviado a la papelera), como eliminado definitivamente basta con pulsar el botón Recover dentro de papelera (14 días de plazo)
+
+![foto](https://imgur.com/IdFMDMY.png)
+
+Esta función permite recuperar cualquier correo eliminado de las dos formas
+
+![foto](https://imgur.com/7KDGg50.png)
+
+#### Recuperación por admin
+
+Una tercera opción sería si el usuario purga un correo también desde Recoverable Items (deja de verlo), pero sigue en una carpeta oculta (Purges) hasta que vence el plazo de 14 días. Funciona gracias a single item recovery, activado por defecto en Exchange Online.
+
+> Antes hay que activar el rol Mailbox Import Export, que no trae nadie por defecto, ni siquiera el Global Administrator:  En Exchange admin center -> Roles -> Admin roles -> Organization Management -> añadir el rol Mailbox Import Export (puede tardar un rato en aplicarse)
+
+![foto](https://imgur.com/4bA9WNK.png)
+
+> Para ahorrar recursos, Microsoft crea los tenants con ciertos objetos (role groups, algunas directivas) compartidos a partir de una plantilla común, que puedes usar pero no modificar del todo. Se puede consultar con la propiedad `Get-OrganizationConfig | Format-List IsDehydrated`. Por defecto, viene en True, hay que modificar con `Enable-OrganizationCustomization` pero para que funcione hay que instalar el módulo `Install-Module ExchangeOnlineManagement`, habilitar la ejecución de scripts: `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned`, luego conectarse `Connect-ExchangeOnline -UserPrincipalName cloudadmin@decemberlab.onmicrosoft.com`.
+
+- Como Chachi, borrar un correo con Shift+Supr -> Recover items deleted from this folder -> seleccionarlo -> Purge
+- Como cloudadmin: Recipients -> Mailboxes -> Chachi -> Others -> Recover deleted items -> filtrar -> seleccionar -> Recover
+
+![foto](.png)
+
+### Message trace
+
+Es el seguimiento del correo en Exchange Online: te dice qué pasó con un mensaje. No muestra el contenido, solo remitente, destinatario, asunto, fecha y recorrido. Está en Exchange admin center -> Mail flow -> Message trace, y lo habitual es filtrar por remitente, destinatario y fechas.
+
+![](https://imgur.com/kpAKTVl.png)
+
+Para este tema, enviaremos un correo desde chachi a una dirección inexistente y buscaremos en el apartado Failed
+
+- Enviar correo desde chachi a dirección inexistente
+
+![foto](https://imgur.com/FDxhsJK.png)
+
+- Comprobar que falló en el Message trace
+
+![foto](https://imgur.com/qjCgSsT.png)
+
+
+
+
+
+
+### Cuarentena
+
+La cuarentena retiene correos sospechosos antes de que lleguen al buzón. El admin revisa el motivo y, si es legítimo, lo libera. Aquí se provoca con una regla de transporte.
+
+- Entrar en Exchange admin center como `cloudadmin` -> **Flujo de correo** -> **Reglas** -> crear una regla
+
+  ![foto](https://imgur.com/S486yOP.png)
+
+- Condición: el asunto o el cuerpo incluye `virus` o `bomba` -> Acción: enviar el mensaje al buzón de cuarentena
+
+  > OJO: afecta a toda la organización; usarla solo como prueba
+
+  ![foto](https://imgur.com/NH1Ssub.png)
+
+- Guardar la regla -> habilitarla desde **Reglas** -> esperar unos minutos
+
+  > OJO: se crea deshabilitada
+
+  ![foto](https://imgur.com/Wc7OIsq.png)
+
+- Entrar como Chachi -> enviar a Pedro un correo con `bomba` en el asunto -> comprobar que Pedro no lo recibe
+
+  ![foto](https://imgur.com/vLGZjSQ.png)
+
+- Entrar como `cloudadmin` en security.microsoft.com/quarantine -> abrir el correo -> revisar **Motivo de la cuarentena** y **Nombre de la directiva**
+
+> También puede hacerse desde message trace
+
+  ![foto](https://imgur.com/mEwkTBa.png)
+
+- Pulsar **Liberar correo electrónico** -> comprobar que llega a Pedro
+
+  ![foto](https://imgur.com/9R5leC4.png)
+
+- Deshabilitar la regla
+
+  ![foto](https://imgur.com/emmzQ5U.png)
+
+
+###  Reglas y forwarding
+
+Una inbox rule actúa sobre los correos que cumplen una condición (mover, borrar, reenviar). El forwarding reenvía todo lo que llega al buzón y no aparece en la lista de reglas.
+
+- Entrar como Chachi -> **Settings** -> **Mail** -> **Rules** -> **Add new rule** -> Condición **From** -> acción **Move to** -> elegir la carpeta -> **Save**
+
+  ![foto](https://imgur.com/TtUt7Z0.png)
+
+
+- Entrar como Chachi -> **Settings** -> **Mail** -> **Forwarding** -> activar el reenvío a Marta guardando copia -> **Save**
+
+  > OJO: un reenvío que el usuario no reconoce puede indicar una cuenta comprometida; escalarlo
+
+  ![foto](https://imgur.com/wgTWcr1.png)
+
+## Seguridad de identidad
+
+
+
 
 
 
