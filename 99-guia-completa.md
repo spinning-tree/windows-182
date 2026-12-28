@@ -2,7 +2,7 @@
 
 Guía completa del repo
 
-Fecha última actualización: 26/12/2026 14:55
+Fecha última actualización: 28/12/2026 12:32
 
 
 ---
@@ -1100,6 +1100,8 @@ Otra cosa:
 > En las GPOS, te encontrarás dos secciones:
 > - **Directivas**: se imponen. El usuario ve la opción en gris y no puede cambiarla, y si quitas la GPO, el ajuste desaparece.
 >- **Preferencias**: escriben el ajuste como si lo hubiera configurado el usuario, así que puede cambiarlo. Por defecto se vuelven a aplicar en cada actualización de directivas, salvo que marques “Aplicar una vez”. Si quitas la GPO, el ajuste se queda, salvo que marques “Quitar este elemento cuando ya no se aplique”.
+
+
 #### gpos de usuarios
 
 1. Abrir **gpmc.msc** en DC -> OU del dominio -> click derecho en Usuarios -> _Create a GPO in this domain, and Link it here_ → nombrarla
@@ -1139,6 +1141,7 @@ Otra cosa:
 
 
 > **Delegation** contiene todos los permisos de una GPO, **Security Filtering** saca de esos permisos quién tiene *Read* and *Apply* (es decir quién puede leer la GPO y se le aplica al mimo tiempo). **Es obligatorio que los Authenticated Users tengan permiso de lectura.**
+
 #### gpos de grupos
 
 1. **Creamos el grupo.** En dsa.msc, clic derecho en la OU **Grupos** → _New → Group_ → *nombre del grupo*, ámbito **Global**, tipo **Security**.
@@ -1202,6 +1205,7 @@ Otra cosa:
     - `\\PC-01\c$` en el Explorador, con una cuenta que sea admin local del equipo.
 
 ##### Group Policy Update
+
 En este caso, habilitaremos una GPO para actualizar las propias GPOS que creemos en el DC, desde el propio `gpmc.msc`(esto es para evitar tener que realizar `gpupdate /force` máquina por máquina)
 
 - Creas la GPO en Equipos, y editar: _Computer Configuration > Policies > Windows Settings > Security Settings > Windows Defender Firewall with Advanced Security > Inbound Rules_.
@@ -1227,21 +1231,25 @@ En este caso, habilitaremos una GPO para actualizar las propias GPOS que creemos
 #### configuración avanzada gpos
 
 ##### Herencia
+
 Si creas una sub-OU dentro de Equipos y modificas la misma GPO, el equipo hereda la de Equipos pero gana la que está más cerca del equipo, la de la sub-OU.
 
 ![](https://imgur.com/6Sbfs1U.png)
 
 ##### Block Inheritance
+
 Se pone en una OU y corta todas las GPOs que vienen de arriba, menos las que están en _Enforced_. En este ejemplo, la sub-OU portátiles, no heredará las GPOs de la OU Equipos que la contiene.
 
 ![](https://imgur.com/WobfoyP.png)
 
 ##### Enforced
+
 Se pone en el vínculo de una GPO (no en la OU), y gana a lo que digan las GPOs de las sub-OUs que haya debajo. Aunque la sub-OU tenga block inheritance, esta sí se impone.
 
 ![](https://imgur.com/TcY3E6Q.png)
 
 ##### Loopback processing
+
 Generalmente, las GPOs de usuario dependen de la OU del usuario. Con loopback que dependan solamente del equipo en el que inicia sesión, o del equipo más el usuario. 
 
 > Tiene dos modos: **Merge**, el usuario recibe sus GPOS y las del equipo (si hay contradicción, gana el equipo). **Replace**, el usuario recibe las OUs del equipo e ignora las suyas.
@@ -1255,6 +1263,7 @@ Generalmente, las GPOs de usuario dependen de la OU del usuario. Con loopback qu
 ![](https://imgur.com/bH6iVqz.png)
 
 ##### DDP/FGPP
+
 En la Default Domain Policy (Una GPO que afecta a todo el dominio) se definen generalmente las políticas de contraseña y bloqueo, etc. 
 
 1. En GPMC, clic derecho en **Default Domain Policy** > **Editar**
@@ -1347,6 +1356,7 @@ LAB
 ![](https://imgur.com/fA2k7Rc.png)
 
 ### abe
+
 Access-Based Enumeration (ABE) permite que los usuarios solo vean la carpeta y archivos a los que tienen acceso. Se activa en el recurso compartido, no en NTFS:
 
 1. **Server Manager** → **File and Storage Services** → **Shares**.
@@ -1394,6 +1404,7 @@ C:\RECURSOS → \\DC1\RECURSOS (ABE)
 
 5. Repetir los pasos 3 y 4 para `\\DC1\RH` (S:, G_RH) y `\\DC1\OPS` (S:, G_Operaciones).
 6. Una última unidad para `\\DC1\RECURSOS`, letra **R:**, **sin** item-level targeting.
+
 ### redirección de carpetas
 
 Consiste en que Documentos y Escritorio de cada usuario no se guarden en el disco del PC, sino en una carpeta suya del servidor, aunque el usuario las siga viendo en el sitio de siempre. 
@@ -1424,6 +1435,7 @@ Consiste en que Documentos y Escritorio de cada usuario no se guarden en el disc
 9. Repetir los pasos 6–9 con **Desktop**.
 
 ![](https://imgur.com/Q40U9zo.png)
+
 
 ## RSAT 
 Es importante tener en cuenta que la contraseña Administrator no debe usarse para el día. Lo ideal es crear una cuenta separada para cada admin (trazabilidad) y que el DC pueda gestionarse desde una estación a través de RSAT.
@@ -1501,7 +1513,9 @@ Solo registraba los eventos con éxito del 4776. Se activaron las auditorías pa
 ![400](https://imgur.com/U0LaStY.png)
 
 > Conclusión: Para seguir el rastro: **4740** (cuenta bloqueada) → **4776** en el DC (_Source Workstation_) → **4625** en el equipo destino (_Source Network Address_ = .100).
+
 #### activar auditoria en la DDCP
+
 1. Abrir GPMC y edita **Default Domain Controllers Policy**.
 2. Ir a **Computer Configuration > Policies > Windows Settings > Security Settings > Advanced Audit Policy Configuration > Audit Policies**.
 3. Configurar las subcategorías de la tabla.
@@ -1920,6 +1934,7 @@ Por defecto, el rol DHCP se queda en dc1. Si queremos que dc2 también actúe co
 	- Al encender DC1, consultar con `repadmin /replsummary` 
 
 ## proteccion de datos
+
 ### shadow copies (instantáneas)
 
 Las **shadow copies** hace fotos programadas de un volumen del servidor. La primera foto marca el estado de partida, y a partir de ahí solo se guardan los bloques que cambian. El usuario recupera él mismo versiones antiguas o archivos borrados desde Previous Versions. 
@@ -2019,6 +2034,7 @@ A modo de ejemplo, simularemos la eliminación/restauración de un usuario en AD
 - Comprobar que el usuario vuelve a la OU Usuarios, con la descripción, como miembro del GG de Economía.
 
 > Si alguien borra una OU entera, se restaura primero la OU y luego su contenido: un usuario no puede volver a una OU que no existe.
+
 ### backup gpo
 
 GPMC tiene su propio sistema de copias para las GPO. Guarda en una carpeta las dos partes de cada GPO (la configuración en AD y los archivos de SYSVOL), junto con su security filtering y su delegation. 
