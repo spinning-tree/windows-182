@@ -49,7 +49,9 @@ Solo registraba los eventos con éxito del 4776. Se activaron las auditorías pa
 ![400](https://imgur.com/U0LaStY.png)
 
 > Conclusión: Para seguir el rastro: **4740** (cuenta bloqueada) → **4776** en el DC (_Source Workstation_) → **4625** en el equipo destino (_Source Network Address_ = .100).
+
 #### activar auditoria en la DDCP
+
 1. Abrir GPMC y edita **Default Domain Controllers Policy**.
 2. Ir a **Computer Configuration > Policies > Windows Settings > Security Settings > Advanced Audit Policy Configuration > Audit Policies**.
 3. Configurar las subcategorías de la tabla.
@@ -468,6 +470,7 @@ Por defecto, el rol DHCP se queda en dc1. Si queremos que dc2 también actúe co
 	- Al encender DC1, consultar con `repadmin /replsummary` 
 
 ## proteccion de datos
+
 ### shadow copies (instantáneas)
 
 Las **shadow copies** hace fotos programadas de un volumen del servidor. La primera foto marca el estado de partida, y a partir de ahí solo se guardan los bloques que cambian. El usuario recupera él mismo versiones antiguas o archivos borrados desde Previous Versions. 
@@ -567,6 +570,7 @@ A modo de ejemplo, simularemos la eliminación/restauración de un usuario en AD
 - Comprobar que el usuario vuelve a la OU Usuarios, con la descripción, como miembro del GG de Economía.
 
 > Si alguien borra una OU entera, se restaura primero la OU y luego su contenido: un usuario no puede volver a una OU que no existe.
+
 ### backup gpo
 
 GPMC tiene su propio sistema de copias para las GPO. Guarda en una carpeta las dos partes de cada GPO (la configuración en AD y los archivos de SYSVOL), junto con su security filtering y su delegation. 
