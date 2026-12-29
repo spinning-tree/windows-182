@@ -1,6 +1,6 @@
 # windows-182
 
-# Laboratorio Windows Server y Active Directory sobre Proxmox
+# Laboratorio Windows Server sobre Proxmox
 
 Laboratorio propio para practicar administración de sistemas y soporte IT.
 
