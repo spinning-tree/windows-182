@@ -11,7 +11,7 @@
 
 ## administración básica
 
-### Alta/baja de usuario en la nube 
+### Alta/baja de usuario en la nube
 
 Los usuarios y grupos de AD que se sincronizan en la nube, no se pueden modificar desde el admin center: los miembros y atributos se cambian en dc1 (ADUC). Solo se gestionan en la nube sus licencias y buzón. En este caso crearemos un usuario en la nube y lo incluiremos en un grupo de seguridad en la nube
 
