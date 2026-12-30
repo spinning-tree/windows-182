@@ -97,3 +97,4 @@ La principal diferencia es dónde reside la lógica de sincronización. Connect 
 
 ## Seguridad de identidad
 
+a
