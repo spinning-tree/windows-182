@@ -97,4 +97,49 @@ La principal diferencia es dónde reside la lógica de sincronización. Connect 
 
 ## Seguridad de identidad
 
-a
+### MFA: registro, métodos y reset
+
+Cuando un usuario inicia sesión en cualquier app de M365 (o cuando entras a `myaccount.microsoft.com`), Entra ID intercepta la petición, valida la contraseña y, antes de emitir el token de acceso, comprueba qué política de MFA aplica a esa cuenta.
+
+#### Políticas MFA
+
+**Security Defaults** (gratis, viene activado en tenants nuevos): es un interruptor todo o nada en `Entra ID > Overview > Properties > Manage security defaults`. Viene activado por defecto. ###Obliga a todos los usuarios a registrarse en Microsoft Authenticator, pide MFA siempre a los administradores y bloquea _legacy authentication_. No permite excepciones por grupo ni por ubicación.  
+
+![foto](https://imgur.com/TAQJ8Rk.png)
+
+**Conditional Access** (requiere licencia Entra ID P1/P2 o M365 Business Premium): es el estándar en producción. Se configura en `Entra ID > Conditional Access > Policies` con reglas tipo "si pasa X, exige Y". Por ejemplo: exigir MFA a todos los usuarios (o solo a un grupo), exceptuando las cuentas _break-glass_ (de emergencia), o pedirlo solo cuando se conecten desde fuera de la red de la oficina. Para usarlo tienes que desactivar antes Security Defaults.  
+
+![foto](https://imgur.com/NHeRW34.png)
+
+**Per-user MFA** (legacy): está en `Identity > Users > All users > Per-user MFA`. Es un toggle individual por usuario con tres estados (`Disabled`, `Enabled`, `Enforced`). Hoy en día no se recomienda usarlo si ya tienes Conditional Access, porque pisa la lógica de las políticas y no distingue contexto (pide MFA siempre, aunque estés en la oficina).
+
+#### Authentication methods
+
+
+
+#### Re-register MFA
+
+
+
+#### Configurar Conditional Access
+
+
+
+### SSPR
+
+**SSPR (Self-Service Password Reset)** es la función de **Microsoft Entra ID** que permite a los usuarios restablecer o desbloquear su propia contraseña desde la nube sin abrir un ticket ni llamar a soporte N1.
+
+#### Solo cloud
+
+El usuario hace clic en _"Can't access your account?"_ en el login (o entra en `passwordreset.microsoftonline.com`), Entra ID valida su identidad usando los métodos que ya tiene registrados (Microsoft Authenticator, SMS, correo alternativo) y le deja definir una contraseña nueva.
+
+> Solo funciona para cambiar la contraseña en la nube (usuarios _cloud-only_).
+
+#### Usuarios híbridos (AD)
+
+Necesitas activar **Password writeback** en **Microsoft Entra Connect Sync**. Por debajo, cuando el usuario cambia la clave en la nube, Entra ID envía la petición a tu servidor local de Entra Connect para que actualice también el atributo `unicodePwd` en tu Active Directory. 
+
+Si no tienes _writeback_ activo en un entorno híbrido, SSPR no te deja cambiar contraseñas de usuarios sincronizados.
+
+> Requiere Entra ID P1/P2 o M365 Business Premium
+
