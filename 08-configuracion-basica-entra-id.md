@@ -13,9 +13,7 @@ Para implementar m365 en un lab, hay que cambiar el sufijo UPN (en este caso dec
 
 - El sufijo se añade en Active Directory Domains and Trusts: Clic derecho en la raíz del árbol (Active Directory Domains and Trusts) -> Properties -> pestaña UPN Suffixes -> escribe sufijo UPN de m365 -> Add. 
 
-
 ![foto](https://imgur.com/pDbCVML.png)
-
 
 - Cambiar el UPN de los usuarios (Properties -> pestaña Account -> desplegable de User logon name). Para una lista extensa, mejor tirar de powershell (en este caso, excluir la cuenta de servicio de glpi)
 
@@ -32,6 +30,7 @@ Get-ADUser -Filter "SamAccountName -ne 'serv-glpi'" -SearchBase "OU=Users,OU=Dec
 ```
 
 ![foto](https://imgur.com/oESAxPv.png)
+
 
 ### Limpieza de atributos
 
@@ -100,22 +99,27 @@ La principal diferencia es dónde reside la lógica de sincronización. Connect 
 ### MFA: registro, métodos y reset
 
 Cuando un usuario inicia sesión en cualquier app de M365 (o cuando entras a `myaccount.microsoft.com`), Entra ID intercepta la petición, valida la contraseña y, antes de emitir el token de acceso, comprueba qué política de MFA aplica a esa cuenta.
-
 #### Políticas MFA
 
-**Security Defaults** (gratis, viene activado en tenants nuevos): es un interruptor todo o nada en `Entra ID > Overview > Properties > Manage security defaults`. Viene activado por defecto. ###Obliga a todos los usuarios a registrarse en Microsoft Authenticator, pide MFA siempre a los administradores y bloquea _legacy authentication_. No permite excepciones por grupo ni por ubicación.  
+**Security Defaults**: Viene activado por defecto (`Entra ID > Overview > Properties > Manage security defaults`). Obliga a todos los usuarios a registrarse en Microsoft Authenticator, pide MFA siempre a los administradores y bloquea _legacy authentication_. No permite excepciones por grupo ni por ubicación.  
 
 ![foto](https://imgur.com/TAQJ8Rk.png)
 
-**Conditional Access** (requiere licencia Entra ID P1/P2 o M365 Business Premium): es el estándar en producción. Se configura en `Entra ID > Conditional Access > Policies` con reglas tipo "si pasa X, exige Y". Por ejemplo: exigir MFA a todos los usuarios (o solo a un grupo), exceptuando las cuentas _break-glass_ (de emergencia), o pedirlo solo cuando se conecten desde fuera de la red de la oficina. Para usarlo tienes que desactivar antes Security Defaults.  
+**Conditional Access** Se configura en `Entra ID > Conditional Access > Policies` con reglas tipo "si pasa X, exige Y". Por ejemplo: exigir MFA a todos los usuarios (o solo a un grupo), o pedirlo solo cuando se conecten desde fuera de la red de la oficina. 
+
+> Para usarlo hay que desactivar antes Security Defaults.  
 
 ![foto](https://imgur.com/NHeRW34.png)
 
-**Per-user MFA** (legacy): está en `Identity > Users > All users > Per-user MFA`. Es un toggle individual por usuario con tres estados (`Disabled`, `Enabled`, `Enforced`). Hoy en día no se recomienda usarlo si ya tienes Conditional Access, porque pisa la lógica de las políticas y no distingue contexto (pide MFA siempre, aunque estés en la oficina).
-
+**Per-user MFA** (legacy): está en `Identity > Users > All users > Per-user MFA`. Es un toggle individual por usuario con tres estados (`Disabled`, `Enabled`, `Enforced`). No se recomienda usarlo si ya tienes Conditional Access, porque pisa la lógica de las políticas y no distingue contexto (pide MFA siempre, aunque estés en la oficina).
 #### Authentication methods
+Son las vías que el administrador permite en `Entra ID > Authentication methods > Policies`. Si un método no está habilitado ahí para el grupo del usuario, el usuario no podrá elegirlo durante el registro. 
 
-
+- **Passkey (FIDO2):** Llaves físicas o passkeys guardadas en un gestor/dispositivo (Apple Passwords, Google Password Manager, Windows Hello o la propia app Microsoft Authenticator). 
+- **Microsoft Authenticator:** La app de Microsoft (push con _number matching_ + códigos de 6 dígitos).  
+- **Temporary Access Pass (TAP):** Un código temporal (de un solo uso o con caducidad de horas) que el admin genera a un usuario en Entra ID. Ej: onboarding de un empleado nuevo o un usuario que perdió el móvil. 
+- **Software OATH tokens:** Códigos de 6 dígitos generados por cualquier app de terceros (Google Authenticator, Authy, Apple Passwords, Bitwarden, 1Password, etc.).  
+- **Email OTP:** a un **correo externo alternativo** (por ejemplo, Gmail) o  para **usuarios invitados**
 
 #### Re-register MFA
 
