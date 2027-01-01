@@ -93,7 +93,22 @@ La principal diferencia es dónde reside la lógica de sincronización. Connect 
 7. Comprobar que aparecen los usuarios importados: Cloud Sync -> Audit logs, o bien Users en el panel lateral general.
 
 ![foto](https://imgur.com/uZc3laN.png)
+#### PHS vs Password Writeback
 
+Por defecto, la sincronización entre un AD local y Entra ID va **en una sola dirección** (de abajo arriba):  
+- **Password Hash Sync (PHS):** lee el hash de la contraseña en AD local y lo sube a Entra ID para que el usuario pueda iniciar sesión en Microsoft 365 con la misma clave.
+- **Password Writeback:** abre el camino **de vuelta** (de arriba abajo). Cuando un usuario cambia o restablece su contraseña en la nube, Entra ID manda una orden al agente de Cloud Sync que tienes instalado en tu red; el agente usa los permisos de su gMSA (`pGMSA_c004bc62$`) para escribir esa nueva contraseña directamente en el objeto del usuario en tu Active Directory local y que siga funcionando en los equipos del dominio.
+#### Módulo AADCloudSyncTools
+
+Cloud Sync trae de serie un módulo de PowerShell (`AADCloudSyncTools`) para administrar y diagnosticar el agente. 
+
+> Para ver la lista exacta de funciones: `Get-Command -Module AADCloudSyncTools
+
+Para consultar los datos del agente: fecha de descubrimiento de dominio, valores FQDN y el id exacto del job (si queremos reiniciarlo o suspenderlo).
+- **Importar el módulo:** `Import-Module "C:\Program Files\Microsoft Azure AD Connect Provisioning Agent\Utility\AADCloudSyncTools.psm1"` 
+2. **Instalar prerequisitos:** `Install-AADCloudSyncToolsPrerequisites` (solo hace falta **la primera vez** en ese servidor; ya no tienes que repetirlo más).  
+3. **Conectarte:** `Connect-AADCloudSyncTools -LoginHint cloudadmin@decemberlab.onmicrosoft.com`
+4. **Consultar los jobs:** `Get-AADCloudSyncToolsJobSettings`.
 ## Seguridad de identidad
 
 ### MFA: registro, métodos y reset
@@ -113,37 +128,71 @@ Cuando un usuario inicia sesión en cualquier app de M365 (o cuando entras a `my
 
 **Per-user MFA** (legacy): está en `Identity > Users > All users > Per-user MFA`. Es un toggle individual por usuario con tres estados (`Disabled`, `Enabled`, `Enforced`). No se recomienda usarlo si ya tienes Conditional Access, porque pisa la lógica de las políticas y no distingue contexto (pide MFA siempre, aunque estés en la oficina).
 #### Authentication methods
-Son las vías que el administrador permite en `Entra ID > Authentication methods > Policies`. Si un método no está habilitado ahí para el grupo del usuario, el usuario no podrá elegirlo durante el registro. 
+Son las vías de autenticación que el administrador permite (`Entra ID > Authentication methods > Policies`): TAP, software token (Bitwarden), passkey (apple password), email OTP, etc.
 
-- **Passkey (FIDO2):** Llaves físicas o passkeys guardadas en un gestor/dispositivo (Apple Passwords, Google Password Manager, Windows Hello o la propia app Microsoft Authenticator). 
-- **Microsoft Authenticator:** La app de Microsoft (push con _number matching_ + códigos de 6 dígitos).  
-- **Temporary Access Pass (TAP):** Un código temporal (de un solo uso o con caducidad de horas) que el admin genera a un usuario en Entra ID. Ej: onboarding de un empleado nuevo o un usuario que perdió el móvil. 
-- **Software OATH tokens:** Códigos de 6 dígitos generados por cualquier app de terceros (Google Authenticator, Authy, Apple Passwords, Bitwarden, 1Password, etc.).  
-- **Email OTP:** a un **correo externo alternativo** (por ejemplo, Gmail) o  para **usuarios invitados**
+Como ejemplo, configuraremos un TAP para Laura (con rol administrativo). 
 
+1. **Generar el TAP para Laura:** `Entra ID > Users > All users > n1.laura > Authentication methods` y pulsar **+ Add authentication method**.  
+2. Elegir **Temporary Access Pass** -> **Activation duration**: `60` minutos -> **One-time use** en **Yes** -> **Add**.  
+
+![foto](https://imgur.com/zIXKd0Q.png)
+
+3. En ventana privada -> `https://aka.ms/mfasetup` -> `n1.laura@decemberlab.onmicrosoft.com`-> ingresar TAP
+
+![foto](https://imgur.com/W0ILC18.png)
+
+> Los logs de registro los encuentras en: `Entra ID -> Identity -> Monitoring & health -> Sign-in logs -> Authentication Details`
+
+> El correo electrónico (Email OTP) no vale como MFA para usuarios (solo SSPR). SMS y llamadas de voz suelen evitarse como MFA por seguridad
 #### Re-register MFA
+Es el botón de "borrón y cuenta nueva" que borra los MFA registrados de un usuario (asociaciones de Microsoft Authenticator, tokens OATH y teléfonos) y le exige un nuevo registro (`aka.ms/mfasetup`).
 
+> `Entra ID > Users > [Usuario] > Authentication methods`
 
+![foto](https://imgur.com/In1tlM7.png)
 
-#### Configurar Conditional Access
+  
+> **No resetea la contraseña:** el usuario sigue entrando con su contraseña de siempre; lo único que se borra es el segundo factor.  
+#### Conditional Access
 
+**Conditional Access** sustituye a **Security Defaults** y permite definir de forma explícita a quién se le exige MFA, en qué aplicaciones y con qué excepciones
 
+En este ejemplo, crearemos una policy para exigir MFA a todos los usuarios de soporte que accedan desde un navegador en Windows
 
+- **Desactivar Security Defaults**: `entra.microsoft.com` -> `Identity` -> `Overview` -> `Properties` -> pulsar **Manage security defaults** -> cambiar a **Disabled** -> elegir un motivo y pulsar **Save**.
+- **Desactivar la política de Microsoft** : Microsoft crea 4 políticas predefinidas (quitaremos la de `All users` porque la vamos a crear manual): **Multifactor authentication for all users** (`Created by: MICROSOFT`) -> cambiar `Enable policy` a **Off** -> pulsar **Save**.
+
+![foto](https://imgur.com/8LJws8J.png)
+  
+- **Crear la política de MFA**: `Conditional Access` -> `Policies` -> pulsar **+ New policy** -> asignar un nombre descriptivo 
+- En `Assignments` -> `Users` -> `Include`, marcar los `Helpdesk-n1` y `Helpdesk-N2`
+
+![foto](https://imgur.com/3V18fZH.png)
+
+> En el día a día, una cuenta break-glass está excluida de todo MFA. Esta cuenta  debe llevar una contraseña larguísima, aleatoria, sin usar en el día a día y con alertas en **Audit/Sign-in logs** por si alguien intenta entrar con ella.
+  
+- En `Target resources` -> `Include`, seleccionar **All cloud apps** (o **All resources (formerly 'All cloud apps')**, según aparezca en pantalla).  
+- **`Conditions`** **(para SO y navegador):** pulsa en `0 conditions selected` y configura dos bloques:  
+- **`Device platforms`****:** `Configure: Yes` -> `Include` -> `Select device platforms` -> marca **Windows** (dejando **macOS** desmarcado).  
+- **`Client apps`****:** `Configure: Yes` -> marca solo **Browser** y desmarca el resto.
+- En `Access controls` -> `Grant`, marcar **Grant access** -> marcar **Require multifactor authentication** -> pulsar **Select**.  
+- Abajo, en `Enable policy`, seleccionar **On** (en producción real se empieza siempre en `Report-only` para auditar en los _Sign-in logs_ antes de bloquear) -> pulsar **Create**.
 ### SSPR
 
-**SSPR (Self-Service Password Reset)** es la función de **Microsoft Entra ID** que permite a los usuarios restablecer o desbloquear su propia contraseña desde la nube sin abrir un ticket ni llamar a soporte N1.
+**SSPR (Self-Service Password Reset)** es la función de **Microsoft Entra ID** que permite a los usuarios restablecer o desbloquear su propia contraseña desde la nube.
 
-#### Solo cloud
+En este ejemplo, activaremos SSPR para los usuarios cloud y los híbridos (sincronizados desde AD on-premises).
 
-El usuario hace clic en _"Can't access your account?"_ en el login (o entra en `passwordreset.microsoftonline.com`), Entra ID valida su identidad usando los métodos que ya tiene registrados (Microsoft Authenticator, SMS, correo alternativo) y le deja definir una contraseña nueva.
+- Ir a `entra.microsoft.com` -> `Users` -> `Password reset` -> `Properties` -> marcar **All** (o **Selected** si quieres acotarlo a un grupo concreto mientras pruebas) -> pulsar **Save**.
+- Ir a `Password reset` -> `Authentication methods` -> fijar `Number of methods required to reset` en `1` (o `2` en producción) -> marcar los métodos permitidos (**Email**, **Mobile phone**, **Mobile app code**, etc.) -> pulsar **Save**.
+  
+> Aquí sí sirve **Email** porque es un flujo de SSPR, no de MFA. 
+  
+- Verificar la integración on-premises (Password writeback en Cloud Sync): `Password reset` -> `On-premises integration` -> marcar **Enable password write back for synced users**  y **Write back passwords wirh Microsoft Entra Connect cloud sync** -> **Save**
 
-> Solo funciona para cambiar la contraseña en la nube (usuarios _cloud-only_).
+> Si usas **Entra Cloud Sync**, **Password hash sync** se activa en la configuración de `Cloud sync`, pero **Password writeback** se activa en `Password reset` -> `On-premises integration` (marcando las opciones de Cloud Sync), siempre que la gMSA del agente tenga permisos de **Reset Password** y **WriteProperty** en la OU de AD.
+  
+![foto](https://imgur.com/jHW2VIu.png)
+- Opcional para usuarios de escritorio Windows: en `On-premises integration`, marcar **Allow users to unlock accounts without resetting their password** -> elegir `Yes` si quieres que también puedan desbloquear cuentas bloqueadas por intentos fallidos en AD.
 
-#### Usuarios híbridos (AD)
-
-Necesitas activar **Password writeback** en **Microsoft Entra Connect Sync**. Por debajo, cuando el usuario cambia la clave en la nube, Entra ID envía la petición a tu servidor local de Entra Connect para que actualice también el atributo `unicodePwd` en tu Active Directory. 
-
-Si no tienes _writeback_ activo en un entorno híbrido, SSPR no te deja cambiar contraseñas de usuarios sincronizados.
-
-> Requiere Entra ID P1/P2 o M365 Business Premium
 
