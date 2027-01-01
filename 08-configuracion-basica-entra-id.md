@@ -61,14 +61,18 @@ Get-ADUser -Filter * -SearchBase "OU=Users,OU=December,DC=December,DC=lab" |
 
 >Para aplicaciones externas (Google Workspace, Slack, Salesforce, VPNs, etc.), dar de alta en Entra ID > Enterprise applications mediante SAML o OIDC para centralizar el inicio de sesión (Single Sign-On, SSO) y el MFA en Entra ID.
 
-### Sincronización con Entra ID
+## Sincronización con Entra ID
 
 En este paso conectaremos Active Directory local con Microsoft Entra ID. Descargaremos Cloud Sync para sincronizar usuarios, grupos y hashes de contraseñas hacia la nube, permitiendo que los usuarios utilicen las mismas credenciales para acceder tanto a los recursos locales como a Microsoft 365, manteniendo Active Directory como origen de sus identidades.
 
 >Para este ejemplo hemos creado un tenant en admin.microsoft.con con el nombre coincidente decemberlab.onmicrosoft.com, y un usuario cloudamind
 
-**connect sync vs cloud sync**
-La principal diferencia es dónde reside la lógica de sincronización. Connect Sync (legacy) la ejecuta localmente, requiere SQL Server y ofrece mayor control y funcionalidades avanzadas, a costa de más recursos y mantenimiento. Cloud Sync utiliza un agente ligero en Windows Server y centraliza la configuración, las reglas y los filtros en Microsoft Entra ID, sin necesidad de una base de datos local.
+### Connect Sync vs Cloud Sync
+La principal diferencia de estos dos _directory sync engines_ es dónde reside la lógica de sincronización. Connect Sync es un servidor/servicio de sincronización clásico (pesado, con su propia base de datos SQL Express LocalDB y el motor _ADSync_ instalado en local). Cloud Sync ees un **agente ligero** (_lightweight provisioning agent_): el software instalado en el DC es solo un túnel mínimo que hace lo que le manda la nube, sin base de datos ni reglas locales.
+
+> Cloud Sync **no sustituye a Entra Connect Sync** en todo. Por ejemplo, si despliegas hybrid entra connect para equipos de AD, necesitas Entra Connect.
+
+#### Cloud Sync
 
 1. Entrar en el portal de [Entre Id](https://entra.microsoft.com) logueado con cloudadmin@decemberlab.onmicrosoft.com.
 2. Descargar el agente: Entra Connect > Cloud sync > Agents > Download on-premises agent.
@@ -93,6 +97,10 @@ La principal diferencia es dónde reside la lógica de sincronización. Connect 
 7. Comprobar que aparecen los usuarios importados: Cloud Sync -> Audit logs, o bien Users en el panel lateral general.
 
 ![foto](https://imgur.com/uZc3laN.png)
+
+#### Entra Connect
+
+
 #### PHS vs Password Writeback
 
 Por defecto, la sincronización entre un AD local y Entra ID va **en una sola dirección** (de abajo arriba):  

@@ -139,7 +139,7 @@ New-ADUser -Name serv-glpi -SamAccountName serv-glpi -UserPrincipalName serv-glp
 ![foto](https://imgur.com/4QqWL6s.png)
 
 
-**Ajustar DNS en el servidor GLPI**
+### Ajustar DNS en el servidor GLPI
 
 Como la VM usa cloud-init, el DNS se fija desde Proxmox y no editando Netplan, porque cloud-init reescribe `/etc/netplan/50-cloud-init.yaml` en cada arranque.
 
@@ -154,7 +154,7 @@ resolvectl status
 resolvectl query dc1.december.lab
 ```
 
-**GPO para aceptar LDAP sin TLS**
+### GPO para aceptar LDAP sin TLS
 
 - Group Policy Management -> Default Domain Controllers Policy -> Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options.
   - Domain controller: LDAP server signing requirements en **None**
@@ -170,13 +170,13 @@ resolvectl query dc1.december.lab
 
 ![foto](https://imgur.com/uDOjVE1.png)
 
-**[opcional] Crear categorías y grupo**
+### Crear categorías y grupo
 
 - Para crear grupos: Administration -> Groups -> Add -> Name (por ejemplo Economia) -> marcar Requester (departamento de usuarios) o Assigned to (equipo de soporte) -> Guardar-> Abrir el grupo -> Users -> añadir usuarios.
 - Para categorías ITIL: Setup -> Dropdowns -> Assistance -> ITIL Categories -> Add -> Name -> Marcar Visible in the simplified interface, Visible for an incident y Visible for a request -> Add (Para anidar una categoría, usa As child of)
 - Solution Type: Setup > Dropdowns > Assistance > Solution Types, por ejemplo Resuelto por el usuario
 
-## ciclo de vida de un ticket
+## Ciclo de vida de un ticket
 
 - Entrar como usuario regular del dominio -> Report an issue o Request a service -> Rellenar con Category, Title, Description -> Submit
 
@@ -198,8 +198,6 @@ resolvectl query dc1.december.lab
 
 
 > El plazo es el tiempo que GLPI espera tras un ticket en Solved antes de cerrarlo solo: Setup > General > Assistance -> Automatic ticket closing delay (en días). Si se pone 0, el cierre automático está desactivado y el ticket se queda en Solved hasta que alguien lo cierre.
-
-
 ## Escalado N2
 
 **Priority**

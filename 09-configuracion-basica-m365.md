@@ -502,8 +502,6 @@ Cómo quedaría en la práctica:
 ![foto](https://imgur.com/1P49Bgl.png)
 
 
-
-
 ---
 ## Diagnóstico y seguridad básica
 
