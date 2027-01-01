@@ -414,6 +414,111 @@ Una inbox rule actúa sobre los correos que cumplen una condición (mover, borra
 
   ![foto](https://imgur.com/wgTWcr1.png)
 
+## Teams, Sharepoint y OneDrive
+
+Microsoft Teams es el _hub_ central de colaboración de M365. Es una capa visual (un _front-end_) montada sobre servicios que ya existen en el tenant. Cuando creas un _team_ en Teams, en realidad M365 crea un **Microsoft 365 Group** en Entra ID que provisiona automáticamente:  
+- Un buzón compartido del grupo en Exchange Online.  
+- Un sitio de **SharePoint Online** para los archivos (cada canal del _team_ es simplemente una carpeta dentro de la biblioteca `Documents` de ese sitio).  
+- Un calendario compartido y otros satélites como Planner o OneNote.
+
+> En resumen: Teams es la interfaz donde la gente habla y se reúne, SharePoint es el disco duro de los equipos/departamentos, y OneDrive es el disco duro personal de cada usuario.
+
+### Creación de un team en Teams
+
+En este ejemplo crearemos un **Microsoft 365 Group** en Entra ID cuya pertenencia depende directamente del grupo `GG_Operaciones` sincronizado desde AD on-premises, y después montaremos el _team_ de Teams encima. Así, al añadir/quitar a alguien en `GG_Operaciones` desde `dc1`, Cloud Sync lo sube y el _team_ se actualiza solo.
+
+> En Entra Id puedes crear un team directamente (se creará por debajo un grupo 365 automáticamente)
+
+> En este ejemplo veremos una configuración Dynamic Membership (si añades/quitas miembros en DC se refleja en 365 y en Teams), pero es posible crear el team (o el grupo 365) _Operaciones_ y añadir miembros a mano también.
+
+Seguidamente, crearemos un grupo 365 con pertenencia dinámica mapeado a un grupo existente en AD (Operaciones) basado en el atributo Department
+
+- **Obtener el Object ID del grupo de AD en Entra ID**: En Entra admin center -> `Groups` -> `All groups` -> buscar `GG_Operaciones` -> abrir su ficha -> copiar el valor de `Object Id`
+
+![foto](https://imgur.com/pLSzhtZ.png)
+
+- **Crear el Microsoft 365 Group dinámico en Entra ID**:  `Groups` -> `All groups` -> `New group` -> `Group type: Microsoft 365` -> `Group name: Operaciones` -> `Membership type`: `Dynamic User`
+
+![foto](https://imgur.com/WfM5Ogs.png)
+
+- Hacer clic en `Add dynamic query` -> `Property: department` -> `Operator: Equals` -> `Value: Operaciones`
+
+![foto](https://imgur.com/hg5KNY1.png)
+
+- **Añadir Microsoft Teams encima del grupo creado**: Microsoft 365 admin center -> `Teams & groups` -> `Active teams & groups` -> pestaña `Teams & Microsoft 365 groups` -> marcar la casilla del grupo `Operaciones` -> `Agregar Teams` (`Add Teams`) en la barra superior.
+
+![foto](https://imgur.com/RZNm8Zm.png)
+
+- **Añadir un propietario:** En esta caso añadiremos a `chachi` como propietario del grupo porque `cloudadmin` no tiene licencia.  
+- **Comprobar miembros**: En el grupo `Operaciones`-> `Pertenencia`-> Comprobar que aparecen todos los miembros de _GG_Operaciones_ (agregar miembros debe aparecer en gris)
+- **Abrir Teams y comprobar SharePoint**: en Teams -> canal `General` -> pestaña `Shared` (antes `Files`) -> `Open in SharePoint`.
+
+> La regla práctica: tema rápido y efímero -> **Chat**; trabajo continuo de un equipo con archivos ordenados -> **Canal**; comunicación abierta para toda la empresa -> **Community**.
+
+![](https://imgur.com/YmgB5ep.png)
+
+### Políticas de uso compartido
+
+Cuando compartes un documento (generado en Teams o en tu carpeta propia de One Drive), se aplican las políticas de uso compartido de la organización (`SharePoint admin center` -> `Policies` -> `Sharing`).
+
+![foto](https://imgur.com/2Ln6WvL.png)
+
+Por debajo funciona como un **techo máximo por capas** en el que cada nivel solo puede restringir lo que permite el superior, nunca ampliarlo: **nivel de tenant** es el límite global; **nivel de OneDrive**; y **Nivel de enlace**: el usuario solo podrá elegir entre las opciones que hayan dejado abiertas las dos capas anteriores.
+
+> Debajo de los deslizadores, en **Más configuraciones externas para compartir**, también puedes limitar el uso compartido por dominio (permitir solo `proveedor.com` o bloquear `gmail.com`); expiraciones de permisos, etc.
+
+- **Si el tenant está en** _**Invitados existentes**_ **o** _**Solo los miembros de su organización**_**:** ningún miembro puede crear un invitado nuevo desde **Share** ni añadir a alguien de fuera en un sitio o archivo. Solo puede crearlo un administrador en **Entra ID**. Aunque también es necesario restringir esto a nivel de tenant en **Entra ID** (`External collaboration settings` -> _Guest invite settings_).
+- **Si el tenant está en** _**Invitados nuevos y existentes**_**:** cuando un usuario comparte un archivo con `pepe@gmail.com`, **Microsoft 365 sí puede darlo de alta automáticamente como invitado en Entra ID** (si en **Entra ID** -> `External Identities` -> `External collaboration settings` está permitido que los miembros inviten externos, que viene activo por defecto).
+
+#### External collaboration settings
+
+**SharePoint** cierra la puerta de los archivos; **Entra ID** cierra la puerta de creación de invitados en todo el tenant.
+
+![foto](https://imgur.com/whjQYrp.png)
+
+- **`Guest invite settings`** **->** **`Anyone in the organization can invite guest users including guests and non-admins (most inclusive)`**: tal cual está, no solo cualquier usuario puede invitar a externos, sino que **incluso un propio invitado** podría invitar a otro. Si quieres que solo IT cree invitados en el tenant, tienes que bajarlo a **`Only users assigned to specific admin roles can invite guest users`**.  
+- **`Guest user access`** **->** **`Guest user access is restricted to properties and memberships of their own directory objects (most restrictive)`**: La recomendada en producción es la más restrictiva (la tercera), para que un invitado no pueda enumerar la lista de usuarios, grupos o correos de tu empresa.  
+- **`Collaboration restrictions`** **->** **`Allow invitations to be sent to any domain (most inclusive)`**: es el equivalente en Entra ID al filtro de dominios de SharePoint.
+
+Cómo quedaría en la práctica:
+
+- **Nivel de tenant**: (`SharePoint admin center -> Policies-> Sharing`): dejarlo en **Invitados nuevos y existentes (**_**New and existing guests**_**)** tanto en SharePoint como en OneDrive: los usuarios pueden compartir sus propios archivos de OneDrive o colaborar en sitios abiertos.
+- **Nivel de sitio individual** (`share point -> Active sites -> Settings`): bajas a  _Only people in your organization_ en los sitios de departamentos sensibles. Aunque el tenant permita externos, esos sitios quedan completamente cerrados hacia fuera.  
+
+> Un **sitio de SharePoint** es el contenedor web donde viven los archivos: sitios de comunicación (la intranet de la empresa: noticias, manuales); sitios de grupo (se crean automáticamente por cada grupo Teams)
+
+![foto](https://imgur.com/bth34dw.png)
 
 
 
+
+
+### One Drive y KFM
+
+**KFM (Known Folder Move)** permite redirigir las carpetas locales del perfil de Windows (`Desktop`, `Documents`, `Pictures`) dentro de la carpeta sincronizada de OneDrive (En lugar de vivir en `C:\Users\jnavarro\Desktop`, pasan a `C:\Users\jnavarro\OneDrive - decemberlab\Desktop`.)
+
+> Además, permite recuperar elementos borrados (`second-stage recycle bin`desde OneDrive web del usuario); y contar con historial de versiones (click derecho `Version history`)
+
+![foto](https://imgur.com/1P49Bgl.png)
+
+
+
+
+---
+## Diagnóstico y seguridad básica
+
+### ==🔴Phishing: reporte y contención básica
+
+Cuando un usuario reenvía un correo sospechoso o ha hecho click al enlace, el objetivo es: **quitar el correo de en medio** antes de que otros lo abran y **contener la cuenta** si hubo clic. 
+
+1. Reportar el correo y comprobar si hubo impacto
+	- Indicar al usuario que no haga clic en enlaces ni descargue adjuntos -> reportar el mensaje desde Outlook con el botón `Report` -> `Report phishing` (no reenviarlo como correo normal, porque pierde cabeceras y puede disparar filtros) -> borrarlo de `Inbox`.
+	- Abrir Microsoft Defender portal (`security.microsoft.com`) -> `Email & collaboration` -> `Explorer` (o `Review` -> `Submissions` si no hay licencia Defender Plan 2) -> buscar por `Sender`, `Subject` o `Recipient` -> identificar cuántos buzones recibieron el mismo correo.  
+	- Si el correo llegó a más usuarios, seleccionarlo en `Explorer` -> `Take action` -> `Soft delete` (lo manda a `Deleted Items` / `Recoverable Items` para que no esté a la vista; `Hard delete` o purga permanente suele reservarse a N2/N3 si hace falta).  
+	- Si el usuario no picó, añadir el dominio o la IP remitente en `Tenant Allow/Block Lists` (`security.microsoft.com` -> `Policies & rules` -> `Threat policies` -> `Tenant Allow/Block Lists`) -> `Domains & addresses` -> `Block`.  
+
+2. Contención si el usuario hizo clic o metió credenciales
+	- Abrir Microsoft Entra admin center -> buscar al usuario -> `Revoke sessions` (invalida todos los _refresh tokens_ activos y fuerza nuevo login en Outlook, Teams y navegador). Cambiar la contraseña sin revocar sesiones deja al atacante dentro hasta que caduque el token actual.  
+	- En la ficha del usuario -> `Reset password` (o forzar cambio en AD on-premises si está sincronizado con Cloud Sync, ya que la contraseña real manda allí) -> ir a `Authentication methods` -> `Require re-register multifactor authentication` si pudo aprobar un prompt de MFA fraudulento.  
+	- Revisar `Sign-in logs` del usuario (últimas 24–48 h) -> buscar accesos desde IPs, países o dispositivos desconocidos -> en Exchange Online, comprobar si hay reglas de bandeja de entrada o reenvíos sospechosos creados por el atacante (`Mailbox` -> `Inbox rules` / `Mail flow` -> `Forwarding`).
+    

@@ -195,4 +195,28 @@ En este ejemplo, activaremos SSPR para los usuarios cloud y los híbridos (sincr
 ![foto](https://imgur.com/jHW2VIu.png)
 - Opcional para usuarios de escritorio Windows: en `On-premises integration`, marcar **Allow users to unlock accounts without resetting their password** -> elegir `Yes` si quieres que también puedan desbloquear cuentas bloqueadas por intentos fallidos en AD.
 
+### Sign-in logs
+
+Los **Sign-in logs** de Microsoft Entra ID te dicen exactamente en qué paso del pipeline de autenticación se rompió el inicio de sesión: si falló la credencial, el MFA, una política de Conditional Access o el dispositivo.
+
+- Abrir Microsoft Entra admin center -> `Monitoring & health` -> `Sign-in logs` -> filtrar por `User` o `Status: Failure` y ajustar el rango de fechas (por defecto son las últimas 24 h).
+  
+> Si el usuario falla en Outlook o Teams sin que le salga la pantalla de login, mirar también la pestaña `User sign-ins (non-interactive)` porque los tokens caducados o revocados aparecen ahí.  
+  
+- Hacer clic en la fila con `Status: Failure` -> revisar la pestaña `Basic info` -> anotar `Sign-in error code`, `Failure reason` y `Application` (el servicio concreto donde falló).
+  
+> Los códigos más habituales en soporte son **50126** (contraseña incorrecta o no sincronizada), **50053** (cuenta bloqueada por Smart Lockout) y **53003** (bloqueado por Conditional Access).  
+  
+![foto](https://imgur.com/uEnASCF.png)
+
+- Ir a la pestaña `Authentication Details` -> comprobar qué paso se completó y en cuál murió el flujo (por ejemplo, contraseña válida pero MFA denegado o no registrado).  
+- Si el fallo apunta a políticas, abrir la pestaña `Conditional Access` -> identificar qué directiva aparece en estado `Failure` -> hacer clic en su nombre para ver qué condición (`Location`, `Device state`, `App`) bloqueó el acceso.
+ 
+ > Si una directiva está en `Report-only`, no ha bloqueado al usuario; el fallo real estará en otra fila o en otra pestaña.  
+  
+- Revisar `Device info` y `Location` -> confirmar si el equipo figura como `Compliant` / `Managed` o si la IP/país coincide con lo esperado (útil para descartar bloqueos por ubicación o intentos de phishing).  
+
+> Si hace falta buscar el código de error exacto en [Microsoft Learn - Entra ID error codes](https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes) -> copiar el `Sign-in error code` y verificar si requiere resetear contraseña, re-registrar MFA o escalar a N3 por ajuste de política.
+
+## Intune y endpoints
 
